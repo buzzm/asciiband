@@ -4,7 +4,9 @@
 TIME: 7/4
 GRID: 1/8
 SWING: 68
-  
+
+# Fender Rhodes:
+PROGRAM.PIANO: 4      
 
 # Famous 7/4/ bass intro:
 SECTION INTRO1
@@ -23,6 +25,8 @@ SECTION BAR1
 HH     | x . x . x . x . x . x . x . |
 SNARE  | . . x . . . x . . . x . . . |
 KICK   | x . . . x . . . x . . . x . |
+
+PIANO  | . . D4 - D4 C#m' . . . . . . Dpow' . |
 
 BASS   | B1 . B2 F#2 B1 . F#1 . A1 . B1 . D2 . |
 END SECTION
@@ -117,7 +121,7 @@ SECTION SOLOFRAG = SOLO1 * 8, SOLO2 * 4, SOLO1 * 4, SOLO3 * 2, SOLO4
 SECTION FULLSOLO = SOLOFRAG * 3
 
 ##   PLAY
-PLAY FULLINTRO
+#PLAY FULLINTRO
 PLAY VERSE
 PLAY CHORUS
 PLAY BAR1 * 2

@@ -148,6 +148,9 @@
 #   E5 means octave 5, NOT a power chord; use Epow for a power chord.
 #   . = stop/rest; - = sustain previous note/chord (including across bars).
 #   ! = accent (+15 velocity); all accents capped at 127.
+#   ' = staccato: the note or chord sounds for half a grid step, then stops
+#   (B1', G#m', E>!'). A - cannot follow a staccato note. Suffixes (! ' and,
+#   on GUITAR, > <) may come in any order.
 #   Piano and organ notes sound simultaneously; no guitar-style strumming.
 #
 # EXAMPLE (one bar)
@@ -439,7 +442,7 @@ def render(source,play=None):
             tr=tracks[name]; events=tr['events']
             if not drum and programs[name]!=tr['program']:
                 events.append((offset,-1,bytes([0xc0|ch,programs[name]]))); tr['program']=programs[name]
-            octave=1 if name=='BASS' else 4; active=[]
+            octave=1 if name=='BASS' else 4; active=[]; short=False
             def off(t):
                 for p in active: events.append((t,0,bytes([0x80|ch,p,0])))
                 active.clear()
@@ -465,15 +468,16 @@ def render(source,play=None):
                             if t-k*gap<0: continue  # nothing before the song starts
                             events.extend([(t-k*gap,1,bytes([0x99,p,soft])),(t-(k-1)*gap,0,bytes([0x89,p,0]))])
                     events.extend([(t,1,bytes([0x99,p,v])),(min(end,t+step//2),0,bytes([0x89,p,0]))]); continue
-                if token=='-': continue
-                off(t)
+                if token=='-':
+                    if short: raise ValueError(f'{where}{name}: - cannot follow a staccato note')
+                    continue
+                off(t); short=False
                 if token=='.': continue
-                accent='!' in token[-2:]; up=False
-                if name=='GUITAR':
-                    up='<' in token[-2:]; token=token.rstrip('!<>')
-                else: token=token.rstrip('!')
+                token,marks=re.fullmatch(r"(.*?)([!<>']*)",token).groups()
+                accent='!' in marks; up='<' in marks; short="'" in marks
+                if ('<' in marks or '>' in marks) and name!='GUITAR': raise ValueError(f'{where}{name}: strum direction (< >) is only for GUITAR')
                 m=re.fullmatch(r'([A-G])([#b]?)(-?\d+)?(.*)',token)
-                if not m: raise ValueError(f'{where}{name}: invalid note {token}')
+                if not m: raise ValueError(f'{where}{name}: invalid note {token+marks}')
                 letter,acc,octv,suffix=m.groups()
                 if octv is not None: octave=int(octv)
                 root=12*(octave+1)+PITCH[letter]+({'#':1,'b':-1,'':0}[acc])
@@ -486,12 +490,14 @@ def render(source,play=None):
                 pitches=guitar_voicing(root,suffix) if name=='GUITAR' and voicing=='STANDARD' else [root+x for x in intervals]
                 if up: pitches.reverse()
                 delay=round(strum*1000*PPQ/tempo) if name=='GUITAR' else 0
-                delay=min(delay,(step-1)//max(1,len(pitches)-1))
+                length=step//2 if short else step  # staccato sounds for half a step
+                delay=min(delay,(length-1)//max(1,len(pitches)-1))
                 for j,p in enumerate(pitches):
                     if not 0<=p<=127: raise ValueError(f'{where}Pitch out of range: {token}')
                     active.append(p); v=min(127,velocities[name]+(15 if accent else 0))
                     if name=='GUITAR': v=max(1,v-2*j)
                     events.append((t+j*delay,1,bytes([0x90|ch,p,v])))
+                if short: off(t+length)
             off(end)
         offset=end
     out=[track(conductor,offset)]+[track(tr['events'],offset) for tr in tracks.values()]
