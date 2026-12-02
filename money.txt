@@ -76,21 +76,11 @@ KICK   | x . . . x . . . |
 BASS   | B - D2 - C#2 - C2 A1 |
 END SECTION
 
-SECTION SOLO2
-TIME: 4/4
-GRID: 1/8
-RIDE   | x . x . x . x . | 
-SNARE  | . . x . . . x . | 
-KICK   | x . . . x . . . | 
+SECTION SOLO2 EXTENDS SOLO1
 BASS   | E2 - G - F#2 - F D |
 END SECTION
 
-SECTION SOLO3
-TIME: 4/4
-GRID: 1/8
-RIDE   | x . x . x . x . | 
-SNARE  | . . x . . . x . | 
-KICK   | x . . . x . . . | 
+SECTION SOLO3 EXTENDS SOLO1
 BASS   | F#2 - F - E - D - |
 END SECTION
 
@@ -106,10 +96,11 @@ END SECTION
 SECTION OUTRO
 TIME: 4/4
 GRID: 1/8
-RIDE   | x . x . x . x . |
-SNARE  | . . x . . . x . |
-KICK   | x . . . x . . . |
-BASS   | B1 - D2 - B1 B1 D2 - |
+RIDE   | x . x . x . x . | x . x . x . x . |
+SNARE  | . . x . . . x . | . . x . . . x . |
+KICK   | x . . . x . . . | x . . . x g . . |
+# A little extra tap on B1 second time around...
+BASS   | B1 - D2 - B1 - D2 - | B1 - D2 - B1 B1 D2 - |
 END SECTION
 
 
@@ -126,7 +117,6 @@ SECTION SOLOFRAG = SOLO1 * 8, SOLO2 * 4, SOLO1 * 4, SOLO3 * 2, SOLO4
 SECTION FULLSOLO = SOLOFRAG * 3
 
 ##   PLAY
-
 PLAY FULLINTRO
 PLAY VERSE
 PLAY CHORUS
