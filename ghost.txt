@@ -1,0 +1,17 @@
+
+#  Experiment with ghost snare and kick.
+
+TIME: 12/8
+GRID: 1/8
+
+BPM: 155
+
+SECTION ZZ
+HH     | X x x  X x x  X o x  X x x |
+SNARE  | . . .  . g .  x . g  . . . |
+KICK   | x . .  . . x  . . .  . . g |
+END SECTION
+
+PLAY ZZ * 4
+
+

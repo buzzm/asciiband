@@ -1,0 +1,144 @@
+#  Money, by Pink Floyd
+#  Famously 7/4!
+
+TIME: 7/4
+GRID: 1/8
+SWING: 68
+  
+
+# Famous 7/4/ bass intro:
+SECTION INTRO1
+BASS   | B1 . B2 F#2 B1 . F#1 . A1 . B1 . D2 . |
+END SECTION
+
+SECTION INTRO2
+BASS   | B1 . B2 F#2 B1 . F#1 . A1 . B1 . D2 . |
+SNARE  | . . . . . . . . . . . . f . |
+END SECTION
+
+
+
+#  The classic 7/4 bar!
+SECTION BAR1
+HH     | x . x . x . x . x . x . x . |
+SNARE  | . . x . . . x . . . x . . . |
+KICK   | x . . . x . . . x . . . x . |
+
+BASS   | B1 . B2 F#2 B1 . F#1 . A1 . B1 . D2 . |
+END SECTION
+
+
+
+#  The chorus technically adds up to 14/2 which is 7/4 * 2
+#  except the feel is MUCH more 4/4 for 2 bars plus a 6/4:
+SECTION C1
+TIME: 4/4
+GRID: 1/8
+
+HH     | x . x . x . x . | x . x . x . x . |
+SNARE  | . . x . . . x . | . . x . . . x . | 
+KICK   | x . . . x . . . | x . . . x . . . |
+
+BASS   | F#2 . F#2 . F#2 C#2 F#1 . | A . C#2 . F#2 . F2 . | 
+END SECTION
+
+
+SECTION C2
+TIME: 6/4
+GRID: 1/8
+
+HH     | x . x . x . x . x . x . |
+SNARE  | . . x . . . x . . . . . | 
+KICK   | x x . . x . . . x . x . |
+
+BASS   | E2 B1 E1 . G . A . B . D2 . |
+END SECTION
+
+
+SECTION PRESOLO
+TIME: 4/4
+GRID: 1/8
+
+HH     | x . x . x . x . | . . . . . . . .   |
+SNARE  | . . . . . . . . | x x x x x x x x   |
+KICK   | x . . . x . . . | . . . . . . . .   |
+
+BASS   | B - - - - - - - | B - - - - - - - | 
+END SECTION
+
+
+SECTION SOLO1
+TIME: 4/4
+GRID: 1/8
+RIDE   | x . x . x . x . | 
+SNARE  | . . x . . . x . | 
+KICK   | x . . . x . . . | 
+BASS   | B - D2 - C#2 - C2 A1 |
+END SECTION
+
+SECTION SOLO2
+TIME: 4/4
+GRID: 1/8
+RIDE   | x . x . x . x . | 
+SNARE  | . . x . . . x . | 
+KICK   | x . . . x . . . | 
+BASS   | E2 - G - F#2 - F D |
+END SECTION
+
+SECTION SOLO3
+TIME: 4/4
+GRID: 1/8
+RIDE   | x . x . x . x . | 
+SNARE  | . . x . . . x . | 
+KICK   | x . . . x . . . | 
+BASS   | F#2 - F - E - D - |
+END SECTION
+
+SECTION SOLO4
+TIME: 4/4
+GRID: 1/8
+RIDE   | x . x . x . x . | x . x . x . x . | 
+SNARE  | . . x . . . x . | . . x . . . x . | 
+KICK   | x . . . x . . . | x . . . x . . . | 
+BASS   | B2 - A - G - F# - | E - D - C# - C - |
+END SECTION
+
+SECTION OUTRO
+TIME: 4/4
+GRID: 1/8
+RIDE   | x . x . x . x . |
+SNARE  | . . x . . . x . |
+KICK   | x . . . x . . . |
+BASS   | B1 - D2 - B1 B1 D2 - |
+END SECTION
+
+
+
+SECTION FULLINTRO = INTRO1 * 3, INTRO2, !BAR1, BAR1 * 3
+
+SECTION VERSE = !BAR1, BAR1 * 7
+
+SECTION CHORUS = C1,C2
+
+SECTION SOLOFRAG = SOLO1 * 8, SOLO2 * 4, SOLO1 * 4, SOLO3 * 2, SOLO4
+
+# Solo, then "quiet round", then full again:
+SECTION FULLSOLO = SOLOFRAG * 3
+
+##   PLAY
+
+PLAY FULLINTRO
+PLAY VERSE
+PLAY CHORUS
+PLAY BAR1 * 2
+PLAY VERSE
+PLAY CHORUS
+BPM: +8
+PLAY PRESOLO
+BPM: +10
+PLAY FULLSOLO
+# back off slightly:
+BPM: -8 
+PLAY BAR1 * 2
+PLAY VERSE
+PLAY OUTRO * 4

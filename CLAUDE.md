@@ -11,11 +11,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ```bash
 python3 asciiband.py groove.txt                 # writes output.mid, prints the path
 python3 asciiband.py g2.txt -o g2.mid           # custom output path
+python3 asciiband.py song.txt --play "CHORUS"   # play these sections instead of the PLAY lines
 ```
 
-Note: the usage lines in the header comment say `groove.py`; the actual script is `asciiband.py`.
-
-There are no tests. To check a change, run both sample scores (`groove.txt`, `g2.txt`) and confirm they still render without error; for behavioral changes, inspect the MIDI output (e.g. with a MIDI player or by parsing the bytes). Errors are raised as `ValueError` inside `render()` and turned into argparse errors (exit code 2) in `__main__`.
+There are no tests. To check a change, run both sample scores (`groove.txt`, `g2.txt`) and confirm they still render without error (for refactors, confirm the MIDI bytes are unchanged); for behavioral changes, inspect the MIDI output (e.g. with a MIDI player or by parsing the bytes). Errors are raised as `ValueError` inside `render()` and turned into argparse errors (exit code 2) in `__main__`.
 
 ## The language spec lives in the source
 
@@ -23,11 +22,11 @@ The big comment block at the top of `asciiband.py` is the user-facing reference 
 
 ## Architecture
 
-Everything happens in `render(source) -> bytes`, in three phases:
+The pipeline is `parse()` → `render()`:
 
-1. **Parse lines.** Directives are matched by regex in order: `BPM|TIME|GRID|REPEAT`, then `STRUM.GUITAR`/`VOICING.GUITAR`, then `PROGRAM.<TRACK>`/`VELOCITY.<TRACK>`. Any line containing `|` is a track row: text before the first `|` is the track name; an empty name (the optional beat ruler) is skipped. Lines starting with `#` are comments, which is how whole tracks are muted.
-2. **Validate geometry.** `steps = TIME / GRID` tokens per bar and `ticks = GRID * 4 * PPQ` per token must both be integers; every track must have the same bar count and tokens per bar.
-3. **Emit tracks.** Track 0 is a conductor (tempo + time signature). Each score row becomes its own MTrk. Events are `(tick, order, bytes)` tuples sorted by `(tick, order)`. Order values: `-2` track name, `-1` program change, `0` note-off, `1` note-on. Note-offs sort before note-ons at the same tick, so re-striking a note works.
+1. **`parse(source)`** splits the file into `sections` (block sections, which hold directives and track rows, and composite sections, which hold `[(name, count)]` items), the top-level `script` (`('set', directive)` / `('play', items)` in file order), and `loose` track rows found outside any section. Keyword lines (`END SECTION`, `SECTION`, `PLAY`) are checked first, then directives via `parse_directive()` (`BPM|TIME|GRID|REPEAT`, `STRUM`/`VOICING.GUITAR`, `PROGRAM`/`VELOCITY.<TRACK>`). Any other line containing `|` is a track row: text before the first `|` is the track name, and an empty name (the optional beat ruler) is skipped. Any other line is an error: nothing fails silently. Each line goes through `parse_line()`, and `parse()` prefixes its errors with the line number. Lines starting with `#` are comments, which is how whole tracks are muted.
+2. **Build the play list** in `render()`: a list of `(block section, settings)` instances. A file with no sections becomes one unnamed section whose directives are all the top-level ones (this keeps old scores byte-identical). Otherwise the script runs top to bottom: `set` applies to the global settings `g`, and `play` expands items via `expand()` (recursive, with cycle detection), snapshotting `g` for each instance. `--play` replaces the list, using the settings as they stood at the first `PLAY`.
+3. **Emit.** For each instance, apply the section's directives to its settings snapshot (`apply()`, where a leading `+`/`-` is relative), validate geometry (`steps = TIME / GRID` and `ticks = GRID * 4 * PPQ` must be integers, and all rows need the same bars and tokens), then emit events at the running tick `offset`. The conductor gets a tempo or time-signature event only when it changes. Each track name gets one MTrk across the whole song, created on first appearance. A program change is emitted when a section's program differs from the last one sent. Events are `(tick, order, bytes)` tuples sorted by `(tick, order)`. Order values: `-2` track name, `-1` program change, `0` note-off, `1` note-on. Note-offs sort before note-ons at the same tick, so re-striking a note works.
 
 Module-level tables control the instruments:
 - `DRUMS`: track name → GM note. All drums use channel 10 (wire 9). Drum note-off is at half a grid step.
@@ -36,7 +35,11 @@ Module-level tables control the instruments:
 - `SHAPES` + `guitar_voicing()`: guitar `STANDARD` voicing. It tries open-chord shapes first, then falls back to movable E-shape (A-shape for `sus2`) barre chords. `dim`/`aug` have no shape and raise an error. This mode ignores the token's octave.
 
 Things that are easy to get wrong:
-- **Melodic state per track:** `octave` persists across bars and repeats (initial octave: BASS=1, others=4). `active` holds the sounding pitches. `-` sustains; `.` or a new note sends note-off for everything in `active`.
-- **REPEAT** is done by repeating the flattened token sequence, so octave state carries into the next pass.
+- **Settings are per instance:** a section never changes the globals; `copy_settings()` gives each instance its own copy (including the nested PROGRAM/VELOCITY dicts). Relative values are validated when applied, so a bad directive in a section that is never played goes unreported.
+- **Melodic state per track:** `octave` resets at each section instance and persists across bars and `REPEAT` passes within it (initial octave: BASS=1, others=4). All notes stop at the section's end. `active` holds the sounding pitches. `-` sustains; `.` or a new note sends note-off for everything in `active`.
+- **REPEAT** (within a section) is done by repeating the flattened token sequence, so octave state carries into the next pass.
 - **Token suffix parsing:** accents (`!`) and guitar strum direction (`>`/`<`) are found by looking in the last two characters, then stripped with `rstrip`. The note regex is `([A-G])([#b]?)(-?\d+)?(.*)`, so a digit after the root is always an octave (`E5` = E in octave 5; a power chord is `Epow`).
-- **Guitar strum:** a per-string delay in ticks, computed from `STRUM.GUITAR` ms and the tempo, capped so the full strum fits within one grid step. Velocity drops 2 per string.
+- **Swing:** step times come from `at(i)`, not `i*ticks`: steps are paired, and an odd step starts `SWING`% of the way through its pair. Anything sized to "one step" (drum note-off at half a step, the strum cap) uses that step's actual swung length. At `SWING: 50` this is exactly `i*ticks`, so straight output is unchanged.
+- **`!` crash decoration:** `parse_items()` returns `(name, count, crash)` and `expand()` returns `(section, crash)` pairs, marking the first block of each repetition of a `!` item. In emit, a crash instance gets a copy of `rows` (with an all-rest CRASH row added if the section has none), and the flattened CRASH `seq[0]` is set to `x` if it is `.`. The section's own rows are never mutated.
+- **Drum ornaments** (`g`, `f`/`F`, `d`/`D`): grace notes are emitted *before* the step's tick, so they can land in the previous section's time. The gap is `FLAM` ms converted to ticks, capped so all grace notes fit in half of both this step and the previous one (swing makes them differ). Each grace note's note-off is at the next stroke's tick (order 0 sorts before the note-on at 1), so the same drum note is never on twice. Grace notes before tick 0 are dropped. Ghost and grace velocity is `GHOST`% of the track velocity.
+- **Guitar strum:** a per-string delay in ticks, computed from `STRUM.GUITAR` ms and the tempo, capped so the full strum fits within the step. Velocity drops 2 per string.

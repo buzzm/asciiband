@@ -1,8 +1,44 @@
+
+SECTION VERSE
+
+BPM: 110
+
 HH     | x x x x x x x x    | x x x x x x x . | . x x x x x x x | x x x x x x x x |
+
 CRASH  | x . . . . . . .    | . . . . . . . x | . . . . . . . . | . . . . . . . . | 
+
 SNARE  | . . x . . . x .    | . . x . . . x . | . . x . . . x . | . . x . . . x . |
+
 KICK   | x . . . x . . .    | . x . . x . . . | . x . . x . . . | . x . . x x . . |
+
 BASS   | E1 - . . E . . G#  | - . . . G# . . B      | - . . . B . . F# | - . . . F# . . . |
+
 GUITAR | E5 . E . E E . G#m | - . G#m . G#m G#m . B | - . B . B B . F# | - . F# . F# F# . . |
 
 #ORGAN | E4 - - - - - - G#m | - - - - - - - B | - - - - - - - F# | - - - - - - - . |
+
+END SECTION
+
+
+SECTION CHORUS
+
+BPM: 115
+
+RIDE   | x x x x x x x x    | x x x x x x x x | x x x x x x x x | x x x x x x x x |
+
+CRASH  | x . . . . . . .    | . . . . . . . . | x . . . . . . . | . . . . . . . . | 
+
+SNARE  | . . x . . . x .    | . . x . . . x . | . . x . . . x . | . . x . . . x . |
+
+KICK   | x . . . x . . .    | x . . . x . . . | x . . . x . . .    | x . . . x . . . |
+
+BASS   | E1 E E E F# F# F# F# | G# G# G# G# B B B B | E E E E F# F# F# F# | G# G# G# G# B B B B |
+
+END SECTION
+
+
+SECTION ROUND1 = VERSE * 2, CHORUS
+
+PLAY ROUND1 * 2
+
+

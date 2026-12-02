@@ -4,17 +4,77 @@
 # ============================================================================
 # ASCII GROOVE LANGUAGE -- QUICK REFERENCE
 # ============================================================================
-# Usage: python3 groove.py groove.txt [-o output.mid]
-#        python3 groove.py groove.txt && midplay output.mid
+# Usage: python3 asciiband.py groove.txt [-o output.mid] [--play SECTIONS]
+#        python3 asciiband.py groove.txt && midplay output.mid
 # Blank lines and lines beginning with # are ignored (including entire tracks).
+# Any other line that is not a setting, keyword or track row is an error.
 #
 # SCORE SETTINGS (optional; defaults shown)
 #   BPM: 110                  Quarter-note beats per minute
 #   TIME: 4/4                 Time signature
 #   GRID: 1/8                 Duration of each token (e.g. 1/16)
-#   REPEAT: 1                 Number of passes through the entire score
+#   REPEAT: 1                 Number of passes through the score (or section)
+#   SWING: 50                 Swing, 25..75. Grid steps are taken in pairs and
+#                             the second step of each pair starts this percent
+#                             of the way through the pair. 50 = straight,
+#                             60 = light swing, 66 = triplet feel, 75 = hard
+#                             (dotted) swing; below 50 = reversed, pushed feel.
+#                             Swing acts on the GRID unit (1/16 swings 16ths).
+#                             Needs an even number of grid steps per bar.
+#   FLAM: 20                  Milliseconds between a flam's grace note and its
+#                             main hit (0..100), and between a drag's strokes.
+#                             Capped so ornaments fit in half a grid step.
+#   GHOST: 40                 Ghost and grace note velocity, as a percent
+#                             (1..100) of the drum track's velocity.
 # Each track must have the same number of bars and tokens per bar.
 # Use | to separate bars; whitespace separates tokens. A beat ruler is optional.
+#
+# SONG STRUCTURE (optional)
+# A file of just settings and track rows is one segment, played REPEAT times.
+# For a longer song, define named sections and PLAY them:
+#   BPM: 110                             Top-level settings are the defaults.
+#   SECTION VERSE                        A block of settings and track rows,
+#   HH     | x x x x x x x x |           closed by END SECTION.
+#   KICK   | x . . . x . . . |
+#   END SECTION
+#   SECTION CHORUS
+#   BPM: +2                              Relative: 2 above the current default.
+#   RIDE   | x x x x x x x x |
+#   END SECTION
+#   SECTION ROUND1 = VERSE * 2, CHORUS   A section made of other sections.
+#   SECTION FULL = !VERSE, VERSE * 3     ! = crash on the first beat.
+#   PLAY ROUND1                          Plays sections in order.
+#   BPM: +1                              Raises the default for later PLAYs.
+#   PLAY ROUND1, CHORUS
+# - Sections may be defined in any order, before or after the PLAY lines.
+#   Composite sections may contain composite sections (not themselves).
+# - A section's settings apply only inside it. Each time a section plays it
+#   starts from the top-level defaults as they stand at that PLAY line.
+# - The top level runs top to bottom: a setting between two PLAY lines changes
+#   the defaults for every later PLAY. There may be any number of PLAY lines.
+# - Relative values (+n / -n) work for BPM, SWING, FLAM, GHOST,
+#   VELOCITY.<TRACK> and STRUM.GUITAR. Inside a section they are relative to
+#   the defaults; at top level, to the current defaults. Results are held to
+#   each setting's range (velocity 1..127, STRUM and FLAM 0..100, GHOST
+#   1..100, SWING 25..75); BPM must stay above 0. TIME, GRID, REPEAT, PROGRAM
+#   and VOICING are absolute only.
+# - REPEAT: n inside a section repeats that section's rows. Top-level REPEAT is
+#   only for files without sections; use PLAY NAME * n instead.
+# - A track a section does not list rests during it. Within a section all
+#   tracks need the same bars and tokens per bar; sections may differ.
+# - All notes stop at the end of a section and octaves reset at its start, so
+#   a section sounds the same wherever it plays. A melodic track cannot begin
+#   a section (or a plain file) with -.
+# - ! before an item in a section list (SECTION X = ... or PLAY ...) adds a
+#   CRASH hit on the first beat of each repetition of that item: !BAR, BAR * 3
+#   crashes once, !BAR * 4 crashes four times. On a composite section it
+#   crashes at the start of the first section inside it. If the CRASH row
+#   already has a hit on that beat, nothing is added. Uses the section's
+#   CRASH velocity.
+# - Track rows outside SECTION blocks are an error once sections exist, and a
+#   file with sections needs a PLAY line (or --play).
+# - --play "CHORUS" or --play "VERSE * 2, CHORUS" on the command line plays
+#   that instead of the PLAY lines, with the defaults set before the first PLAY.
 #
 # MELODIC TRACKS -- GENERAL MIDI DEFAULTS
 # Track    MIDI channel (1-based / wire)   Program (0-based)   Velocity
@@ -35,7 +95,15 @@
 # TOM       45 Low Tom                     85
 # Drum velocities are configurable via VELOCITY.<TRACK>.
 # Drum note assignments are fixed in DRUMS below; NOTE.* is not implemented.
-# Drum tokens: x = hit, X = accented hit (+20), o = open HH, . = rest.
+# Drum tokens (any drum track; o is HH only):
+#   x = hit           X = accented hit (+20)      . = rest
+#   g = ghost note (soft hit at GHOST percent of the track velocity)
+#   f = flam: one soft grace note FLAM ms before the beat, main hit on it
+#   F = accented flam (main hit +20; grace note stays soft)
+#   d = drag: two soft grace notes before the beat, FLAM ms apart
+#   D = accented drag     o = open hi-hat
+# Grace notes fall before the grid position, so the main hit stays on the
+# beat. A grace note that would fall before the start of the song is dropped.
 #
 # COMMON GM PROGRAMS (zero-based; any melodic track can use any program)
 # Guitar: 24 Nylon, 25 Steel, 26 Jazz, 27 Clean, 28 Muted,
@@ -62,7 +130,8 @@
 #
 # MELODIC NOTATION
 #   E1 = E in octave 1; G# or Bb = note in current octave.
-#   Octave persists independently per track, across bars and repeats.
+#   Octave persists independently per track, across bars and repeats;
+#   it resets to the initial octave at the start of each section.
 #   Initial octave: BASS = 1; GUITAR, PIANO, ORGAN = 4. Middle C = C4.
 #   BASS plays single notes; GUITAR, PIANO and ORGAN play chords.
 #   Bare E = E major chord on chord tracks; G#m = G# minor.
@@ -143,101 +212,259 @@ def track(events,end):
     out.extend(vlq(end-prev)+b'\xff\x2f\x00')
     return b'MTrk'+struct.pack('>I',len(out))+out
 
-def render(source):
-    cfg={'BPM':'110','TIME':'4/4','GRID':'1/8','REPEAT':'1'}; rows={}
-    programs = PROGRAMS.copy(); velocities = VELOCITIES.copy()
-    strum=6.0; voicing="STANDARD"
-    for line in source.splitlines():
+def defaults():
+    return {'BPM':110.0,'TIME':(4,4),'GRID':Fraction(1,8),'REPEAT':1,
+            'PROGRAM':PROGRAMS.copy(),'VELOCITY':VELOCITIES.copy(),
+            'STRUM':6.0,'VOICING':'STANDARD','SWING':50.0,'FLAM':20.0,'GHOST':40.0}
+
+def copy_settings(s):
+    return {**s,'PROGRAM':s['PROGRAM'].copy(),'VELOCITY':s['VELOCITY'].copy()}
+
+def parse_directive(line):
+    """Return (key, track, raw value) for a settings line, else None."""
+    m=re.fullmatch(r'(BPM|TIME|GRID|REPEAT|SWING|FLAM|GHOST)\s*:\s*(\S+)',line,re.I)
+    if m: return m[1].upper(),None,m[2]
+    m=re.fullmatch(r'(STRUM|VOICING)\.GUITAR\s*:\s*(\S+)',line,re.I)
+    if m: return m[1].upper(),'GUITAR',m[2]
+    m=re.fullmatch(r'(PROGRAM|VELOCITY)\.([A-Z]+)\s*:\s*(\S+)',line,re.I)
+    if m:
+        kind,name=m[1].upper(),m[2].upper()
+        if name not in (PROGRAMS if kind=='PROGRAM' else VELOCITIES): raise ValueError(f'{kind}.{name}: unsupported track')
+        return kind,name,m[3]
+    if re.match(r'(PROGRAM|VELOCITY)\b',line,re.I): raise ValueError(f'Invalid directive: {line}')
+    return None
+
+def apply(s,d):
+    """Apply one directive to settings s. A leading + or - makes it relative."""
+    key,name,raw=d; rel=raw[0] in '+-'; label=f'{key}.{name}' if name else key
+    if rel and key not in ('BPM','SWING','FLAM','GHOST','VELOCITY','STRUM'):
+        raise ValueError(f'{label}: relative values are only allowed for BPM, SWING, FLAM, GHOST, VELOCITY and STRUM')
+    def num(conv):
+        try: return conv(raw)
+        except (ValueError,ZeroDivisionError): raise ValueError(f'{label}: invalid value {raw}') from None
+    if key=='BPM':
+        v=num(float); v=s['BPM']+v if rel else v
+        if v<=0: raise ValueError(f'BPM must be above 0 (got {v:g})')
+        s['BPM']=v
+    elif key=='TIME':
+        m=re.fullmatch(r'(\d+)/(\d+)',raw); n,den=(int(m[1]),int(m[2])) if m else (0,0)
+        if n<1 or not 0<den<=128 or den&(den-1): raise ValueError(f'TIME: invalid value {raw}')
+        s['TIME']=(n,den)
+    elif key=='GRID':
+        g=num(Fraction)
+        if g<=0: raise ValueError(f'GRID: invalid value {raw}')
+        s['GRID']=g
+    elif key in ('FLAM','GHOST'):
+        low=0 if key=='FLAM' else 1; v=num(float)
+        if rel: v=max(low,min(100,s[key]+v))
+        elif not low<=v<=100: raise ValueError(f'{key} must be {low}..100')
+        s[key]=float(v)
+    elif key=='SWING':
+        v=num(float)
+        if rel: v=max(25.0,min(75.0,s['SWING']+v))
+        elif not 25<=v<=75: raise ValueError('SWING must be 25..75')
+        s['SWING']=v
+    elif key=='REPEAT':
+        r=num(int)
+        if r<1: raise ValueError('REPEAT must be at least 1')
+        s['REPEAT']=r
+    elif key=='PROGRAM':
+        v=num(int)
+        if not 0<=v<=127: raise ValueError(f'{label}: expected 0..127')
+        s['PROGRAM'][name]=v
+    elif key=='VELOCITY':
+        v=num(int)
+        if rel: v=max(1,min(127,s['VELOCITY'][name]+v))
+        elif not 1<=v<=127: raise ValueError(f'{label}: expected 1..127')
+        s['VELOCITY'][name]=v
+    elif key=='STRUM':
+        v=num(float)
+        if rel: v=max(0.0,min(100.0,s['STRUM']+v))
+        elif not 0<=v<=100: raise ValueError('STRUM.GUITAR must be 0..100 ms')
+        s['STRUM']=v
+    else:
+        v=raw.upper()
+        if v not in ('STANDARD','TRIAD'): raise ValueError('VOICING.GUITAR must be STANDARD or TRIAD')
+        s['VOICING']=v
+
+def parse_items(text):
+    """Parse '!VERSE * 2, CHORUS' into [('VERSE',2,True),('CHORUS',1,False)].
+    The third field is the crash-on-1 decoration."""
+    items=[]
+    for part in text.split(','):
+        m=re.fullmatch(r'\s*(!?)\s*(\w+)\s*(?:\*\s*(\d+))?\s*',part)
+        if not m or (m[3] and int(m[3])<1): raise ValueError(f'Invalid section list: {text.strip()} (expected e.g. !VERSE * 2, CHORUS)')
+        items.append((m[2].upper(),int(m[3] or 1),bool(m[1])))
+    return items
+
+def parse(source):
+    """Split a score into section definitions, the top-level script, and
+    any track rows found outside a section."""
+    sections={}; script=[]; loose={}; current=None
+    for number,line in enumerate(source.splitlines(),1):
         line=line.strip()
         if not line or line.startswith('#'): continue
-        m=re.fullmatch(r'(BPM|TIME|GRID|REPEAT)\s*:\s*(\S+)',line,re.I)
-        if m: cfg[m[1].upper()]=m[2]; continue
-        m=re.fullmatch(r'(STRUM|VOICING)\.GUITAR\s*:\s*(\S+)',line,re.I)
-        if m:
-            if m[1].upper()=='STRUM':
-                strum=float(m[2])
-                if not 0<=strum<=100: raise ValueError('STRUM.GUITAR must be 0..100 ms')
+        try: current=parse_line(line,sections,script,loose,current)
+        except ValueError as e: raise ValueError(f'Line {number}: {e}') from None
+    if current: raise ValueError(f'Section {current["name"]}: missing END SECTION')
+    return sections,script,loose
+
+def parse_line(line,sections,script,loose,current):
+    """Parse one non-blank, non-comment line; return the open section."""
+    if re.fullmatch(r'END\s+SECTION',line,re.I):
+        if current is None: raise ValueError('END SECTION without SECTION')
+        if not current['rows']: raise ValueError(f'Section {current["name"]} has no tracks')
+        return None
+    m=re.fullmatch(r'SECTION\s+(\w+)\s*(.*)',line,re.I)
+    if m:
+        name,rest=m[1].upper(),m[2]
+        if current: raise ValueError(f'Section {current["name"]}: END SECTION missing before SECTION {name}')
+        if name in sections: raise ValueError(f'Duplicate section {name}')
+        if not rest:
+            sections[name]={'name':name,'directives':[],'rows':{}}; return sections[name]
+        elif rest.startswith('='): sections[name]={'name':name,'items':parse_items(rest[1:])}
+        else: raise ValueError(f'SECTION {name} {rest}: to combine sections write SECTION {name} = '+re.sub(r'\s+REPEAT\s+(\d+)',r' * \1',rest,flags=re.I))
+        return current
+    m=re.fullmatch(r'PLAY\s+(.+)',line,re.I)
+    if m:
+        if current: raise ValueError(f'Section {current["name"]}: PLAY is not allowed inside a section')
+        script.append(('play',parse_items(m[1]))); return current
+    d=parse_directive(line)
+    if d:
+        if current: current['directives'].append(d)
+        else: script.append(('set',d))
+        return current
+    if '|' not in line: raise ValueError(f'Unrecognized line: {line}')
+    name,*bars=line.split('|'); name=name.strip().upper()
+    if not name: return current  # optional beat ruler
+    if name not in DRUMS and name not in PROGRAMS: raise ValueError(f'Unknown track {name}')
+    rows=current['rows'] if current else loose
+    if name in rows: raise ValueError(f'Duplicate track {name}' + (f' in section {current["name"]}' if current else ''))
+    if not bars[-1].strip(): bars.pop()
+    rows[name]=[b.split() for b in bars]
+    return current
+
+def expand(sections,items,stack=()):
+    """Flatten a section list into (block section, crash) pairs, in play
+    order. A ! item crashes on the first beat of each of its repetitions."""
+    out=[]
+    for name,n,crash in items:
+        if name not in sections: raise ValueError(f'Unknown section {name}')
+        if name in stack: raise ValueError(f'Section {name} contains itself')
+        sec=sections[name]
+        part=expand(sections,sec['items'],stack+(name,)) if 'items' in sec else [(sec,False)]
+        if crash: part=[(part[0][0],True)]+part[1:]
+        out+=part*n
+    return out
+
+def render(source,play=None):
+    sections,script,loose=parse(source)
+    if not sections:
+        # A plain file is one unnamed section, played once.
+        if any(kind=='play' for kind,_ in script): raise ValueError('PLAY needs SECTION definitions')
+        if play: raise ValueError('--play needs SECTION definitions')
+        if not loose: raise ValueError('Empty score')
+        instances=[({'name':'','directives':[d for _,d in script],'rows':loose},defaults(),False)]
+    else:
+        if loose: raise ValueError(f'Track {next(iter(loose))} is outside any SECTION')
+        g=defaults(); before=None; instances=[]
+        for kind,x in script:
+            if kind=='set':
+                if x[0]=='REPEAT': raise ValueError('REPEAT at top level only works without sections; use PLAY NAME * n')
+                apply(g,x)
             else:
-                voicing=m[2].upper()
-                if voicing not in ('STANDARD','TRIAD'): raise ValueError('VOICING.GUITAR must be STANDARD or TRIAD')
-            continue
-        m=re.fullmatch(r'(PROGRAM|VELOCITY)\.([A-Z]+)\s*:\s*(\S+)',line,re.I)
-        if m:
-            kind,name,value=m.groups(); kind=kind.upper(); name=name.upper()
-            target=programs if kind=='PROGRAM' else velocities
-            if name not in target: raise ValueError(f'{kind}.{name}: unsupported track')
-            try: value=int(value)
-            except ValueError: raise ValueError(f'{kind}.{name}: expected integer') from None
-            low=0 if kind=='PROGRAM' else 1
-            if not low<=value<=127: raise ValueError(f'{kind}.{name}: expected {low}..127')
-            target[name]=value; continue
-        if re.match(r'(PROGRAM|VELOCITY)\b',line,re.I): raise ValueError(f'Invalid directive: {line}')
-        if '|' not in line: continue
-        name,*bars=line.split('|'); name=name.strip().upper()
-        if not name: continue
-        if name not in DRUMS and name not in PROGRAMS: raise ValueError(f'Unknown track {name}')
-        if name in rows: raise ValueError(f'Duplicate track {name}')
-        if not bars[-1].strip(): bars.pop()
-        rows[name]=[b.split() for b in bars]
-    num,den=map(int,cfg['TIME'].split('/')); grid=Fraction(cfg['GRID']); bpm=float(cfg['BPM']); repeat=int(cfg['REPEAT'])
-    if not rows or bpm<=0 or repeat<1 or num<1 or not 0<den<=128 or den&(den-1) or grid<=0: raise ValueError('Invalid settings or empty score')
-    steps=Fraction(num,den)/grid; ticks=grid*4*PPQ
-    if steps.denominator!=1 or ticks.denominator!=1: raise ValueError('Grid must divide bar and MIDI ticks exactly')
-    steps,ticks=int(steps),int(ticks); bars=len(next(iter(rows.values())))
-    for name,seq in rows.items():
-        if len(seq)!=bars or any(len(b)!=steps for b in seq): raise ValueError(f'{name}: expected {bars} bars of {steps} tokens each')
-    end=bars*steps*ticks*repeat
-    tempo=round(60_000_000/bpm)
-    conductor=[(0,0,meta(81,tempo.to_bytes(3,'big'))),(0,1,meta(88,bytes([num,den.bit_length()-1,24,8])))]
-    tracks=[track(conductor,end)]
-    for name,b in rows.items():
-        events=[(0,-2,meta(3,name.encode()))]; drum=name in DRUMS
-        ch=9 if drum else CHANNELS[name]
-        if not drum: events.append((0,-1,bytes([0xc0|ch,programs[name]])))
-        octave=1 if name=='BASS' else 4; active=[]
-        def off(t):
-            for p in active: events.append((t,0,bytes([0x80|ch,p,0])))
-            active.clear()
-        seq=[x for bar in b for x in bar]*repeat
-        for i,token in enumerate(seq):
-            t=i*ticks
-            if drum:
+                if before is None: before=copy_settings(g)
+                instances+=[(sec,copy_settings(g),crash) for sec,crash in expand(sections,x)]
+        if play: instances=[(sec,copy_settings(before or g),crash) for sec,crash in expand(sections,parse_items(play))]
+        if not instances: raise ValueError('Nothing to play: add a PLAY line (or use --play)')
+
+    conductor=[]; tracks={}; offset=0; last_tempo=last_sig=None
+    for sec,s,crash in instances:
+        where=f'Section {sec["name"]}: ' if sec['name'] else ''
+        for d in sec['directives']:
+            try: apply(s,d)
+            except ValueError as e: raise ValueError(where+str(e)) from None
+        (num,den),grid,repeat=s['TIME'],s['GRID'],s['REPEAT']
+        steps=Fraction(num,den)/grid; ticks=grid*4*PPQ
+        if steps.denominator!=1 or ticks.denominator!=1: raise ValueError(where+'Grid must divide bar and MIDI ticks exactly')
+        steps,ticks=int(steps),int(ticks); rows=dict(sec['rows']); bars=len(next(iter(rows.values())))
+        if crash and 'CRASH' not in rows: rows['CRASH']=[['.']*steps for _ in range(bars)]
+        swung=round(2*ticks*s['SWING']/100)  # start of each pair's second step
+        if swung!=ticks and steps%2: raise ValueError(f'{where}SWING needs an even number of grid steps per bar (this bar has {steps})')
+        def at(i): return offset+(i//2)*2*ticks+(swung if i%2 else 0)
+        for name,seq in rows.items():
+            if len(seq)!=bars or any(len(b)!=steps for b in seq): raise ValueError(f'{where}{name}: expected {bars} bars of {steps} tokens each')
+        end=offset+bars*steps*ticks*repeat
+        tempo=round(60_000_000/s['BPM'])
+        if tempo!=last_tempo: conductor.append((offset,0,meta(81,tempo.to_bytes(3,'big')))); last_tempo=tempo
+        if (num,den)!=last_sig: conductor.append((offset,1,meta(88,bytes([num,den.bit_length()-1,24,8])))); last_sig=(num,den)
+        programs,velocities,strum,voicing=s['PROGRAM'],s['VELOCITY'],s['STRUM'],s['VOICING']
+        for name,b in rows.items():
+            drum=name in DRUMS; ch=9 if drum else CHANNELS[name]
+            if name not in tracks: tracks[name]={'events':[(0,-2,meta(3,name.encode()))],'program':None}
+            tr=tracks[name]; events=tr['events']
+            if not drum and programs[name]!=tr['program']:
+                events.append((offset,-1,bytes([0xc0|ch,programs[name]]))); tr['program']=programs[name]
+            octave=1 if name=='BASS' else 4; active=[]
+            def off(t):
+                for p in active: events.append((t,0,bytes([0x80|ch,p,0])))
+                active.clear()
+            seq=[x for bar in b for x in bar]*repeat
+            if crash and name=='CRASH' and seq[0]=='.': seq[0]='x'  # ! decoration
+            if not drum and seq[0]=='-': raise ValueError(f'{where}{name}: cannot begin with - (nothing is sounding)')
+            for i,token in enumerate(seq):
+                t=at(i); step=at(i+1)-t
+                if drum:
+                    if token=='.': continue
+                    if token not in 'xXgfFdDo' or len(token)!=1 or (token=='o' and name!='HH'): raise ValueError(f'{where}{name}: invalid hit {token}')
+                    p=46 if token=='o' else DRUMS[name]; v=velocities[name]
+                    soft=max(1,round(v*s['GHOST']/100))
+                    if token in 'XFD': v=min(127,v+20)
+                    if token=='g': v=soft
+                    graces=1 if token in 'fF' else 2 if token in 'dD' else 0
+                    if graces:
+                        # Fit the grace notes in half a step, measured against
+                        # both this step and the previous one (swing varies them).
+                        room=min(step,t-at(i-1) if i else step)//2
+                        gap=min(round(s['FLAM']*1000*PPQ/tempo),room//graces)
+                        for k in range(graces,0,-1) if gap else ():
+                            if t-k*gap<0: continue  # nothing before the song starts
+                            events.extend([(t-k*gap,1,bytes([0x99,p,soft])),(t-(k-1)*gap,0,bytes([0x89,p,0]))])
+                    events.extend([(t,1,bytes([0x99,p,v])),(min(end,t+step//2),0,bytes([0x89,p,0]))]); continue
+                if token=='-': continue
+                off(t)
                 if token=='.': continue
-                if token not in ('x','X','o') or (token=='o' and name!='HH'): raise ValueError(f'{name}: invalid hit {token}')
-                p=46 if token=='o' else DRUMS[name]; v=velocities[name]
-                if token=='X': v=min(127,v+20)
-                events.extend([(t,1,bytes([0x99,p,v])),(min(end,t+ticks//2),0,bytes([0x89,p,0]))]); continue
-            if token=='-': continue
-            off(t)
-            if token=='.': continue
-            accent='!' in token[-2:]; up=False
-            if name=='GUITAR':
-                up='<' in token[-2:]; token=token.rstrip('!<>')
-            else: token=token.rstrip('!')
-            m=re.fullmatch(r'([A-G])([#b]?)(-?\d+)?(.*)',token)
-            if not m: raise ValueError(f'{name}: invalid note {token}')
-            letter,acc,octv,suffix=m.groups()
-            if octv is not None: octave=int(octv)
-            root=12*(octave+1)+PITCH[letter]+({'#':1,'b':-1,'':0}[acc])
-            if name=='BASS':
-                if suffix: raise ValueError(f'Invalid bass note {token}')
-                intervals=(0,)
-            else:
-                if suffix not in CHORDS: raise ValueError(f'Unknown chord {suffix}; use e.g. E5, G#m, B, F#, Epow, Emaj7')
-                intervals=CHORDS[suffix]
-            pitches=guitar_voicing(root,suffix) if name=='GUITAR' and voicing=='STANDARD' else [root+x for x in intervals]
-            if up: pitches.reverse()
-            delay=round(strum*1000*PPQ/tempo) if name=='GUITAR' else 0
-            delay=min(delay,(ticks-1)//max(1,len(pitches)-1))
-            for j,p in enumerate(pitches):
-                if not 0<=p<=127: raise ValueError(f'Pitch out of range: {token}')
-                active.append(p); v=min(127,velocities[name]+(15 if accent else 0))
-                if name=='GUITAR': v=max(1,v-2*j)
-                events.append((t+j*delay,1,bytes([0x90|ch,p,v])))
-        off(end); tracks.append(track(events,end))
-    return b'MThd'+struct.pack('>IHHH',6,1,len(tracks),PPQ)+b''.join(tracks)
+                accent='!' in token[-2:]; up=False
+                if name=='GUITAR':
+                    up='<' in token[-2:]; token=token.rstrip('!<>')
+                else: token=token.rstrip('!')
+                m=re.fullmatch(r'([A-G])([#b]?)(-?\d+)?(.*)',token)
+                if not m: raise ValueError(f'{where}{name}: invalid note {token}')
+                letter,acc,octv,suffix=m.groups()
+                if octv is not None: octave=int(octv)
+                root=12*(octave+1)+PITCH[letter]+({'#':1,'b':-1,'':0}[acc])
+                if name=='BASS':
+                    if suffix: raise ValueError(f'{where}Invalid bass note {token}')
+                    intervals=(0,)
+                else:
+                    if suffix not in CHORDS: raise ValueError(f'{where}Unknown chord {suffix}; use e.g. E5, G#m, B, F#, Epow, Emaj7')
+                    intervals=CHORDS[suffix]
+                pitches=guitar_voicing(root,suffix) if name=='GUITAR' and voicing=='STANDARD' else [root+x for x in intervals]
+                if up: pitches.reverse()
+                delay=round(strum*1000*PPQ/tempo) if name=='GUITAR' else 0
+                delay=min(delay,(step-1)//max(1,len(pitches)-1))
+                for j,p in enumerate(pitches):
+                    if not 0<=p<=127: raise ValueError(f'{where}Pitch out of range: {token}')
+                    active.append(p); v=min(127,velocities[name]+(15 if accent else 0))
+                    if name=='GUITAR': v=max(1,v-2*j)
+                    events.append((t+j*delay,1,bytes([0x90|ch,p,v])))
+            off(end)
+        offset=end
+    out=[track(conductor,offset)]+[track(tr['events'],offset) for tr in tracks.values()]
+    return b'MThd'+struct.pack('>IHHH',6,1,len(out),PPQ)+b''.join(out)
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__); p.add_argument('score',type=Path); p.add_argument('-o','--output',type=Path,default=Path('output.mid')); a=p.parse_args()
-    try: a.output.write_bytes(render(a.score.read_text())); print(a.output)
+    p=argparse.ArgumentParser(description=__doc__); p.add_argument('score',type=Path); p.add_argument('-o','--output',type=Path,default=Path('output.mid'))
+    p.add_argument('--play',metavar='SECTIONS',help='sections to play instead of the PLAY lines, e.g. "VERSE * 2, CHORUS"'); a=p.parse_args()
+    try: a.output.write_bytes(render(a.score.read_text(),a.play)); print(a.output)
     except (ValueError,OverflowError) as e: p.error(str(e))
