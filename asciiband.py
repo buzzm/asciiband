@@ -41,6 +41,9 @@
 #   BPM: +2                              Relative: 2 above the current default.
 #   RIDE   | x x x x x x x x |
 #   END SECTION
+#   SECTION LOUD EXTENDS VERSE           VERSE with changes (see below).
+#   BASS   | E1 - - - - - - - |
+#   END SECTION
 #   SECTION ROUND1 = VERSE * 2, CHORUS   A section made of other sections.
 #   SECTION FULL = !VERSE, VERSE * 3     ! = crash on the first beat.
 #   PLAY ROUND1                          Plays sections in order.
@@ -65,6 +68,12 @@
 # - All notes stop at the end of a section and octaves reset at its start, so
 #   a section sounds the same wherever it plays. A melodic track cannot begin
 #   a section (or a plain file) with -.
+# - SECTION X EXTENDS Y ... END SECTION starts from block section Y: its
+#   settings, then X's own; its track rows, with each row X lists replacing
+#   Y's row for that track. Write a row of rests to drop a track. X's rows
+#   must have Y's shape (bars and tokens per bar). X may have no rows (only
+#   settings). Chains (Z EXTENDS X) work; one level is usually clearest.
+#   Changing Y changes every section that extends it.
 # - ! before an item in a section list (SECTION X = ... or PLAY ...) adds a
 #   CRASH hit on the first beat of each repetition of that item: !BAR, BAR * 3
 #   crashes once, !BAR * 4 crashes four times. On a composite section it
@@ -198,6 +207,8 @@ def guitar_voicing(root, suffix):
         shape=tuple(f+fret if f>=0 else -1 for f in base)
     return [n+f for n,f in zip(TUNING,shape) if f>=0]
 
+def plural(n,word): return f'{n} {word}' + ('' if n==1 else 's')
+
 def vlq(n):
     b=[n&127]; n >>= 7
     while n: b.insert(0,(n&127)|128); n >>= 7
@@ -307,21 +318,44 @@ def parse(source):
         try: current=parse_line(line,sections,script,loose,current)
         except ValueError as e: raise ValueError(f'Line {number}: {e}') from None
     if current: raise ValueError(f'Section {current["name"]}: missing END SECTION')
+    for sec in list(sections.values()):
+        if 'rows' in sec: inherit(sections,sec)
     return sections,script,loose
+
+def inherit(sections,sec,stack=()):
+    """Resolve SECTION X EXTENDS Y in place: X gets Y's settings then its own,
+    and Y's rows with X's rows replacing them track by track (keeping Y's row
+    order). Parents are resolved first, so chains work."""
+    parent=sec.get('extends')
+    if parent is None: return
+    name=sec['name']
+    if parent not in sections: raise ValueError(f'Section {name} extends unknown section {parent}')
+    if parent==name: raise ValueError(f'Section {name} extends itself')
+    if parent in stack: raise ValueError('EXTENDS loop: '+' -> '.join(stack[stack.index(parent):]+(name,parent)))
+    base=sections[parent]
+    if 'rows' not in base: raise ValueError(f'Section {name} cannot extend {parent}: it is a list of sections')
+    inherit(sections,base,stack+(name,))
+    shape=[len(bar) for bar in next(iter(base['rows'].values()))]
+    for track,bars in sec['rows'].items():
+        if [len(bar) for bar in bars]!=shape:
+            raise ValueError(f'Section {name}: {track} must match {parent} ({plural(len(shape),"bar")} of {shape[0]} tokens)')
+    sec['directives']=base['directives']+sec['directives']
+    sec['rows']={**base['rows'],**sec['rows']}; sec['extends']=None
 
 def parse_line(line,sections,script,loose,current):
     """Parse one non-blank, non-comment line; return the open section."""
     if re.fullmatch(r'END\s+SECTION',line,re.I):
         if current is None: raise ValueError('END SECTION without SECTION')
-        if not current['rows']: raise ValueError(f'Section {current["name"]} has no tracks')
+        if not current['rows'] and not current['extends']: raise ValueError(f'Section {current["name"]} has no tracks')
         return None
     m=re.fullmatch(r'SECTION\s+(\w+)\s*(.*)',line,re.I)
     if m:
         name,rest=m[1].upper(),m[2]
         if current: raise ValueError(f'Section {current["name"]}: END SECTION missing before SECTION {name}')
         if name in sections: raise ValueError(f'Duplicate section {name}')
-        if not rest:
-            sections[name]={'name':name,'directives':[],'rows':{}}; return sections[name]
+        m=re.fullmatch(r'EXTENDS\s+(\w+)',rest,re.I)
+        if not rest or m:
+            sections[name]={'name':name,'directives':[],'rows':{},'extends':m and m[1].upper()}; return sections[name]
         elif rest.startswith('='): sections[name]={'name':name,'items':parse_items(rest[1:])}
         else: raise ValueError(f'SECTION {name} {rest}: to combine sections write SECTION {name} = '+re.sub(r'\s+REPEAT\s+(\d+)',r' * \1',rest,flags=re.I))
         return current
@@ -393,7 +427,7 @@ def render(source,play=None):
         if swung!=ticks and steps%2: raise ValueError(f'{where}SWING needs an even number of grid steps per bar (this bar has {steps})')
         def at(i): return offset+(i//2)*2*ticks+(swung if i%2 else 0)
         for name,seq in rows.items():
-            if len(seq)!=bars or any(len(b)!=steps for b in seq): raise ValueError(f'{where}{name}: expected {bars} bars of {steps} tokens each')
+            if len(seq)!=bars or any(len(b)!=steps for b in seq): raise ValueError(f'{where}{name}: expected {plural(bars,"bar")} of {steps} tokens each')
         end=offset+bars*steps*ticks*repeat
         tempo=round(60_000_000/s['BPM'])
         if tempo!=last_tempo: conductor.append((offset,0,meta(81,tempo.to_bytes(3,'big')))); last_tempo=tempo
