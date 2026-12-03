@@ -1,6 +1,9 @@
 
 #  Experiment with ghost snare and kick.
 
+# Fender Rhodes:
+PROGRAM.PIANO: 4
+
 TIME: 12/8
 GRID: 1/8
 
@@ -13,11 +16,11 @@ KICK   | x . .  . . x  . . .  . . g |
 
 #  Uncomment these out for a little more color
 BASS   | D2 . .  . . .  . x F . G . |
-#PIANO   | Dm7 - -  - . .  G' . .  . . . | 
+PIANO   | Dm7 - -  - . .  G' . .  . . . | 
 
 END SECTION
 
-SECTION Z2 = !ZZ, ZZ, ZZ, ZZ
+SECTION Z2 = !ZZ, ZZ * 3
 
 PLAY Z2 * 2
 
