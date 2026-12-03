@@ -9,12 +9,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```bash
-python3 asciiband.py groove.txt                 # writes output.mid, prints the path
-python3 asciiband.py g2.txt -o g2.mid           # custom output path
-python3 asciiband.py song.txt --play "CHORUS"   # play these sections instead of the PLAY lines
+python3 asciiband.py examples/groove.txt              # writes output.mid, prints the path
+python3 asciiband.py examples/money.txt -o money.mid   # custom output path
+python3 asciiband.py song.txt --play "CHORUS"          # play these sections instead of the PLAY lines
 ```
 
-There are no tests. To check a change, run both sample scores (`groove.txt`, `g2.txt`) and confirm they still render without error (for refactors, confirm the MIDI bytes are unchanged); for behavioral changes, inspect the MIDI output (e.g. with a MIDI player or by parsing the bytes). Errors are raised as `ValueError` inside `render()` and turned into argparse errors (exit code 2) in `__main__`.
+There are no tests. To check a change, run all the sample scores (`examples/*.txt`) and confirm they still render without error (for refactors, confirm the MIDI bytes are unchanged); for behavioral changes, inspect the MIDI output (e.g. with a MIDI player or by parsing the bytes). Errors are raised as `ValueError` inside `render()` and turned into argparse errors (exit code 2) in `__main__`.
 
 ## The language spec lives in the source
 
@@ -42,7 +42,7 @@ Things that are easy to get wrong:
 - **REPEAT** (within a section) is done by repeating the flattened token sequence, so octave state carries into the next pass.
 - **Token suffix parsing:** trailing marks `!` (accent), `'` (staccato) and, on GUITAR-kind tracks not in `NOTE` voicing, `>`/`<` (strum direction) are split off with one regex, in any order. A staccato note's note-offs are sent at half a step (`off(t+length)`), and the strum delay is capped to that shorter length. The note regex is `([A-G])([#b]?)(-?\d+)?(.*)`, so a digit after the root is always an octave (`E5` = E in octave 5; a power chord is `Epow`).
 - **Swing:** step times come from `at(i)`, not `i*ticks`: steps are paired, and an odd step starts `SWING`% of the way through its pair. Anything sized to "one step" (drum note-off at half a step, the strum cap) uses that step's actual swung length. At `SWING: 50` this is exactly `i*ticks`, so straight output is unchanged.
-- **`EXTENDS`:** resolved once at the end of `parse()` by `inherit()`, which rewrites the child in place: `directives = parent + child`, `rows = {**parent, **child}` (a replaced row keeps the parent's position, so track order and output bytes match a hand-copied section). Parents resolve first, so chains work. Everything after `parse()` sees ordinary block sections. Verified by converting SOLO2/SOLO3 in `money.txt` to `EXTENDS SOLO1`: the output was byte-identical.
+- **`EXTENDS`:** resolved once at the end of `parse()` by `inherit()`, which rewrites the child in place: `directives = parent + child`, `rows = {**parent, **child}` (a replaced row keeps the parent's position, so track order and output bytes match a hand-copied section). Parents resolve first, so chains work. Everything after `parse()` sees ordinary block sections. Verified by converting SOLO2/SOLO3 in `examples/money.txt` to `EXTENDS SOLO1`: the output was byte-identical.
 - **`!` crash decoration:** `parse_items()` returns `(name, count, crash)` and `expand()` returns `(section, crash)` pairs, marking the first block of each repetition of a `!` item. In emit, a crash instance gets a copy of `rows` (with an all-rest CRASH row added if the section has none), and the flattened CRASH `seq[0]` is set to `x` if it is `.`. The section's own rows are never mutated.
 - **Drum ornaments** (`g`, `f`/`F`, `d`/`D`): grace notes are emitted *before* the step's tick, so they can land in the previous section's time. The gap is `FLAM` ms converted to ticks, capped so all grace notes fit in half of both this step and the previous one (swing makes them differ). Each grace note's note-off is at the next stroke's tick (order 0 sorts before the note-on at 1), so the same drum note is never on twice. Grace notes before tick 0 are dropped. Ghost and grace velocity is `GHOST`% of the track velocity.
 - **Guitar strum:** a per-string delay in ticks, computed from `STRUM.GUITAR` ms and the tempo, capped so the full strum fits within the step. Velocity drops 2 per string.
