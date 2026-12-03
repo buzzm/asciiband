@@ -4,14 +4,21 @@
 TIME: 12/8
 GRID: 1/8
 
-BPM: 155
+BPM: 152
 
 SECTION ZZ
 HH     | X x x  X x x  X o x  X x x |
-SNARE  | . . .  . g .  x . g  . . . |
+SNARE  | . g .  . g .  x . g  . . . |
 KICK   | x . .  . . x  . . .  . . g |
+
+#  Uncomment these out for a little more color
+BASS   | D2 . .  . . .  . x F . G . |
+#PIANO   | Dm7 - -  - . .  G' . .  . . . | 
+
 END SECTION
 
-PLAY ZZ * 4
+SECTION Z2 = !ZZ, ZZ, ZZ, ZZ
+
+PLAY Z2 * 2
 
 

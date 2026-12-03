@@ -1,44 +1,32 @@
 
-SECTION VERSE
-
-BPM: 110
-
-HH     | x x x x x x x x    | x x x x x x x . | . x x x x x x x | x x x x x x x x |
-
-CRASH  | x . . . . . . .    | . . . . . . . x | . . . . . . . . | . . . . . . . . | 
-
-SNARE  | . . x . . . x .    | . . x . . . x . | . . x . . . x . | . . x . . . x . |
-
-KICK   | x . . . x . . .    | . x . . x . . . | . x . . x . . . | . x . . x x . . |
-
-BASS   | E1 - . . E . . G#  | - . . . G# . . B      | - . . . B . . F# | - . . . F# . . . |
-
-GUITAR | E5 . E . E E . G#m | - . G#m . G#m G#m . B | - . B . B B . F# | - . F# . F# F# . . |
-
-#ORGAN | E4 - - - - - - G#m | - - - - - - - B | - - - - - - - F# | - - - - - - - . |
-
+SECTION PARTA
+HH     | x x x x x x x x | x x x x x x x x |
+SNARE  | . . x . . . x . | . . x . . . x . |
+KICK   | x . . . x . . . | x . . . x . . . |
+BASS   | E2 . B1 . E2 . B1 . | E2 . B1 . E2 B1 C#2 D# |
 END SECTION
 
-
-SECTION CHORUS
-
-BPM: 115
-
-RIDE   | x x x x x x x x    | x x x x x x x x | x x x x x x x x | x x x x x x x x |
-
-CRASH  | x . . . . . . .    | . . . . . . . . | x . . . . . . . | . . . . . . . . | 
-
-SNARE  | . . x . . . x .    | . . x . . . x . | . . x . . . x . | . . x . . . x . |
-
-KICK   | x . . . x . . .    | x . . . x . . . | x . . . x . . .    | x . . . x . . . |
-
-BASS   | E1 E E E F# F# F# F# | G# G# G# G# B B B B | E E E E F# F# F# F# | G# G# G# G# B B B B |
-
+SECTION PARTB
+HH     | x x x x x x x x | x x x x x x x x |
+SNARE  | . . x . . . x . | . . x . . . x . |
+KICK   | x . . . x . . . | x . . . x . . . |
+BASS   | E2 . B1 . E2 . B1 . | E2 . B1 . E2 D# C# B1 |
 END SECTION
 
+SECTION PARTC
+HH     | x x x x x x x x | x x x x x x x x |
+SNARE  | . . x . . . x . | . . x . . . x . |
+KICK   | x . . . x . . . | x . . . x . . . |
+BASS   | A1 . C#2 . E . F# . | G2 . F# . E .  B1 . |
+END SECTION
 
-SECTION ROUND1 = VERSE * 2, CHORUS
+SECTION PARTD
+HH     | x x x x x x x x | x x x x x x x x | x x x x x x x x | x x x x x x x x |
+SNARE  | . . x . . . x . | . . x . . . x . | . . x . . . x . | . . x . . . x . |
+KICK   | x . . . x . . . | x . . . x . . . | x . . . x . . . | x . . . x . . . |
+BASS   | B1 . D#2 . F# . D# . | B1 . A . G# . F# . | E1 . G# . A . A# . | B1 . C#2 . D . D# . |
+END SECTION
 
-PLAY ROUND1 * 2
+PLAY PARTA, PARTB, PARTC, PARTA, PARTD
 
 

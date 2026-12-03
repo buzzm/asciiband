@@ -1,0 +1,55 @@
+#  Night Moves
+
+PROGRAM.GUITAR: 25
+STRUM.GUITAR: 12
+
+# Second guitar: clean electric, softer
+PROGRAM.GUITAR2: 27
+VELOCITY.GUITAR2: 30
+
+# Hammond drone under MAIN: drawbar organ, soft
+PROGRAM.ORGAN: 16
+VELOCITY.ORGAN: 50
+
+VELOCITY.BASS:  70
+
+TIME: 4/4
+GRID: 1/8
+
+
+SECTION AC_GUITAR
+# This shows off strumming and percussive chunkies:
+GUITAR | G - x G< G> - x G< | G - x G< G> F - F | C - x C< C> - x C< | C - x C< C> F - F |
+END SECTION
+
+SECTION OTHER_GUITAR
+GUITAR2 | G> G<  G> G<  G> G<  G> G< | G> G<  G> G<  G> F< - F< | C> C<  C> C<  C> C<  C> C< | C> C<  C> C<  C> F< - F< |
+END SECTION
+
+
+SECTION MAIN EXTENDS AC_GUITAR
+HH     | x x  x x  x x  x x | x x  x x  x x  x x | x x  x x  x x  x x | x x  x x  x x  x x |
+SNARE  | . .  x .  . .  x . | . .  x .  . .  x . | . .  x .  . .  x . | . .  x .  . .  x . |
+KICK   | x .  . .  x .  . . | x .  . x  . x  . . | x .  . .  x .  . . | x .  . x  . x  . . |
+BASS   | G2 - . G  G -  . G | G2 - . G  G F  - - | C2 - . C  C -  . C | C2 - . C  C F  - F |
+GUITAR2 | G> G<  G> G<  G> G<  G> G< | G> G<  G> G<  G> F< - F< | C> C<  C> C<  C> C<  C> C< | C> C<  C> C<  C> F< - F< |
+ORGAN   | G3 - - -  - - - - | -  - - -  - F - - | C  - - -  - - - - | -  - - -  - F - - |
+END SECTION
+
+
+SECTION INTRO
+GUITAR | G - x G< G> - x G< | G - x G< G> F - F | C - x C< C> - x C< |
+END SECTION
+
+SECTION FILL
+GRID: 1/16
+GUITAR | C - - - x . C< -  C> - F - - - F - |
+SNARE  | g g g g x x x x  x x x x X X X X |
+KICK   | x . . . . . . .  x . . . . . . . |
+END SECTION
+
+BPM: 115
+PLAY INTRO, FILL, !MAIN, MAIN * 3
+
+
+

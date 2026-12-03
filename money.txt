@@ -55,7 +55,8 @@ PIANO  | . . D4 - D4 C#m' . . . . . . Dpow' . |
 END SECTION
 
 
-
+#  First of all, its not really a chorus.  It's just
+#  the other part of the verse....
 #  The chorus technically adds up to 14/4 which is 7/4 * 2
 #  except the feel is MUCH more 4/4 for 2 bars plus a 6/4:
 SECTION C1
@@ -111,24 +112,29 @@ TIME: 4/4
 GRID: 1/8
 RIDE   | x . x . x . x . | 
 SNARE  | . . x . . . x . | 
-KICK   | x . . . x . . . | 
+KICK   | x . . . x . . . |
+PIANO  | . . D4 - D4' . . . | 
 BASS   | B - D2 - C#2 - C2 A1 |
 END SECTION
 
 SECTION SOLO2 EXTENDS SOLO1
+PIANO  | . . E4m - Em' . . . | 
 BASS   | E2 - G - F#2 - F D |
 END SECTION
 
 SECTION SOLO3 EXTENDS SOLO1
+PIANO  | . . F#4 - F#' . . . | 
 BASS   | F#2 - F - E - D - |
 END SECTION
 
 SECTION SOLO4
 TIME: 4/4
 GRID: 1/8
-RIDE   | x . x . x . x . | x . x . x . x . | 
-SNARE  | . . x . . . x . | . . x . . . x . | 
-KICK   | x . . . x . . . | x . . . x . . . | 
+RIDE   | x . x . x . x . | . . . . . . . . | 
+SNARE  | . . x . . . x x | . . . . . . . . |
+MIDTOM | . . . . . . . . | x x . . . . . . |
+FLRTOM | . . . . . . . . | . . . x x x x x |
+KICK   | x . . . x . . . | . . . . . . . . | 
 BASS   | B2 - A - G - F# - | E - D - C# - C - |
 END SECTION
 
@@ -139,7 +145,7 @@ RIDE   | x . x . x . x . | x . x . x . x . |
 SNARE  | . . x . . . x . | . . x . . . x . |
 KICK   | x . . . x . . . | x . . . x g . . |
 # A little extra tap on B1 second time around...
-BASS   | B1 - D2 - B1 - D2 - | B1 - D2 - B1 B1 D2 - |
+BASS   | B1 - D2 - B1 - D2 - | B1 - D2 - B1 x D2 - |
 END SECTION
 
 
@@ -158,26 +164,25 @@ SECTION FULLSOLO = SOLOFRAG
 
 ##   PLAY
 PLAY FULLINTRO
-PLAY VERSE
-PLAY CHORUS
+
+PLAY VERSE, CHORUS
 
 # This is the 2 bars of 7/4 of change clicking and such:
 PLAY BAR1A, BAR1B
 
-PLAY VERSE
-PLAY CHORUS
+PLAY VERSE, CHORUS
 
 # Pick up the pace:
-BPM: +8
+BPM: +10
 PLAY PRESOLO
 
 # ... and a little more:
-BPM: +8
+BPM: +2
 PLAY FULLSOLO
 # back off slightly:
 BPM: -8 
 PLAY BAR1A, BAR1B
-PLAY VERSE
-PLAY CHORUS
+
+PLAY VERSE, CHORUS
 
 PLAY OUTRO * 8
