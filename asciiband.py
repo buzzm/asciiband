@@ -56,10 +56,10 @@
 # - The top level runs top to bottom: a setting between two PLAY lines changes
 #   the defaults for every later PLAY. There may be any number of PLAY lines.
 # - Relative values (+n / -n) work for BPM, SWING, FLAM, GHOST,
-#   VELOCITY.<TRACK> and STRUM.GUITAR. Inside a section they are relative to
+#   VELOCITY.<TRACK>, STRUM.<TRACK> and MUTE.<TRACK>. Inside a section they are relative to
 #   the defaults; at top level, to the current defaults. Results are held to
 #   each setting's range (velocity 1..127, STRUM and FLAM 0..100, GHOST
-#   1..100, SWING 25..75); BPM must stay above 0. TIME, GRID, REPEAT, PROGRAM
+#   and MUTE 1..100, SWING 25..75); BPM must stay above 0. TIME, GRID, REPEAT, PROGRAM
 #   and VOICING are absolute only.
 # - REPEAT: n inside a section repeats that section's rows. Top-level REPEAT is
 #   only for files without sections; use PLAY NAME * n instead.
@@ -94,6 +94,23 @@
 # Override with PROGRAM.<TRACK>: 0..127 and VELOCITY.<TRACK>: 1..127.
 # Program values here are zero-based; published GM lists often start at 1.
 #
+# MORE THAN ONE OF A KIND: add a number to the name (GUITAR2, PIANO2, BASS2,
+# ORGAN3...; not 0, and GUITAR1 is a separate track from GUITAR). It plays
+# like its kind (chord shapes, strum, starting octave, default program and
+# velocity) but is its own track with its own settings: PROGRAM.GUITAR2,
+# VELOCITY.GUITAR2, STRUM.GUITAR2, VOICING.GUITAR2. PROGRAM.GUITAR does not
+# affect GUITAR2. Numbered tracks get MIDI channels 5-9 then 11-16, in the
+# order they first play: at most 11 of them.
+#
+#  Guitar variations:
+#  25	Acoustic steel-string
+#  26	Electric jazz
+#  27	Electric clean
+#  28	Electric muted
+#  29	Overdriven guitar (crunch)
+#  30	Distortion guitar (heavy rock)
+#  31	Guitar harmonics
+
 # PERCUSSION -- MIDI channel 10 (wire channel 9) for ALL drum tracks
 # Track     MIDI note (not program)       Default velocity
 # KICK      36 Bass Drum 1                110
@@ -101,7 +118,9 @@
 # HH        42 Closed / 46 Open Hi-Hat     65
 # RIDE      51 Ride Cymbal 1               85
 # CRASH     49 Crash Cymbal 1              85
-# TOM       45 Low Tom                     85
+# HITOM     48 Hi-Mid Tom                  85
+# MIDTOM    45 Low Tom                     85
+# FLRTOM    41 Low Floor Tom               85
 # Drum velocities are configurable via VELOCITY.<TRACK>.
 # Drum note assignments are fixed in DRUMS below; NOTE.* is not implemented.
 # Drum tokens (any drum track; o is HH only):
@@ -125,13 +144,14 @@
 # Organ:  16 Drawbar (Hammond-style), 17 Percussive, 18 Rock,
 #         19 Church, 20 Reed.
 #
-# GUITAR SETTINGS (defaults shown)
+# GUITAR SETTINGS (defaults shown; also STRUM.GUITAR2 etc.)
 #   STRUM.GUITAR: 6           Milliseconds between strings (0..100).
 #                             0 = simultaneous; 3-6 = tight; 12 = relaxed.
 #                             Delay is capped to fit within one grid step.
 #   VOICING.GUITAR: STANDARD  Playable standard-tuning guitar shapes.
 #                             Ignores absolute root octave in this mode.
 #   VOICING.GUITAR: TRIAD     Octave-based chord intervals instead.
+#   VOICING.GUITAR: NOTE      Single notes (see VOICING below).
 #   E> = downstroke (default), E< = upstroke, E>! = accented downstroke.
 #   Each successive string loses 2 velocity units (minimum 1).
 #   STANDARD supports major, minor, 7, m7, maj7, sus2, sus4, pow;
@@ -141,8 +161,15 @@
 #   E1 = E in octave 1; G# or Bb = note in current octave.
 #   Octave persists independently per track, across bars and repeats;
 #   it resets to the initial octave at the start of each section.
-#   Initial octave: BASS = 1; GUITAR, PIANO, ORGAN = 4. Middle C = C4.
+#   Initial octave: BASS = 1; GUITAR, PIANO, ORGAN = 4 (numbered tracks
+#   too: BASS2 = 1). Middle C = C4.
 #   BASS plays single notes; GUITAR, PIANO and ORGAN play chords.
+#   VOICING.<TRACK> switches this: NOTE = single notes (melodies; with a
+#   numbered track, harmonies), CHORD = chords from the intervals below.
+#   BASS: NOTE (default) or CHORD. PIANO, ORGAN: CHORD (default) or NOTE.
+#   GUITAR: STANDARD (default), TRIAD or NOTE. In NOTE mode a chord suffix
+#   (Em) or a strum direction (> <) is an error. Like other settings it can
+#   change per section.
 #   Bare E = E major chord on chord tracks; G#m = G# minor.
 #   Suffixes: m, 7, m7, maj7, sus2, sus4, dim, aug, pow (power chord).
 #   E5 means octave 5, NOT a power chord; use Epow for a power chord.
@@ -151,6 +178,17 @@
 #   ' = staccato: the note or chord sounds for half a grid step, then stops
 #   (B1', G#m', E>!'). A - cannot follow a staccato note. Suffixes (! ' and,
 #   on GUITAR, > <) may come in any order.
+#   x = muted hit (BASS and GUITAR tracks only): a bass dead note or a guitar
+#   scratch. Replays the track's last note or chord, fretting hand released:
+#   very short (30 ms, at most half a grid step) and at MUTE percent of the
+#   track velocity. Before any note in the section it plays the open strings
+#   (E1 on bass; all six on guitar). x! = a harder hit: 60 ms (same cap) at
+#   the track velocity +15, like an accented note. On guitar x> x< set the
+#   strum direction, and the strum is squeezed into the first half of the
+#   hit. A - cannot follow x.
+#   MUTE.<TRACK>: 85          Velocity of x, as a percent (1..100) of the
+#                             track's velocity (e.g. MUTE.GUITAR: 50). x!
+#                             ignores it.
 #   Piano and organ notes sound simultaneously; no guitar-style strumming.
 #
 # EXAMPLE (one bar)
@@ -177,10 +215,15 @@ from fractions import Fraction
 from pathlib import Path
 
 PPQ = 480
-DRUMS = {'KICK':36,'SNARE':38,'HH':42,'RIDE':51,'CRASH':49,'TOM':45}
+DRUMS = {'KICK':36,'SNARE':38,'HH':42,'RIDE':51,'CRASH':49,'HITOM':48,'MIDTOM':45,'FLRTOM':41}
 PROGRAMS = {'BASS': 33, 'GUITAR': 27, 'PIANO': 0, 'ORGAN': 16}
 CHANNELS = {'BASS': 0, 'GUITAR': 1, 'PIANO': 2, 'ORGAN': 3}
-VELOCITIES = {'BASS': 96, 'GUITAR': 70, 'PIANO': 75, 'ORGAN': 75, 'KICK': 110, 'SNARE': 92, 'HH': 65, 'RIDE': 85, 'CRASH': 85, 'TOM': 85}
+VELOCITIES = {'BASS': 96, 'GUITAR': 70, 'PIANO': 75, 'ORGAN': 75, 'KICK': 110, 'SNARE': 92, 'HH': 65, 'RIDE': 85, 'CRASH': 85, 'HITOM': 85, 'MIDTOM': 85, 'FLRTOM': 85}
+# Channels for numbered tracks (GUITAR2, PIANO3, ...), taken in the order the
+# tracks first play. Channel 9 (MIDI 10) is drums.
+SPARE_CHANNELS = (4,5,6,7,8,10,11,12,13,14,15)
+VOICINGS = {'BASS':('NOTE','CHORD'),'GUITAR':('STANDARD','TRIAD','NOTE'),
+            'PIANO':('CHORD','NOTE'),'ORGAN':('CHORD','NOTE')}
 PITCH = dict(zip('C D E F G A B'.split(), [0,2,4,5,7,9,11]))
 CHORDS = {'':(0,4,7),'m':(0,3,7),'7':(0,4,7,10),'m7':(0,3,7,10),'maj7':(0,4,7,11),'sus2':(0,2,7),'sus4':(0,5,7),'dim':(0,3,6),'aug':(0,4,8),'pow':(0,7)}
 
@@ -193,6 +236,7 @@ SHAPES = {
     ('B',''):(-1,2,4,4,4,2),
 }
 TUNING = (40,45,50,55,59,64)
+MUTED_MS = 30  # length of a muted hit (x), capped at half a grid step
 
 def guitar_voicing(root, suffix):
     pc=root%12
@@ -209,6 +253,23 @@ def guitar_voicing(root, suffix):
         base=bases[suffix]; fret=(pc-(9 if suffix=='sus2' else 4))%12
         shape=tuple(f+fret if f>=0 else -1 for f in base)
     return [n+f for n,f in zip(TUNING,shape) if f>=0]
+
+def melodic(name):
+    """The base track a melodic track name plays as (GUITAR2 -> GUITAR), or
+    None if it is not a melodic track."""
+    m=re.fullmatch(r'([A-Z]+?)([1-9]\d*)?',name)
+    return m[1] if m and m[1] in PROGRAMS else None
+
+def setting(s,key,name):
+    """A per-track setting (PROGRAM, VELOCITY, STRUM, VOICING, MUTE): the
+    value set for this track, else the default for its kind."""
+    if name in s[key]: return s[key][name]
+    b=melodic(name)
+    if key=='PROGRAM': return PROGRAMS[b]
+    if key=='VELOCITY': return VELOCITIES[b or name]
+    if key=='STRUM': return 6.0
+    if key=='MUTE': return 85.0
+    return VOICINGS[b][0]
 
 def plural(n,word): return f'{n} {word}' + ('' if n==1 else 's')
 
@@ -228,31 +289,30 @@ def track(events,end):
 
 def defaults():
     return {'BPM':110.0,'TIME':(4,4),'GRID':Fraction(1,8),'REPEAT':1,
-            'PROGRAM':PROGRAMS.copy(),'VELOCITY':VELOCITIES.copy(),
-            'STRUM':6.0,'VOICING':'STANDARD','SWING':50.0,'FLAM':20.0,'GHOST':40.0}
+            'PROGRAM':{},'VELOCITY':{},'STRUM':{},'VOICING':{},'MUTE':{},'SWING':50.0,'FLAM':20.0,'GHOST':40.0}
 
 def copy_settings(s):
-    return {**s,'PROGRAM':s['PROGRAM'].copy(),'VELOCITY':s['VELOCITY'].copy()}
+    return {**s,**{k:s[k].copy() for k in ('PROGRAM','VELOCITY','STRUM','VOICING','MUTE')}}
 
 def parse_directive(line):
     """Return (key, track, raw value) for a settings line, else None."""
     m=re.fullmatch(r'(BPM|TIME|GRID|REPEAT|SWING|FLAM|GHOST)\s*:\s*(\S+)',line,re.I)
     if m: return m[1].upper(),None,m[2]
-    m=re.fullmatch(r'(STRUM|VOICING)\.GUITAR\s*:\s*(\S+)',line,re.I)
-    if m: return m[1].upper(),'GUITAR',m[2]
-    m=re.fullmatch(r'(PROGRAM|VELOCITY)\.([A-Z]+)\s*:\s*(\S+)',line,re.I)
+    m=re.fullmatch(r'(PROGRAM|VELOCITY|STRUM|VOICING|MUTE)\.(\w+)\s*:\s*(\S+)',line,re.I)
     if m:
-        kind,name=m[1].upper(),m[2].upper()
-        if name not in (PROGRAMS if kind=='PROGRAM' else VELOCITIES): raise ValueError(f'{kind}.{name}: unsupported track')
+        kind,name=m[1].upper(),m[2].upper(); b=melodic(name)
+        ok=(name in DRUMS or b if kind=='VELOCITY' else b=='GUITAR' if kind=='STRUM'
+            else b in ('BASS','GUITAR') if kind=='MUTE' else b)
+        if not ok: raise ValueError(f'{kind}.{name}: unsupported track')
         return kind,name,m[3]
-    if re.match(r'(PROGRAM|VELOCITY)\b',line,re.I): raise ValueError(f'Invalid directive: {line}')
+    if re.match(r'(PROGRAM|VELOCITY|STRUM|VOICING|MUTE)\b',line,re.I): raise ValueError(f'Invalid directive: {line}')
     return None
 
 def apply(s,d):
     """Apply one directive to settings s. A leading + or - makes it relative."""
     key,name,raw=d; rel=raw[0] in '+-'; label=f'{key}.{name}' if name else key
-    if rel and key not in ('BPM','SWING','FLAM','GHOST','VELOCITY','STRUM'):
-        raise ValueError(f'{label}: relative values are only allowed for BPM, SWING, FLAM, GHOST, VELOCITY and STRUM')
+    if rel and key not in ('BPM','SWING','FLAM','GHOST','VELOCITY','STRUM','MUTE'):
+        raise ValueError(f'{label}: relative values are only allowed for BPM, SWING, FLAM, GHOST, VELOCITY, STRUM and MUTE')
     def num(conv):
         try: return conv(raw)
         except (ValueError,ZeroDivisionError): raise ValueError(f'{label}: invalid value {raw}') from None
@@ -288,18 +348,23 @@ def apply(s,d):
         s['PROGRAM'][name]=v
     elif key=='VELOCITY':
         v=num(int)
-        if rel: v=max(1,min(127,s['VELOCITY'][name]+v))
+        if rel: v=max(1,min(127,setting(s,'VELOCITY',name)+v))
         elif not 1<=v<=127: raise ValueError(f'{label}: expected 1..127')
         s['VELOCITY'][name]=v
+    elif key=='MUTE':
+        v=num(float)
+        if rel: v=max(1.0,min(100.0,setting(s,'MUTE',name)+v))
+        elif not 1<=v<=100: raise ValueError(f'{label} must be 1..100')
+        s['MUTE'][name]=float(v)
     elif key=='STRUM':
         v=num(float)
-        if rel: v=max(0.0,min(100.0,s['STRUM']+v))
-        elif not 0<=v<=100: raise ValueError('STRUM.GUITAR must be 0..100 ms')
-        s['STRUM']=v
+        if rel: v=max(0.0,min(100.0,setting(s,'STRUM',name)+v))
+        elif not 0<=v<=100: raise ValueError(f'{label} must be 0..100 ms')
+        s['STRUM'][name]=v
     else:
-        v=raw.upper()
-        if v not in ('STANDARD','TRIAD'): raise ValueError('VOICING.GUITAR must be STANDARD or TRIAD')
-        s['VOICING']=v
+        v=raw.upper(); allowed=VOICINGS[melodic(name)]
+        if v not in allowed: raise ValueError(f'{label} must be '+', '.join(allowed[:-1])+' or '+allowed[-1])
+        s['VOICING'][name]=v
 
 def parse_items(text):
     """Parse '!VERSE * 2, CHORUS' into [('VERSE',2,True),('CHORUS',1,False)].
@@ -374,7 +439,7 @@ def parse_line(line,sections,script,loose,current):
     if '|' not in line: raise ValueError(f'Unrecognized line: {line}')
     name,*bars=line.split('|'); name=name.strip().upper()
     if not name: return current  # optional beat ruler
-    if name not in DRUMS and name not in PROGRAMS: raise ValueError(f'Unknown track {name}')
+    if name not in DRUMS and not melodic(name): raise ValueError(f'Unknown track {name}')
     rows=current['rows'] if current else loose
     if name in rows: raise ValueError(f'Duplicate track {name}' + (f' in section {current["name"]}' if current else ''))
     if not bars[-1].strip(): bars.pop()
@@ -435,14 +500,24 @@ def render(source,play=None):
         tempo=round(60_000_000/s['BPM'])
         if tempo!=last_tempo: conductor.append((offset,0,meta(81,tempo.to_bytes(3,'big')))); last_tempo=tempo
         if (num,den)!=last_sig: conductor.append((offset,1,meta(88,bytes([num,den.bit_length()-1,24,8])))); last_sig=(num,den)
-        programs,velocities,strum,voicing=s['PROGRAM'],s['VELOCITY'],s['STRUM'],s['VOICING']
         for name,b in rows.items():
-            drum=name in DRUMS; ch=9 if drum else CHANNELS[name]
-            if name not in tracks: tracks[name]={'events':[(0,-2,meta(3,name.encode()))],'program':None}
-            tr=tracks[name]; events=tr['events']
-            if not drum and programs[name]!=tr['program']:
-                events.append((offset,-1,bytes([0xc0|ch,programs[name]]))); tr['program']=programs[name]
-            octave=1 if name=='BASS' else 4; active=[]; short=False
+            drum=name in DRUMS; kind=melodic(name); velocity=setting(s,'VELOCITY',name)
+            if name not in tracks:
+                if drum: ch=9
+                elif name in CHANNELS: ch=CHANNELS[name]
+                else:
+                    used={tr['channel'] for tr in tracks.values()}
+                    free=[c for c in SPARE_CHANNELS if c not in used]
+                    if not free: raise ValueError(f'{where}{name}: no MIDI channel left (at most {len(SPARE_CHANNELS)} numbered tracks)')
+                    ch=free[0]
+                tracks[name]={'events':[(0,-2,meta(3,name.encode()))],'program':None,'channel':ch}
+            tr=tracks[name]; events=tr['events']; ch=tr['channel']
+            if not drum:
+                program,voicing=setting(s,'PROGRAM',name),setting(s,'VOICING',name)
+                strum=setting(s,'STRUM',name) if kind=='GUITAR' else 0
+                if program!=tr['program']: events.append((offset,-1,bytes([0xc0|ch,program]))); tr['program']=program
+            octave=1 if kind=='BASS' else 4; active=[]; short=False
+            last=[28] if kind=='BASS' else list(TUNING)  # what a muted hit (x) sounds
             def off(t):
                 for p in active: events.append((t,0,bytes([0x80|ch,p,0])))
                 active.clear()
@@ -454,7 +529,7 @@ def render(source,play=None):
                 if drum:
                     if token=='.': continue
                     if token not in 'xXgfFdDo' or len(token)!=1 or (token=='o' and name!='HH'): raise ValueError(f'{where}{name}: invalid hit {token}')
-                    p=46 if token=='o' else DRUMS[name]; v=velocities[name]
+                    p=46 if token=='o' else DRUMS[name]; v=velocity
                     soft=max(1,round(v*s['GHOST']/100))
                     if token in 'XFD': v=min(127,v+20)
                     if token=='g': v=soft
@@ -469,33 +544,44 @@ def render(source,play=None):
                             events.extend([(t-k*gap,1,bytes([0x99,p,soft])),(t-(k-1)*gap,0,bytes([0x89,p,0]))])
                     events.extend([(t,1,bytes([0x99,p,v])),(min(end,t+step//2),0,bytes([0x89,p,0]))]); continue
                 if token=='-':
-                    if short: raise ValueError(f'{where}{name}: - cannot follow a staccato note')
+                    if short: raise ValueError(f'{where}{name}: - cannot follow a staccato note or x')
                     continue
                 off(t); short=False
                 if token=='.': continue
                 token,marks=re.fullmatch(r"(.*?)([!<>']*)",token).groups()
                 accent='!' in marks; up='<' in marks; short="'" in marks
-                if ('<' in marks or '>' in marks) and name!='GUITAR': raise ValueError(f'{where}{name}: strum direction (< >) is only for GUITAR')
-                m=re.fullmatch(r'([A-G])([#b]?)(-?\d+)?(.*)',token)
-                if not m: raise ValueError(f'{where}{name}: invalid note {token+marks}')
-                letter,acc,octv,suffix=m.groups()
-                if octv is not None: octave=int(octv)
-                root=12*(octave+1)+PITCH[letter]+({'#':1,'b':-1,'':0}[acc])
-                if name=='BASS':
-                    if suffix: raise ValueError(f'{where}Invalid bass note {token}')
-                    intervals=(0,)
+                if ('<' in marks or '>' in marks) and (kind!='GUITAR' or voicing=='NOTE'): raise ValueError(f'{where}{name}: strum direction (< >) is only for GUITAR chords')
+                if token=='x':
+                    # Muted hit: the last note or chord, very short and soft.
+                    if kind not in ('BASS','GUITAR'): raise ValueError(f'{where}{name}: x (muted hit) is only for BASS and GUITAR tracks')
+                    if short: raise ValueError(f"{where}{name}: x is already short; drop the '")
+                    # x is soft and short; x! is full strength (+15 below), twice as long.
+                    short=True; pitches=list(last)
+                    base=velocity if accent else max(1,round(velocity*setting(s,'MUTE',name)/100))
+                    length=max(1,min(step//2,round(MUTED_MS*(2 if accent else 1)*1000*PPQ/tempo)))
                 else:
-                    if suffix not in CHORDS: raise ValueError(f'{where}Unknown chord {suffix}; use e.g. E5, G#m, B, F#, Epow, Emaj7')
-                    intervals=CHORDS[suffix]
-                pitches=guitar_voicing(root,suffix) if name=='GUITAR' and voicing=='STANDARD' else [root+x for x in intervals]
+                    m=re.fullmatch(r'([A-G])([#b]?)(-?\d+)?(.*)',token)
+                    if not m: raise ValueError(f'{where}{name}: invalid note {token+marks}')
+                    letter,acc,octv,suffix=m.groups()
+                    if octv is not None: octave=int(octv)
+                    root=12*(octave+1)+PITCH[letter]+({'#':1,'b':-1,'':0}[acc])
+                    if voicing=='NOTE':
+                        if suffix: raise ValueError(f'{where}{name}: {token} is not a single note (VOICING.{name} is NOTE)')
+                        intervals=(0,)
+                    else:
+                        if suffix not in CHORDS: raise ValueError(f'{where}Unknown chord {suffix}; use e.g. E5, G#m, B, F#, Epow, Emaj7')
+                        intervals=CHORDS[suffix]
+                    pitches=guitar_voicing(root,suffix) if voicing=='STANDARD' else [root+x for x in intervals]
+                    last=list(pitches); base=velocity
+                    length=step//2 if short else step  # staccato sounds for half a step
                 if up: pitches.reverse()
-                delay=round(strum*1000*PPQ/tempo) if name=='GUITAR' else 0
-                length=step//2 if short else step  # staccato sounds for half a step
-                delay=min(delay,(length-1)//max(1,len(pitches)-1))
+                delay=round(strum*1000*PPQ/tempo)
+                # Fit the strum in the note (a muted hit's in its first half).
+                delay=min(delay,((length//2 if token=='x' else length)-1)//max(1,len(pitches)-1))
                 for j,p in enumerate(pitches):
                     if not 0<=p<=127: raise ValueError(f'{where}Pitch out of range: {token}')
-                    active.append(p); v=min(127,velocities[name]+(15 if accent else 0))
-                    if name=='GUITAR': v=max(1,v-2*j)
+                    active.append(p); v=min(127,base+(15 if accent else 0))
+                    if kind=='GUITAR': v=max(1,v-2*j)
                     events.append((t+j*delay,1,bytes([0x90|ch,p,v])))
                 if short: off(t+length)
             off(end)

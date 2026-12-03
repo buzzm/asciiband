@@ -1,16 +1,25 @@
 #  Money, by Pink Floyd
 #  Famously 7/4!
+#  On record, After chorus 2, there is the sax solo over the 7/4. I left that out.
+#  So after chorus 2, I go straight to the guitar solo.
+#  Then after guitar solo, I skip the second ("quiet") and third rounds of the
+#  solo and go back to third verse.
+#
 
 TIME: 7/4
 GRID: 1/8
 SWING: 68
 
 # Fender Rhodes:
-PROGRAM.PIANO: 4      
+PROGRAM.PIANO: 4
+
+# Some kind of guitar:
+PROGRAM.GUITAR: 28
+
 
 # Famous 7/4/ bass intro:
 SECTION INTRO1
-BASS   | B1 . B2 F#2 B1 . F#1 . A1 . B1 . D2 . |
+BASS   | B1 . B2 F#2 B1 x F#1 . A1 . B1 . D2 . |
 END SECTION
 
 SECTION INTRO2
@@ -19,29 +28,45 @@ SNARE  | . . . . . . . . . . . . f . |
 END SECTION
 
 
-
 #  The classic 7/4 bar!
 SECTION BAR1
 HH     | x . x . x . x . x . x . x . |
+RIDE   | . . . . . . . . . . . . x . |
 SNARE  | . . x . . . x . . . x . . . |
 KICK   | x . . . x . . . x . . . x . |
+BASS   | B1 . B2 F#2 B1 x F#1 . A1 . B1 . D2 . |
+END SECTION
 
+#
+#  These three extension give the keyboards
+#  a touch of texture and mix it up:
+#
+SECTION BAR1A EXTENDS BAR1
+PIANO  | . . D4 - D4 . . . . . . . . . |
+GUITAR | Bm7 - - - - - - - - - - - - - |
+END SECTION
+
+SECTION BAR1B EXTENDS BAR1
+PIANO  | . . D4 - D4 C#m' . . . . . . . . |
+END SECTION
+
+SECTION BAR1C EXTENDS BAR1
 PIANO  | . . D4 - D4 C#m' . . . . . . Dpow' . |
-
-BASS   | B1 . B2 F#2 B1 . F#1 . A1 . B1 . D2 . |
 END SECTION
 
 
 
-#  The chorus technically adds up to 14/2 which is 7/4 * 2
+#  The chorus technically adds up to 14/4 which is 7/4 * 2
 #  except the feel is MUCH more 4/4 for 2 bars plus a 6/4:
 SECTION C1
 TIME: 4/4
 GRID: 1/8
 
 HH     | x . x . x . x . | x . x . x . x . |
-SNARE  | . . x . . . x . | . . x . . . x . | 
+SNARE  | . . x . . . x . | . . x . . x x . | 
 KICK   | x . . . x . . . | x . . . x . . . |
+
+PIANO  | . . F#pow . . . F#pow . | . . F#pow . . . F#pow . |
 
 BASS   | F#2 . F#2 . F#2 C#2 F#1 . | A . C#2 . F#2 . F2 . | 
 END SECTION
@@ -52,22 +77,32 @@ TIME: 6/4
 GRID: 1/8
 
 HH     | x . x . x . x . x . x . |
-SNARE  | . . x . . . x . . . . . | 
-KICK   | x x . . x . . . x . x . |
+SNARE  | . . x . . . x . . . x . | 
+KICK   | x x . . x . . . x . . . |
+
+PIANO  | . .  Epow .  . .  Epow .  . .  Epow . |
 
 BASS   | E2 B1 E1 . G . A . B . D2 . |
 END SECTION
 
 
+
 SECTION PRESOLO
+
+#  This section gets no-swing straight triplet feel:
 TIME: 4/4
-GRID: 1/8
+GRID: 1/12
+SWING: 50
 
-HH     | x . x . x . x . | . . . . . . . .   |
-SNARE  | . . . . . . . . | x x x x x x x x   |
-KICK   | x . . . x . . . | . . . . . . . .   |
+SNARE  | x x x  x x x  . . .  . . . | . . .   . . .  . . .  f . . |
+HITOM  | . . .  . . .  x x x  x x x | . . .   . . .  . . .  . . . |
 
-BASS   | B - - - - - - - | B - - - - - - - | 
+MIDTOM | . . .  . . .  . . .  . . . | x x x  x x x  . . .  . . . |
+FLRTOM | . . .  . . .  . . .  . . . | . . .  . . .  x x .  . . . |
+KICK   | . . .  . . .  . . .  . . . | . . .  . . .  . . x  . . . |
+
+GUITAR | Bpow Bpow Bpow  Bpow Bpow Bpow Bpow Bpow Bpow  Bpow Bpow Bpow | Bpow Bpow Bpow  Bpow Bpow Bpow Bpow Bpow Bpow  . . . |
+BASS   | B' B' B'   B' B' B'   B' B' B'   B' B' B' | B' B' B'   B' B' B'  B' B' B'  B' . - |
 END SECTION
 
 
@@ -108,31 +143,41 @@ BASS   | B1 - D2 - B1 - D2 - | B1 - D2 - B1 B1 D2 - |
 END SECTION
 
 
+SECTION FOURBAR = BAR1A, BAR1B, BAR1A, BAR1C
 
-SECTION FULLINTRO = INTRO1 * 3, INTRO2, !BAR1, BAR1 * 3
+SECTION FULLINTRO = INTRO1 * 3, INTRO2, !FOURBAR
 
-SECTION VERSE = !BAR1, BAR1 * 7
+SECTION VERSE = !FOURBAR, FOURBAR
 
 SECTION CHORUS = C1,C2
 
 SECTION SOLOFRAG = SOLO1 * 8, SOLO2 * 4, SOLO1 * 4, SOLO3 * 2, SOLO4
 
-# Solo, then "quiet round", then full again:
-SECTION FULLSOLO = SOLOFRAG * 3
+#SECTION FULLSOLO = SOLOFRAG * 3
+SECTION FULLSOLO = SOLOFRAG
 
 ##   PLAY
-#PLAY FULLINTRO
+PLAY FULLINTRO
 PLAY VERSE
 PLAY CHORUS
-PLAY BAR1 * 2
+
+# This is the 2 bars of 7/4 of change clicking and such:
+PLAY BAR1A, BAR1B
+
 PLAY VERSE
 PLAY CHORUS
+
+# Pick up the pace:
 BPM: +8
 PLAY PRESOLO
-BPM: +10
+
+# ... and a little more:
+BPM: +8
 PLAY FULLSOLO
 # back off slightly:
 BPM: -8 
-PLAY BAR1 * 2
+PLAY BAR1A, BAR1B
 PLAY VERSE
-PLAY OUTRO * 4
+PLAY CHORUS
+
+PLAY OUTRO * 8
