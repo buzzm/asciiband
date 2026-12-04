@@ -9,12 +9,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```bash
-python3 asciiband.py examples/groove.txt              # writes output.mid, prints the path
-python3 asciiband.py examples/money.txt -o money.mid   # custom output path
+python3 asciiband.py examples/groove.txt              # writes examples/groove.mid, prints the path
+python3 asciiband.py examples/money.txt -o take1.mid   # custom output path
 python3 asciiband.py song.txt --play "CHORUS"          # play these sections instead of the PLAY lines
+python3 asciiband.py examples/groove.txt --mp3 --mp4  # also audio (needs fluidsynth, ffmpeg, a GM SoundFont)
 ```
 
-There are no tests. To check a change, run all the sample scores (`examples/*.txt`) and confirm they still render without error (for refactors, confirm the MIDI bytes are unchanged); for behavioral changes, inspect the MIDI output (e.g. with a MIDI player or by parsing the bytes). Errors are raised as `ValueError` inside `render()` and turned into argparse errors (exit code 2) in `__main__`.
+There are no tests. To check a change, run all the sample scores (`examples/*.txt`) and confirm they still render without error (for refactors, confirm the MIDI bytes are unchanged); for behavioral changes, inspect the MIDI output (e.g. with a MIDI player or by parsing the bytes). Errors are raised as `ValueError` inside `render()` (and `encode()`) and turned into argparse errors (exit code 2) in `__main__`.
+
+**Audio is the one exception to stdlib-only output:** `--mp3`/`--mp4` call `encode()`, which shells out (via `subprocess`) to `fluidsynth` (MIDI → WAV with a SoundFont from `find_soundfont()`) and `ffmpeg` (loudness-normalized MP3; MP4 with a `showwaves` waveform). Nothing outside the stdlib is imported, and plain MIDI output needs no outside programs. The committed `examples/*.mid` and `examples/groove.mp4` (GeneralUser GS) are rendered output; re-render them when a score or the renderer changes (`for f in examples/*.txt; do python3 asciiband.py $f; done`, plus `python3 asciiband.py examples/groove.txt --mp4`).
 
 ## The language spec lives in the source
 

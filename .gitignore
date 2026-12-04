@@ -1,2 +1,6 @@
 *~
-output.mid
+*.mid
+!examples/*.mid
+*.mp3
+*.mp4
+!examples/groove.mp4

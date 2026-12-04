@@ -4,8 +4,9 @@
 # ============================================================================
 # ASCII GROOVE LANGUAGE -- QUICK REFERENCE
 # ============================================================================
-# Usage: python3 asciiband.py groove.txt [-o output.mid] [--play SECTIONS]
-#        python3 asciiband.py groove.txt && midplay output.mid
+# Usage: python3 asciiband.py groove.txt [-o FILE.mid] [--play SECTIONS]
+#        python3 asciiband.py groove.txt && midplay groove.mid
+#        python3 asciiband.py groove.txt --mp3 --mp4   # also groove.mp3/.mp4
 # Blank lines and lines beginning with # are ignored (including entire tracks).
 # Any other line that is not a setting, keyword or track row is an error.
 #
@@ -206,11 +207,18 @@
 #   #ORGAN | E3 -  -  -  -  -  -  - |
 #
 # OUTPUT: Standard MIDI File format 1, 480 ticks per quarter note.
-# Default filename: output.mid. Actual sounds depend on the MIDI synthesizer.
+# Default filename: the score's path with .mid (groove.txt -> groove.mid).
+# Actual sounds depend on the MIDI synthesizer.
 # Velocity affects attack/timbre as well as loudness; no VOLUME.* directive.
+# --mp3 / --mp4 also write audio next to the MIDI file (same name): the MIDI
+# is played through FluidSynth with a General MIDI SoundFont and encoded with
+# ffmpeg; the MP4 shows a scrolling waveform. Both programs must be installed
+# (macOS: brew install fluidsynth ffmpeg). The SoundFont is --soundfont FILE,
+# else $ASCIIBAND_SOUNDFONT, else the first of SOUNDFONTS below that exists
+# (e.g. GeneralUser GS in ~/Library/Audio/Sounds/Banks).
 # ============================================================================
 
-import argparse, re, struct
+import argparse, os, re, shutil, struct, subprocess, tempfile
 from fractions import Fraction
 from pathlib import Path
 
@@ -589,8 +597,64 @@ def render(source,play=None):
     out=[track(conductor,offset)]+[track(tr['events'],offset) for tr in tracks.values()]
     return b'MThd'+struct.pack('>IHHH',6,1,len(out),PPQ)+b''.join(out)
 
+# Audio (--mp3, --mp4) is optional. The MIDI is played through FluidSynth
+# with a General MIDI SoundFont, then encoded with ffmpeg.
+SOUNDFONTS = ('~/Library/Audio/Sounds/Banks/GeneralUser-GS.sf2',
+              '/opt/homebrew/share/soundfonts/default.sf2',
+              '/usr/local/share/soundfonts/default.sf2',
+              '/usr/share/sounds/sf2/FluidR3_GM.sf2',
+              '/usr/share/soundfonts/default.sf2')
+LOUDNESS = 'loudnorm=I=-16:TP=-1.5,aresample=44100'
+WAVEFORM = 'aformat=channel_layouts=mono,showwaves=s=1280x320:mode=cline:draw=full:rate=30:colors=#4fc3f7'
+
+def find_soundfont(given=None):
+    """--soundfont, else $ASCIIBAND_SOUNDFONT, else the first SOUNDFONTS file found."""
+    sf=given or os.environ.get('ASCIIBAND_SOUNDFONT')
+    if sf:
+        sf=Path(sf).expanduser()
+        if not sf.is_file(): raise ValueError(f'SoundFont not found: {sf}')
+        with open(sf,'rb') as f: head=f.read(12)
+        if head[:4]!=b'RIFF' or head[8:]!=b'sfbk': raise ValueError(f'Not a SoundFont (.sf2): {sf}')
+        return sf
+    for c in SOUNDFONTS:
+        if Path(c).expanduser().is_file(): return find_soundfont(c)
+    raise ValueError('No SoundFont found: pass --soundfont FILE.sf2 or set ASCIIBAND_SOUNDFONT')
+
+def run(cmd):
+    r=subprocess.run(cmd,capture_output=True,text=True)
+    if r.returncode: raise ValueError(f'{cmd[0]} failed: '+(r.stderr or r.stdout).strip()[-500:])
+
+def encode(midi,formats,soundfont=None):
+    """Write midi's audio as each of formats ('mp3', 'mp4') next to it, with
+    the same name. Returns the paths written."""
+    for tool in ('fluidsynth','ffmpeg'):
+        if not shutil.which(tool): raise ValueError(f'--mp3/--mp4 need {tool} (e.g. brew install {tool})')
+    sf=find_soundfont(soundfont); done=[]
+    with tempfile.TemporaryDirectory() as tmp:
+        wav=Path(tmp)/'audio.wav'
+        run(['fluidsynth','-ni','-q','-r','44100','-F',str(wav),str(sf),str(midi)])
+        if not wav.is_file() or wav.stat().st_size<=44: raise ValueError(f'fluidsynth made no audio (SoundFont {sf})')
+        for fmt in formats:
+            dest=midi.with_suffix('.'+fmt)
+            if dest==midi: raise ValueError(f'{fmt} output would overwrite {midi}')
+            if fmt=='mp3': args=['-af',LOUDNESS,'-c:a','libmp3lame','-q:a','4']
+            else: args=['-filter_complex',f'[0:a]{LOUDNESS},asplit[a][w];[w]{WAVEFORM},format=yuv420p[v]',
+                        '-map','[v]','-map','[a]','-c:v','libx264','-preset','slow','-crf','32','-tune','animation',
+                        '-c:a','aac','-b:a','160k','-movflags','+faststart']
+            run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',str(wav),*args,str(dest)]); done.append(dest)
+    return done
+
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__); p.add_argument('score',type=Path); p.add_argument('-o','--output',type=Path,default=Path('output.mid'))
-    p.add_argument('--play',metavar='SECTIONS',help='sections to play instead of the PLAY lines, e.g. "VERSE * 2, CHORUS"'); a=p.parse_args()
-    try: a.output.write_bytes(render(a.score.read_text(),a.play)); print(a.output)
+    p=argparse.ArgumentParser(description=__doc__); p.add_argument('score',type=Path); p.add_argument('-o','--output',type=Path,help="default: the score's path with a .mid extension")
+    p.add_argument('--play',metavar='SECTIONS',help='sections to play instead of the PLAY lines, e.g. "VERSE * 2, CHORUS"')
+    p.add_argument('--mp3',action='store_true',help='also write an MP3 next to the MIDI file (needs fluidsynth and ffmpeg)')
+    p.add_argument('--mp4',action='store_true',help='also write an MP4 with a waveform video (needs fluidsynth and ffmpeg)')
+    p.add_argument('--soundfont',metavar='FILE',help='General MIDI .sf2 for --mp3/--mp4 (default: $ASCIIBAND_SOUNDFONT, then common locations)')
+    a=p.parse_args()
+    if a.output is None and a.score.suffix.lower()=='.mid': p.error('output would overwrite the input score; use -o')
+    out=a.output or a.score.with_suffix('.mid')
+    if (a.mp3 or a.mp4) and out.suffix.lower() in ('.mp3','.mp4'): p.error('-o names the MIDI file; --mp3/--mp4 write audio next to it')
+    try:
+        out.write_bytes(render(a.score.read_text(),a.play)); print(out)
+        for f in encode(out,[f for f in ('mp3','mp4') if getattr(a,f)],a.soundfont) if a.mp3 or a.mp4 else (): print(f)
     except (ValueError,OverflowError) as e: p.error(str(e))
