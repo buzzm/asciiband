@@ -1,7 +1,7 @@
 #  Night Moves
 
 PROGRAM.GUITAR: 25
-STRUM.GUITAR: 12
+STRUM.GUITAR: 14
 
 # Second guitar: clean electric, softer
 PROGRAM.GUITAR2: 27
@@ -19,7 +19,7 @@ GRID: 1/8
 
 SECTION AC_GUITAR
 # This shows off strumming and percussive chunkies:
-GUITAR | G - x G< G> - x G< | G - x G< G> F - F | C - x C< C> - x C< | C - x C< C> F - F |
+GUITAR | G - x G< G> - x G< | G - x G< G> F< x F< | C - x C< C> - x C< | C - x C< C> F< - F< |
 END SECTION
 
 SECTION OTHER_GUITAR
