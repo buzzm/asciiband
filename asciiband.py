@@ -835,6 +835,76 @@ def drum_bars(rows,s,unit):
         out.append(' '.join(merge_rests(words)))
     return out
 
+def notation_sections(sections,instances):
+    """Each block section once, in order of first play, with the settings of
+    its first play: [{'name','rows','s','bars','repeat'}]."""
+    out={}
+    for sec,s,crash in instances:
+        if id(sec) in out: continue
+        s=copy_settings(s); where=f'Section {sec["name"]}: ' if sec['name'] else ''
+        try:
+            for d in sec['directives']: apply(s,d)
+            geometry(s)
+        except ValueError as e: raise ValueError(where+str(e)) from None
+        out[id(sec)]={'name':sec['name'],'rows':sec['rows'],'s':s,'repeat':s['REPEAT'],
+                      'bars':len(next(iter(sec['rows'].values())))}
+    return list(out.values())
+
+def resting(row): return row is None or all(t in '.-' for bar in row for t in bar)
+
+def section_labels(nsecs,tracks):
+    """Label each section for a part that plays `tracks` (None = the full
+    score). Sections that look the same to the part share one label,
+    'A / B'; a section where the part only rests gets None (tacet)."""
+    if tracks is None: return {n['name']:n['name'] for n in nsecs}
+    groups={}
+    for n in nsecs:
+        rows=tuple(None if resting(n['rows'].get(t)) else tuple(map(tuple,n['rows'][t])) for t in tracks)
+        if all(r is None for r in rows): groups[n['name']]=None; continue
+        s=n['s']
+        key=(rows,s['TIME'],s['GRID'],s['BPM'],s['SWING'],s['REPEAT'],
+             tuple(setting(s,'VOICING',t) for t in tracks if melodic(t)))
+        groups[n['name']]=key
+    names={}
+    for name,key in groups.items(): names.setdefault(key,[]).append(name)
+    return {name:None if key is None else ' / '.join(names[key]) for name,key in groups.items()}
+
+def form_lines(sections,plays,labels,bars):
+    """The form: the PLAY items in order, then one line per composite
+    section used. Runs of one label collapse (A ×4); sections the part sits
+    out read 'tacet N bars'."""
+    if not plays: return []
+    def length(name):
+        sec=sections[name]
+        return bars[name] if 'rows' in sec else sum(length(n)*k for n,k,_ in sec['items'])
+    def silent(name):
+        sec=sections[name]
+        return labels[name] is None if 'rows' in sec else all(silent(n) for n,_,_ in sec['items'])
+    used=[]
+    def entries(items,note=''):
+        out=[]
+        for j,(name,k,crash) in enumerate(items):
+            tag=note if j==0 else ''
+            if silent(name): e=['tacet',length(name)*k,False,tag]
+            else:
+                if 'items' in sections[name] and name not in used: used.append(name)
+                e=[labels.get(name) or name,k,crash,tag]
+            prev=out[-1] if out else None
+            if prev and prev[0]==e[0] and not e[2] and not e[3] and not (e[0]=='tacet' and prev[3]): prev[1]+=e[1]
+            else: out.append(e)
+        return ', '.join((f'tacet {plural(k,"bar")}' if lab=='tacet' else lab+(f' ×{k}' if k>1 else ''))+
+                         (' (crash)' if crash else '')+tag for lab,k,crash,tag in out)
+    parts=[]; last=None
+    for items,s in plays:
+        note=''
+        if last:
+            if s['BPM']!=last['BPM']: note+=f' (♩={s["BPM"]:g})'
+            if s['TIME']!=last['TIME']: note+=' ({}/{})'.format(*s['TIME'])
+        parts.append(entries(items,note)); last=s
+    lines=['Form: '+', '.join(parts)]
+    for name in used: lines.append(f'{name} = '+entries(sections[name]['items']))
+    return lines
+
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__); p.add_argument('score',type=Path); p.add_argument('-o','--output',type=Path,help="default: the score's path with a .mid extension")
     p.add_argument('--play',metavar='SECTIONS',help='sections to play instead of the PLAY lines, e.g. "VERSE * 2, CHORUS"')
