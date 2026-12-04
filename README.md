@@ -26,8 +26,8 @@ melodic instruments.
 MIDI renderer: GarageBand, midplay, etc. etc.
 
 ```
-python3 asciiband.py examples/groove.txt                 # writes output.mid
-python3 asciiband.py examples/groove.txt -o groove.mid   # pick the output file
+python3 asciiband.py examples/groove.txt                 # writes examples/groove.mid
+python3 asciiband.py examples/groove.txt -o take1.mid    # pick the output file
 python3 asciiband.py song.txt --play "CHORUS"            # play just some sections
 ```
 

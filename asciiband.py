@@ -4,8 +4,8 @@
 # ============================================================================
 # ASCII GROOVE LANGUAGE -- QUICK REFERENCE
 # ============================================================================
-# Usage: python3 asciiband.py groove.txt [-o output.mid] [--play SECTIONS]
-#        python3 asciiband.py groove.txt && midplay output.mid
+# Usage: python3 asciiband.py groove.txt [-o FILE.mid] [--play SECTIONS]
+#        python3 asciiband.py groove.txt && midplay groove.mid
 # Blank lines and lines beginning with # are ignored (including entire tracks).
 # Any other line that is not a setting, keyword or track row is an error.
 #
@@ -206,7 +206,8 @@
 #   #ORGAN | E3 -  -  -  -  -  -  - |
 #
 # OUTPUT: Standard MIDI File format 1, 480 ticks per quarter note.
-# Default filename: output.mid. Actual sounds depend on the MIDI synthesizer.
+# Default filename: the score's path with .mid (groove.txt -> groove.mid).
+# Actual sounds depend on the MIDI synthesizer.
 # Velocity affects attack/timbre as well as loudness; no VOLUME.* directive.
 # ============================================================================
 
@@ -590,7 +591,9 @@ def render(source,play=None):
     return b'MThd'+struct.pack('>IHHH',6,1,len(out),PPQ)+b''.join(out)
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__); p.add_argument('score',type=Path); p.add_argument('-o','--output',type=Path,default=Path('output.mid'))
+    p=argparse.ArgumentParser(description=__doc__); p.add_argument('score',type=Path); p.add_argument('-o','--output',type=Path,help="default: the score's path with a .mid extension")
     p.add_argument('--play',metavar='SECTIONS',help='sections to play instead of the PLAY lines, e.g. "VERSE * 2, CHORUS"'); a=p.parse_args()
-    try: a.output.write_bytes(render(a.score.read_text(),a.play)); print(a.output)
+    if a.output is None and a.score.suffix.lower()=='.mid': p.error('output would overwrite the input score; use -o')
+    out=a.output or a.score.with_suffix('.mid')
+    try: out.write_bytes(render(a.score.read_text(),a.play)); print(out)
     except (ValueError,OverflowError) as e: p.error(str(e))

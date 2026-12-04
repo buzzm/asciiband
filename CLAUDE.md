@@ -9,8 +9,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```bash
-python3 asciiband.py examples/groove.txt              # writes output.mid, prints the path
-python3 asciiband.py examples/money.txt -o money.mid   # custom output path
+python3 asciiband.py examples/groove.txt              # writes examples/groove.mid, prints the path
+python3 asciiband.py examples/money.txt -o take1.mid   # custom output path
 python3 asciiband.py song.txt --play "CHORUS"          # play these sections instead of the PLAY lines
 ```
 
