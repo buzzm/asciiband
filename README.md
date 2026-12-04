@@ -29,10 +29,29 @@ MIDI renderer: GarageBand, midplay, etc. etc.
 python3 asciiband.py examples/groove.txt                 # writes examples/groove.mid
 python3 asciiband.py examples/groove.txt -o take1.mid    # pick the output file
 python3 asciiband.py song.txt --play "CHORUS"            # play just some sections
+python3 asciiband.py examples/groove.txt --mp3 --mp4     # also groove.mp3 and groove.mp4
 ```
 
+Here is `examples/groove.txt`, rendered with `--mp4` ([`groove.mp4`](examples/groove.mp4)):
+
+<!-- Drop examples/groove.mp4 here in the github.com editor; GitHub turns it into a video player. -->
+
 It is a single Python 3 file using only the standard library: nothing to
-install.  The complete language reference is the comment block at the top of
+install.  `--mp3` and `--mp4` are optional extras that call two outside
+programs, [FluidSynth](https://www.fluidsynth.org/) (to play the MIDI) and
+[ffmpeg](https://ffmpeg.org/) (to encode it), plus a General MIDI SoundFont
+such as [GeneralUser GS](https://github.com/mrbumpy409/GeneralUser-GS):
+
+```
+brew install fluidsynth ffmpeg
+mkdir -p ~/Library/Audio/Sounds/Banks
+curl -L -o ~/Library/Audio/Sounds/Banks/GeneralUser-GS.sf2 \
+  https://github.com/mrbumpy409/GeneralUser-GS/raw/main/GeneralUser-GS.sf2
+```
+
+Point to a different SoundFont with `--soundfont FILE.sf2` or the
+`ASCIIBAND_SOUNDFONT` environment variable.  The MP4 shows a scrolling
+waveform.  The complete language reference is the comment block at the top of
 `asciiband.py`; this README is the guided tour.
 
 
@@ -275,10 +294,20 @@ through, `REPEAT` times.
 Samples
 =======
 
-The `examples/` folder has some scores to try:
+The `examples/` folder has some scores to try, each with its rendered MIDI:
 
-- `groove.txt`: a simple groove, no sections.
-- `money.txt`: a 7/4 song with sections, swing, piano stabs and tom fills.
-- `ghost.txt`: drum ghost notes.
-- `night_moves.txt`: strummed guitar with muted hits, a second guitar and an
-  organ pad.
+- [`groove.txt`](examples/groove.txt): a simple groove, no sections.
+  ([MIDI](examples/groove.mid))
+- [`money.txt`](examples/money.txt): a 7/4 song with sections, swing, piano
+  stabs and tom fills. ([MIDI](examples/money.mid))
+- [`ghost.txt`](examples/ghost.txt): drum ghost notes.
+  ([MIDI](examples/ghost.mid))
+- [`night_moves.txt`](examples/night_moves.txt): strummed guitar with muted
+  hits, a second guitar and an organ pad.
+  ([MIDI](examples/night_moves.mid))
+- [`loaded_dice.txt`](examples/loaded_dice.txt): an original early-70s-style
+  rock tune with two guitars, honky-tonk piano and horns.
+  ([MIDI](examples/loaded_dice.mid))
+- [`saints.txt`](examples/saints.txt): "When the Saints Go Marching In" for
+  a small Dixieland band, trumpet melody and swung drums.
+  ([MIDI](examples/saints.mid))
