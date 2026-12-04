@@ -7,6 +7,7 @@
 # Usage: python3 asciiband.py groove.txt [-o FILE.mid] [--play SECTIONS]
 #        python3 asciiband.py groove.txt && midplay groove.mid
 #        python3 asciiband.py groove.txt --mp3 --mp4   # also groove.mp3/.mp4
+#        python3 asciiband.py groove.txt --abc         # also groove.abc (sheet music)
 # Blank lines and lines beginning with # are ignored (including entire tracks).
 # Any other line that is not a setting, keyword or track row is an error.
 #
@@ -216,6 +217,31 @@
 # (macOS: brew install fluidsynth ffmpeg). The SoundFont is --soundfont FILE,
 # else $ASCIIBAND_SOUNDFONT, else the first of SOUNDFONTS below that exists
 # (e.g. GeneralUser GS in ~/Library/Audio/Sounds/Banks).
+#
+# NOTATION OUTPUT (--abc): sheet music for the band, in ABC notation, written
+# next to the MIDI file (groove.txt -> groove.abc). To print it, paste the
+# file into a browser ABC editor (https://editor.drawthedots.com/ or
+# https://michaeleskin.com/abctools/abctools.html), pick a tune, and print.
+# - X:1 is the full score at concert pitch; X:2 onward are the parts: one per
+#   melodic track, then one Drums part.
+# - Each section is written once, labelled with its name. A Form line at the
+#   top lists the PLAY items in order (x2, crash, tempo changes), and a line
+#   per composite section. --play changes the form like it changes the MIDI.
+# - In a part, sections that are the same for that player are written once
+#   with a shared label (BAR1A / BAR1B); sections it sits out read "tacet".
+# - Chord tracks (CHORD, STANDARD, TRIAD) are chord symbols over rhythm
+#   slashes (Epow -> E5). NOTE tracks are real notes. Bass and guitar are
+#   written an octave above how they sound (as bass and guitar parts are).
+#   Piano/organ notes are at pitch, clef by range.
+# - Horns: a NOTE track whose PROGRAM is a horn gets a transposed part (B-flat
+#   trumpet/clarinet/soprano and tenor sax, E-flat alto and baritone sax, F
+#   horn; trombone and tuba in bass clef). See HORNS below.
+# - Marks: ! accent, ' staccato, > < strum (down-bow / up-bow signs), x
+#   (muted hit) with an x head, drum ghost notes in parentheses, flams and drags
+#   as grace notes, o as an open hi-hat sign. SWING is the word "Swing"; the
+#   rhythm stays straight. In-section REPEAT is repeat bars.
+# - GRID must be 1/2^n or a triplet grid (1/6, 1/12, 1/24, written as
+#   triplets); any other grid makes --abc an error (the MIDI is still made).
 # ============================================================================
 
 import argparse, os, re, shutil, struct, subprocess, tempfile
@@ -905,17 +931,159 @@ def form_lines(sections,plays,labels,bars):
     for name in used: lines.append(f'{name} = '+entries(sections[name]['items']))
     return lines
 
+# Horn parts are written for the player: GM program (zero-based) ->
+# (instrument, key, letters up, semitones up, clef). The score stays at
+# concert pitch.
+HORNS={56:('Trumpet','B♭',1,2,'treble'),59:('Muted trumpet','B♭',1,2,'treble'),
+       57:('Trombone','',0,0,'bass'),58:('Tuba','',0,0,'bass'),60:('French horn','F',4,7,'treble'),
+       64:('Soprano sax','B♭',1,2,'treble'),65:('Alto sax','E♭',5,9,'treble'),
+       66:('Tenor sax','B♭',8,14,'treble'),67:('Baritone sax','E♭',12,21,'treble'),
+       71:('Clarinet','B♭',1,2,'treble')}
+
+ABC_HEADER="""% {title}: sheet music made by asciiband.py.
+% X:1 is the full score (concert pitch); X:2 onward are the parts, one per player.
+%
+% To print: open an ABC editor in a web browser, such as
+%   https://editor.drawthedots.com/
+%   https://michaeleskin.com/abctools/abctools.html
+% paste this whole file in, pick the tune (score or part) and use the
+% browser's Print (or Save as PDF). Lines starting with % are not printed.
+%
+% Reading the parts: each section is written once; the Form line at the top
+% gives the order to play them in (x2 = twice; tacet = rest). Sections that
+% are the same for one player share a label (A / B). Chord parts are chord
+% symbols over rhythm slashes. Bass and guitar are written an octave above
+% how they sound, as usual; horn parts are transposed for the instrument.
+% Swing is marked as text, not written into the rhythm. Ghost notes are in
+% parentheses; x heads are muted hits.
+"""
+
+def abc_voice(name,s,program,score):
+    """(clef text, pitch shift) for a track's staff."""
+    kind=melodic(name); voicing=setting(s,'VOICING',name)
+    if voicing!='NOTE': return 'clef=treble style=rhythm',(0,0)
+    if not score and program in HORNS:
+        _,_,steps,semis,clef=HORNS[program]; return f'clef={clef}',(steps,semis)
+    if kind=='BASS': return 'clef=bass',(7,12)
+    if kind=='GUITAR': return 'clef=treble-8',(7,12)
+    return None,(0,0)  # piano/organ: clef from range (abc())
+
+def wrap(line,width=90):
+    """Break a long form line after commas, indenting the continuations."""
+    out=['']
+    for word in re.split(r'(?<=,) ',line):
+        if out[-1] and len(out[-1])+len(word)>width: out.append('    ')
+        out[-1]+=('' if out[-1].strip()=='' else ' ')+word
+    return out
+
+def abc(source,play=None,title='Score'):
+    """ABC notation for a score: the full score (X:1), then one part per
+    melodic track and one drum part."""
+    sections,instances,plays=play_list(source,play)
+    nsecs=notation_sections(sections,instances)
+    order=[]
+    for sec,_,_ in instances:
+        for name,row in sec['rows'].items():
+            if name not in order and not resting(row): order.append(name)
+    tunes=[t for t in order if t not in DRUMS]; drums=[t for t in order if t in DRUMS]
+    unit=min(geometry(n['s'])[0] for n in nsecs)
+    bars={n['name']:n['bars']*n['repeat'] for n in nsecs}
+    first={}  # each track's settings where it first plays
+    for n in nsecs:
+        for t in n['rows']:
+            if t not in first and not resting(n['rows'][t]): first[t]=n['s']
+    def clef_for(name,score):
+        s=first[name]; text,shift=abc_voice(name,s,setting(s,'PROGRAM',name),score)
+        if text: return text,shift
+        pitches=[12*(o+1)+PITCH[l]+ACC[a] for n in nsecs if not resting(n['rows'].get(name))
+                 for _,_,(l,a,o),_ in [e for e in melodic_events(name,[x for b in n['rows'][name] for x in b],n['s'],(0,0)) if e[2]]]
+        pitches.sort()
+        return ('clef=bass' if pitches and pitches[len(pitches)//2]<60 else 'clef=treble'),(0,0)
+    def bar_units(s): return int(Fraction(*s['TIME'])/unit)
+    def music(n,name,shift):
+        """Bar strings for one staff (a track, or 'DRUMS') in section n."""
+        s=n['s']
+        if name=='DRUMS':
+            rows={t:n['rows'][t] for t in drums if t in n['rows'] and not resting(n['rows'][t])}
+            if rows: return drum_bars(rows,s,unit)
+        elif not resting(n['rows'].get(name)):
+            try: return voice_bars(name,n['rows'][name],s,unit,shift)
+            except ValueError as e: raise ValueError(f'Section {n["name"]}: {e}' if n['name'] else str(e)) from None
+        return ['z'+abc_len(bar_units(s))]*n['bars']
+    def body(staves,sec_list):
+        """staves: [(voice id, shift)]; sec_list: [(label, section)]."""
+        lines=[]; prev=None
+        for k,(label,n) in enumerate(sec_list):
+            s=n['s']; parts={v:music(n,v,sh) for v,sh in staves}
+            last=k==len(sec_list)-1
+            for c in range(0,n['bars'],4):
+                for j,(v,_) in enumerate(staves):
+                    bs=parts[v][c:c+4]; head=''
+                    if c==0:
+                        if j==0 and label: head+=f'[P:{label}]'
+                        if prev and s['TIME']!=prev['TIME']: head+='[M:{}/{}]'.format(*s['TIME'])
+                        if j==0 and prev and round(s['BPM'])!=round(prev['BPM']): head+=f'[Q:1/4={round(s["BPM"])}]'
+                        if n['repeat']>1: head+='|:'
+                        note=''
+                        if j==0 and s['SWING']>50 and (not prev or prev['SWING']!=s['SWING']): note+='"^Swing"'
+                        if j==0 and n['repeat']>2: note+=f'"^×{n["repeat"]}"'
+                        bs=[note+bs[0]]+bs[1:]
+                    end=c+4>=n['bars']
+                    tail=(':|' if n['repeat']>1 else '|]' if last else '|') if end else '|'
+                    lines.append(f'[V:{v}] '+head+' | '.join(bs)+' '+tail)
+            prev=s
+        return lines
+    def header(T,form,s0,voices):
+        out=[f'T:{title} — {T}']+[f'%%text {l}' for line in form for l in wrap(line)]
+        out+=['M:{}/{}'.format(*s0['TIME']),f'L:{unit}',f'Q:1/4={round(s0["BPM"])}']
+        if len(voices)>1: out.append('%%score '+' '.join(v for v,_ in voices))
+        for v,clef in voices:
+            out.append(f'V:{v} {clef} name="{staff_name(v)}"')
+            if v=='DRUMS': out.append(PERCMAP_LINES)
+        return out+['K:C']
+    def staff_name(t):
+        if t=='DRUMS': return 'Drums'
+        s=first[t]; pr=setting(s,'PROGRAM',t)
+        return HORNS[pr][0] if setting(s,'VOICING',t)=='NOTE' and pr in HORNS else t.title()
+    def part_name(t):
+        s=first[t]; pr=setting(s,'PROGRAM',t)
+        if setting(s,'VOICING',t)=='NOTE' and pr in HORNS:
+            inst,key=HORNS[pr][:2]; return f'{inst} in {key} ({t})' if key else f'{inst} ({t})'
+        return t
+    out=[ABC_HEADER.format(title=title)]
+    # Full score
+    staves=[(t,clef_for(t,True)) for t in tunes]+([('DRUMS',('clef=perc',(0,0)))] if drums else [])
+    labels=section_labels(nsecs,None)
+    out+=['X:1']+header('Score',form_lines(sections,plays,labels,bars),nsecs[0]['s'],[(v,c) for v,(c,_) in staves])
+    out+=body([(v,sh) for v,(_,sh) in staves],[(labels[n['name']],n) for n in nsecs])
+    # Parts
+    for x,t in enumerate(tunes+(['DRUMS'] if drums else []),2):
+        tr=drums if t=='DRUMS' else [t]
+        labels=section_labels(nsecs,tr); seen=set(); secs=[]
+        for n in nsecs:
+            lab=labels[n['name']]
+            if lab is not None and lab not in seen: seen.add(lab); secs.append((lab,n))
+        clef,shift=('clef=perc',(0,0)) if t=='DRUMS' else clef_for(t,False)
+        out+=['',f'X:{x}']+header('Drums' if t=='DRUMS' else part_name(t),form_lines(sections,plays,labels,bars),
+                                  secs[0][1]['s'],[(t,clef)])
+        out+=body([(t,shift)],secs)
+    return '\n'.join(out)+'\n'
+
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__); p.add_argument('score',type=Path); p.add_argument('-o','--output',type=Path,help="default: the score's path with a .mid extension")
     p.add_argument('--play',metavar='SECTIONS',help='sections to play instead of the PLAY lines, e.g. "VERSE * 2, CHORUS"')
     p.add_argument('--mp3',action='store_true',help='also write an MP3 next to the MIDI file (needs fluidsynth and ffmpeg)')
     p.add_argument('--mp4',action='store_true',help='also write an MP4 with a waveform video (needs fluidsynth and ffmpeg)')
+    p.add_argument('--abc',action='store_true',help='also write ABC sheet music (full score and parts) next to the MIDI file')
     p.add_argument('--soundfont',metavar='FILE',help='General MIDI .sf2 for --mp3/--mp4 (default: $ASCIIBAND_SOUNDFONT, then common locations)')
     a=p.parse_args()
     if a.output is None and a.score.suffix.lower()=='.mid': p.error('output would overwrite the input score; use -o')
     out=a.output or a.score.with_suffix('.mid')
     if (a.mp3 or a.mp4) and out.suffix.lower() in ('.mp3','.mp4'): p.error('-o names the MIDI file; --mp3/--mp4 write audio next to it')
+    if a.abc and out.suffix.lower()=='.abc': p.error('-o names the MIDI file; --abc writes the .abc next to it')
     try:
-        out.write_bytes(render(a.score.read_text(),a.play)); print(out)
+        source=a.score.read_text(); out.write_bytes(render(source,a.play)); print(out)
+        if a.abc:
+            sheet=out.with_suffix('.abc'); sheet.write_text(abc(source,a.play,a.score.stem.replace('_',' ').title())); print(sheet)
         for f in encode(out,[f for f in ('mp3','mp4') if getattr(a,f)],a.soundfont) if a.mp3 or a.mp4 else (): print(f)
     except (ValueError,OverflowError) as e: p.error(str(e))

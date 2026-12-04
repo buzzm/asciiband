@@ -1,0 +1,206 @@
+% Loaded Dice: sheet music made by asciiband.py.
+% X:1 is the full score (concert pitch); X:2 onward are the parts, one per player.
+%
+% To print: open an ABC editor in a web browser, such as
+%   https://editor.drawthedots.com/
+%   https://michaeleskin.com/abctools/abctools.html
+% paste this whole file in, pick the tune (score or part) and use the
+% browser's Print (or Save as PDF). Lines starting with % are not printed.
+%
+% Reading the parts: each section is written once; the Form line at the top
+% gives the order to play them in (x2 = twice; tacet = rest). Sections that
+% are the same for one player share a label (A / B). Chord parts are chord
+% symbols over rhythm slashes. Bass and guitar are written an octave above
+% how they sound, as usual; horn parts are transposed for the instrument.
+% Swing is marked as text, not written into the rhythm. Ghost notes are in
+% parentheses; x heads are muted hits.
+
+X:1
+T:Loaded Dice — Score
+%%text Form: RIFF, RIFFBAND ×2 (crash), BLOCK, RIFFBAND, BLOCK, SOLO (crash), CHORUS ×2 (crash),
+%%text     ENDING (crash)
+%%text BLOCK = VERSE ×2, CHORUS (crash)
+M:4/4
+L:1/8
+Q:1/4=128
+%%score GUITAR BASS GUITAR2 PIANO ORGAN ORGAN2 DRUMS
+V:GUITAR clef=treble style=rhythm name="Guitar"
+V:BASS clef=bass name="Bass"
+V:GUITAR2 clef=treble-8 name="Guitar2"
+V:PIANO clef=treble style=rhythm name="Piano"
+V:ORGAN clef=treble name="Tenor sax"
+V:ORGAN2 clef=treble name="Trumpet"
+V:DRUMS clef=perc name="Drums"
+%%percmap F 36
+%%percmap A 41
+%%percmap c 38
+%%percmap d 45
+%%percmap e 48
+%%percmap f 51 x
+%%percmap g 42 x
+%%percmap ^g 46 x
+%%percmap a 49 x
+K:C
+[V:GUITAR] [P:RIFF]"^Swing""G"vB2 u!style=x!B uB "Gsus4"vB2 "G"uB u!style=x!B | "F"vB2 u!style=x!B uB "C"vB2 "G"vB z |
+[V:BASS] z8 | z8 |
+[V:GUITAR2] z8 | z8 |
+[V:PIANO] z8 | z8 |
+[V:ORGAN] z8 | z8 |
+[V:ORGAN2] z8 | z8 |
+[V:DRUMS] z8 | z8 |
+[V:GUITAR] [P:RIFFBAND]"G"vB2 u!style=x!B uB "Gsus4"vB2 "G"uB u!style=x!B | "F"vB2 u!style=x!B uB "C"vB2 "G"vB z |
+[V:BASS] G,,2 z G,, G,,2 G,, z | F,,2 z F,, C,2 D, z |
+[V:GUITAR2] z8 | z8 |
+[V:PIANO] z8 | z8 |
+[V:ORGAN] z8 | z8 |
+[V:ORGAN2] z8 | z8 |
+[V:DRUMS] [Fg]g [cg][Fg] [Fg]g [cg]g | [Fg]g [cg][Fg] [Fg]g [cg]!open![c^g] |
+[V:GUITAR] [P:VERSE]"G"vB2 u!style=x!B uB z uB u!style=x!B uB | vB2 u!style=x!B uB "Gsus4"vB2 "G"uB z | "C"vB2 u!style=x!B uB z uB u!style=x!B uB | "D"vB2 u!style=x!B uB "C"vB2 u!style=x!B uB |
+[V:BASS] G,,2 z G,, G,,2 B,, z | G,,2 z G,, G,,2 D, z | C,2 z C, C,2 E, z | D,2 z D, C,2 B,, z |
+[V:GUITAR2] z8 | z4 _B =B d z | z8 | z4 g f d z |
+[V:PIANO] z8 | z8 | z8 | z8 |
+[V:ORGAN] z8 | z8 | z8 | z8 |
+[V:ORGAN2] z8 | z8 | z8 | z8 |
+[V:DRUMS] [Fg]g [cg][Fg] [Fg]g [cg]g | [Fg]g [cg][Fg] [Fg]g [cg]g | [Fg]g [cg][Fg] [Fg]g [cg]g | [Fg]g [cg][Fg] [Fg]g [Fcg]!open![c^g] |
+[V:GUITAR] [P:CHORUS]"C"!>!vB3 uB vB2 uB u!style=x!B | "G"!>!vB3 uB vB2 uB u!style=x!B | "C"!>!vB3 uB vB2 uB u!style=x!B | "D"!>!vB3 uB vB2 u!style=x!B uB |
+[V:BASS] C,2 z C, C,2 G,, z | G,,2 z G,, G,,2 B,, z | C,2 z C, C,2 E, z | D,4 D,2 D, z |
+[V:GUITAR2] z8 | z8 | z8 | z8 |
+[V:PIANO] "C".B .B .B .B .B .B .B .B | "G".B .B .B .B .B .B .B .B | "C".B .B .B .B .B .B .B .B | "D".B .B .B .B .B .B .B .B |
+[V:ORGAN] z2 .G, z A,2 G, z | B,4 D2 B, z | z2 .G, z A,2 C z | D6 z2 |
+[V:ORGAN2] z2 .G z A2 G z | B4 d2 B z | z2 .G z A2 c z | d6 z2 |
+[V:DRUMS] [Fg]g !>!!open![c^g][Fg] [Fg]g !>!!open![Fc^g]g | [Fg]g !>!!open![c^g][Fg] [Fg]g !>!!open![Fc^g]g | [Fg]g !>!!open![c^g][Fg] [Fg]g !>!!open![Fc^g]g | [Fg]g !>!!open![c^g][Fg] !>![Fcg]!>![cg] !>!!open![c^g]!>![cg] |
+[V:GUITAR] [P:SOLO]"G"vB2 u!style=x!B uB "Gsus4"vB2 "G"uB u!style=x!B | "F"vB2 u!style=x!B uB "C"vB2 "G"vB z | vB2 u!style=x!B uB "Gsus4"vB2 "G"uB u!style=x!B | "F"vB2 u!style=x!B uB "C"vB2 "G"vB z |
+[V:BASS] G,,2 z G,, G,,2 G,, z | F,,2 z F,, C,2 D, z | G,,2 z G,, G,,2 G,, z | F,,2 z F,, C,2 D, z |
+[V:GUITAR2] z8 | z8 | z8 | z8 |
+[V:PIANO] "G".B .B .B .B .B .B .B .B | "F".B .B .B .B "C".B .B .B .B | "G".B .B .B .B .B .B .B .B | "F".B .B .B .B "C".B .B .B .B |
+[V:ORGAN] D3 _B, C2 D2 | F2 D2 C2 _B, G, | z2 G, _B, C ^C D2- | D2 z2 F2 G2 |
+[V:ORGAN2] z8 | z8 | z8 | z8 |
+[V:DRUMS] [Fg]g [cg][Fg] [Fg]g [cg]g | [Fg]g [cg][Fg] [Fg]g [cg]!open![c^g] | [Fg]g [cg][Fg] [Fg]g [cg]g | [Fg]g [cg][Fg] [Fg]g [cg]!open![c^g] |
+[V:GUITAR] vB2 u!style=x!B uB "Gsus4"vB2 "G"uB u!style=x!B | "F"vB2 u!style=x!B uB "C"vB2 "G"vB z | vB2 u!style=x!B uB "Gsus4"vB2 "G"uB u!style=x!B | "D"vB2 u!style=x!B uB vB2 u!style=x!B uB |
+[V:BASS] G,,2 z G,, G,,2 G,, z | F,,2 z F,, C,2 D, z | G,,2 z G,, G,,2 G,, z | D,2 z D, A,,2 B,, z |
+[V:GUITAR2] z8 | z8 | z8 | z8 |
+[V:PIANO] "G".B .B .B .B .B .B .B .B | "F".B .B .B .B "C".B .B .B .B | "G".B .B .B .B .B .B .B .B | "D".B .B .B .B .B .B .B .B |
+[V:ORGAN] G4 F D F D | C2 _B,2 G,2 F,2 | G,2 _B,2 D2 B,2 | C4 D3 z |
+[V:ORGAN2] z8 | z8 | z8 | z8 |
+[V:DRUMS] [Fg]g [cg][Fg] [Fg]g [cg]g | [Fg]g [cg][Fg] [Fg]g [cg]!open![c^g] | [Fg]g [cg][Fg] [Fg]g [cg]g | [Fg]g [cg][Fg] [Fcg][cg] !>![Fcg]!>!!open![c^g] |
+[V:GUITAR] [P:ENDING]"G"vB2 u!style=x!B uB "Gsus4"vB2 "G"uB u!style=x!B | !>!vB6-B z |]
+[V:BASS] G,,2 z G,, G,,2 G,, z | G,,6-G,, z |]
+[V:GUITAR2] z8 | z8 |]
+[V:PIANO] "G".B .B .B .B .B .B .B .B | B6-B z |]
+[V:ORGAN] z8 | G,6-G, z |]
+[V:ORGAN2] z8 | G6-G z |]
+[V:DRUMS] [Fg]g [cg][Fg] [Fcg][cg] !>![cg]!>![cg] | !>![Fca]2 z6 |]
+
+X:2
+T:Loaded Dice — GUITAR
+%%text Form: RIFF / RIFFBAND, RIFF / RIFFBAND ×2 (crash), BLOCK, RIFF / RIFFBAND, BLOCK,
+%%text     SOLO (crash), CHORUS ×2 (crash), ENDING (crash)
+%%text BLOCK = VERSE ×2, CHORUS (crash)
+M:4/4
+L:1/8
+Q:1/4=128
+V:GUITAR clef=treble style=rhythm name="Guitar"
+K:C
+[V:GUITAR] [P:RIFF / RIFFBAND]"^Swing""G"vB2 u!style=x!B uB "Gsus4"vB2 "G"uB u!style=x!B | "F"vB2 u!style=x!B uB "C"vB2 "G"vB z |
+[V:GUITAR] [P:VERSE]"G"vB2 u!style=x!B uB z uB u!style=x!B uB | vB2 u!style=x!B uB "Gsus4"vB2 "G"uB z | "C"vB2 u!style=x!B uB z uB u!style=x!B uB | "D"vB2 u!style=x!B uB "C"vB2 u!style=x!B uB |
+[V:GUITAR] [P:CHORUS]"C"!>!vB3 uB vB2 uB u!style=x!B | "G"!>!vB3 uB vB2 uB u!style=x!B | "C"!>!vB3 uB vB2 uB u!style=x!B | "D"!>!vB3 uB vB2 u!style=x!B uB |
+[V:GUITAR] [P:SOLO]"G"vB2 u!style=x!B uB "Gsus4"vB2 "G"uB u!style=x!B | "F"vB2 u!style=x!B uB "C"vB2 "G"vB z | vB2 u!style=x!B uB "Gsus4"vB2 "G"uB u!style=x!B | "F"vB2 u!style=x!B uB "C"vB2 "G"vB z |
+[V:GUITAR] vB2 u!style=x!B uB "Gsus4"vB2 "G"uB u!style=x!B | "F"vB2 u!style=x!B uB "C"vB2 "G"vB z | vB2 u!style=x!B uB "Gsus4"vB2 "G"uB u!style=x!B | "D"vB2 u!style=x!B uB vB2 u!style=x!B uB |
+[V:GUITAR] [P:ENDING]"G"vB2 u!style=x!B uB "Gsus4"vB2 "G"uB u!style=x!B | !>!vB6-B z |]
+
+X:3
+T:Loaded Dice — BASS
+%%text Form: tacet 2 bars, RIFFBAND ×2 (crash), BLOCK, RIFFBAND, BLOCK, SOLO (crash),
+%%text     CHORUS ×2 (crash), ENDING (crash)
+%%text BLOCK = VERSE ×2, CHORUS (crash)
+M:4/4
+L:1/8
+Q:1/4=128
+V:BASS clef=bass name="Bass"
+K:C
+[V:BASS] [P:RIFFBAND]"^Swing"G,,2 z G,, G,,2 G,, z | F,,2 z F,, C,2 D, z |
+[V:BASS] [P:VERSE]G,,2 z G,, G,,2 B,, z | G,,2 z G,, G,,2 D, z | C,2 z C, C,2 E, z | D,2 z D, C,2 B,, z |
+[V:BASS] [P:CHORUS]C,2 z C, C,2 G,, z | G,,2 z G,, G,,2 B,, z | C,2 z C, C,2 E, z | D,4 D,2 D, z |
+[V:BASS] [P:SOLO]G,,2 z G,, G,,2 G,, z | F,,2 z F,, C,2 D, z | G,,2 z G,, G,,2 G,, z | F,,2 z F,, C,2 D, z |
+[V:BASS] G,,2 z G,, G,,2 G,, z | F,,2 z F,, C,2 D, z | G,,2 z G,, G,,2 G,, z | D,2 z D, A,,2 B,, z |
+[V:BASS] [P:ENDING]G,,2 z G,, G,,2 G,, z | G,,6-G,, z |]
+
+X:4
+T:Loaded Dice — GUITAR2
+%%text Form: tacet 6 bars, BLOCK, tacet 2 bars, BLOCK, tacet 18 bars
+%%text BLOCK = VERSE ×2, tacet 4 bars
+M:4/4
+L:1/8
+Q:1/4=128
+V:GUITAR2 clef=treble-8 name="Guitar2"
+K:C
+[V:GUITAR2] [P:VERSE]"^Swing"z8 | z4 _B =B d z | z8 | z4 g f d z |]
+
+X:5
+T:Loaded Dice — PIANO
+%%text Form: tacet 6 bars, BLOCK, tacet 2 bars, BLOCK, SOLO (crash), CHORUS ×2 (crash),
+%%text     ENDING (crash)
+%%text BLOCK = tacet 8 bars, CHORUS (crash)
+M:4/4
+L:1/8
+Q:1/4=128
+V:PIANO clef=treble style=rhythm name="Piano"
+K:C
+[V:PIANO] [P:CHORUS]"^Swing""C".B .B .B .B .B .B .B .B | "G".B .B .B .B .B .B .B .B | "C".B .B .B .B .B .B .B .B | "D".B .B .B .B .B .B .B .B |
+[V:PIANO] [P:SOLO]"G".B .B .B .B .B .B .B .B | "F".B .B .B .B "C".B .B .B .B | "G".B .B .B .B .B .B .B .B | "F".B .B .B .B "C".B .B .B .B |
+[V:PIANO] "G".B .B .B .B .B .B .B .B | "F".B .B .B .B "C".B .B .B .B | "G".B .B .B .B .B .B .B .B | "D".B .B .B .B .B .B .B .B |
+[V:PIANO] [P:ENDING]"G".B .B .B .B .B .B .B .B | B6-B z |]
+
+X:6
+T:Loaded Dice — Tenor sax in B♭ (ORGAN)
+%%text Form: tacet 6 bars, BLOCK, tacet 2 bars, BLOCK, SOLO (crash), CHORUS ×2 (crash),
+%%text     ENDING (crash)
+%%text BLOCK = tacet 8 bars, CHORUS (crash)
+M:4/4
+L:1/8
+Q:1/4=128
+V:ORGAN clef=treble name="Tenor sax"
+K:C
+[V:ORGAN] [P:CHORUS]"^Swing"z2 .A z B2 A z | ^c4 e2 c z | z2 .A z B2 d z | e6 z2 |
+[V:ORGAN] [P:SOLO]e3 c d2 e2 | g2 e2 d2 c A | z2 A c d ^d e2- | e2 z2 g2 a2 |
+[V:ORGAN] a4 g e g e | d2 c2 A2 G2 | A2 c2 e2 c2 | d4 e3 z |
+[V:ORGAN] [P:ENDING]z8 | A6-A z |]
+
+X:7
+T:Loaded Dice — Trumpet in B♭ (ORGAN2)
+%%text Form: tacet 6 bars, BLOCK, tacet 2 bars, BLOCK, tacet 8 bars, CHORUS ×2 (crash),
+%%text     ENDING (crash)
+%%text BLOCK = tacet 8 bars, CHORUS (crash)
+M:4/4
+L:1/8
+Q:1/4=128
+V:ORGAN2 clef=treble name="Trumpet"
+K:C
+[V:ORGAN2] [P:CHORUS]"^Swing"z2 .A z B2 A z | ^c4 e2 c z | z2 .A z B2 d z | e6 z2 |
+[V:ORGAN2] [P:ENDING]z8 | A6-A z |]
+
+X:8
+T:Loaded Dice — Drums
+%%text Form: tacet 2 bars, RIFFBAND ×2 (crash), BLOCK, RIFFBAND, BLOCK, SOLO (crash),
+%%text     CHORUS ×2 (crash), ENDING (crash)
+%%text BLOCK = VERSE ×2, CHORUS (crash)
+M:4/4
+L:1/8
+Q:1/4=128
+V:DRUMS clef=perc name="Drums"
+%%percmap F 36
+%%percmap A 41
+%%percmap c 38
+%%percmap d 45
+%%percmap e 48
+%%percmap f 51 x
+%%percmap g 42 x
+%%percmap ^g 46 x
+%%percmap a 49 x
+K:C
+[V:DRUMS] [P:RIFFBAND]"^Swing"[Fg]g [cg][Fg] [Fg]g [cg]g | [Fg]g [cg][Fg] [Fg]g [cg]!open![c^g] |
+[V:DRUMS] [P:VERSE][Fg]g [cg][Fg] [Fg]g [cg]g | [Fg]g [cg][Fg] [Fg]g [cg]g | [Fg]g [cg][Fg] [Fg]g [cg]g | [Fg]g [cg][Fg] [Fg]g [Fcg]!open![c^g] |
+[V:DRUMS] [P:CHORUS][Fg]g !>!!open![c^g][Fg] [Fg]g !>!!open![Fc^g]g | [Fg]g !>!!open![c^g][Fg] [Fg]g !>!!open![Fc^g]g | [Fg]g !>!!open![c^g][Fg] [Fg]g !>!!open![Fc^g]g | [Fg]g !>!!open![c^g][Fg] !>![Fcg]!>![cg] !>!!open![c^g]!>![cg] |
+[V:DRUMS] [P:SOLO][Fg]g [cg][Fg] [Fg]g [cg]g | [Fg]g [cg][Fg] [Fg]g [cg]!open![c^g] | [Fg]g [cg][Fg] [Fg]g [cg]g | [Fg]g [cg][Fg] [Fg]g [cg]!open![c^g] |
+[V:DRUMS] [Fg]g [cg][Fg] [Fg]g [cg]g | [Fg]g [cg][Fg] [Fg]g [cg]!open![c^g] | [Fg]g [cg][Fg] [Fg]g [cg]g | [Fg]g [cg][Fg] [Fcg][cg] !>![Fcg]!>!!open![c^g] |
+[V:DRUMS] [P:ENDING][Fg]g [cg][Fg] [Fcg][cg] !>![cg]!>![cg] | !>![Fca]2 z6 |]

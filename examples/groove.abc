@@ -1,0 +1,75 @@
+% Groove: sheet music made by asciiband.py.
+% X:1 is the full score (concert pitch); X:2 onward are the parts, one per player.
+%
+% To print: open an ABC editor in a web browser, such as
+%   https://editor.drawthedots.com/
+%   https://michaeleskin.com/abctools/abctools.html
+% paste this whole file in, pick the tune (score or part) and use the
+% browser's Print (or Save as PDF). Lines starting with % are not printed.
+%
+% Reading the parts: each section is written once; the Form line at the top
+% gives the order to play them in (x2 = twice; tacet = rest). Sections that
+% are the same for one player share a label (A / B). Chord parts are chord
+% symbols over rhythm slashes. Bass and guitar are written an octave above
+% how they sound, as usual; horn parts are transposed for the instrument.
+% Swing is marked as text, not written into the rhythm. Ghost notes are in
+% parentheses; x heads are muted hits.
+
+X:1
+T:Groove — Score
+M:4/4
+L:1/8
+Q:1/4=110
+%%score BASS GUITAR DRUMS
+V:BASS clef=bass name="Bass"
+V:GUITAR clef=treble style=rhythm name="Guitar"
+V:DRUMS clef=perc name="Drums"
+%%percmap F 36
+%%percmap A 41
+%%percmap c 38
+%%percmap d 45
+%%percmap e 48
+%%percmap f 51 x
+%%percmap g 42 x
+%%percmap ^g 46 x
+%%percmap a 49 x
+K:C
+[V:BASS] |:E,,2 z2 E,, z2 ^G,,- | ^G,, z3 G,, z2 B,,- | B,, z3 B,, z2 ^F,,- | ^F,, z3 F,, z3 :|
+[V:GUITAR] |:"E"B z B z B B z "G#m"B- | B z B z B B z "B"B- | B z B z B B z "F#"B- | B z B z B B z2 :|
+[V:DRUMS] |:[Fg]g [cg]g [Fg]g [cg]g | g[Fg] [cg]g [Fg]g [cg]g | g[Fg] [cg]g [Fg]g [cg]g | g[Fg] [cg]g [Fg][Fg] [cg]g :|
+
+X:2
+T:Groove — BASS
+M:4/4
+L:1/8
+Q:1/4=110
+V:BASS clef=bass name="Bass"
+K:C
+[V:BASS] |:E,,2 z2 E,, z2 ^G,,- | ^G,, z3 G,, z2 B,,- | B,, z3 B,, z2 ^F,,- | ^F,, z3 F,, z3 :|
+
+X:3
+T:Groove — GUITAR
+M:4/4
+L:1/8
+Q:1/4=110
+V:GUITAR clef=treble style=rhythm name="Guitar"
+K:C
+[V:GUITAR] |:"E"B z B z B B z "G#m"B- | B z B z B B z "B"B- | B z B z B B z "F#"B- | B z B z B B z2 :|
+
+X:4
+T:Groove — Drums
+M:4/4
+L:1/8
+Q:1/4=110
+V:DRUMS clef=perc name="Drums"
+%%percmap F 36
+%%percmap A 41
+%%percmap c 38
+%%percmap d 45
+%%percmap e 48
+%%percmap f 51 x
+%%percmap g 42 x
+%%percmap ^g 46 x
+%%percmap a 49 x
+K:C
+[V:DRUMS] |:[Fg]g [cg]g [Fg]g [cg]g | g[Fg] [cg]g [Fg]g [cg]g | g[Fg] [cg]g [Fg]g [cg]g | g[Fg] [cg]g [Fg][Fg] [cg]g :|

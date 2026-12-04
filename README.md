@@ -30,6 +30,7 @@ python3 asciiband.py examples/groove.txt                 # writes examples/groov
 python3 asciiband.py examples/groove.txt -o take1.mid    # pick the output file
 python3 asciiband.py song.txt --play "CHORUS"            # play just some sections
 python3 asciiband.py examples/groove.txt --mp3 --mp4     # also groove.mp3 and groove.mp4
+python3 asciiband.py examples/groove.txt --abc           # also groove.abc: sheet music
 ```
 
 Here is `examples/groove.txt`, rendered with `--mp4` ([`groove.mp4`](examples/groove.mp4)):
@@ -291,23 +292,42 @@ A file with no sections at all (like the first example) is just played
 through, `REPEAT` times.
 
 
+Sheet music for the band
+========================
+
+`--abc` also writes the score as sheet music in [ABC
+notation](https://abcnotation.com/), next to the MIDI file
+(`examples/money.txt` -> `examples/money.abc`). To print it, open an ABC
+editor in a browser, such as [editor.drawthedots.com](https://editor.drawthedots.com/)
+or [ABC Tools](https://michaeleskin.com/abctools/abctools.html), paste the
+whole file in, pick a tune and print (or save as PDF).
+
+The file holds the full score first, then one part per player. It is written
+as a band chart: each section once, with a Form line giving the order to play
+them in. Chord parts are chord symbols over rhythm slashes, bass and melodies
+are real notes, drums share one staff. In a part, sections that are the same
+for that player are merged (`BAR1A / BAR1B / BAR1C`), and horn parts are
+transposed for the instrument (the trumpet in `saints.txt` gets a B-flat
+part). The details are in the comment at the top of `asciiband.py`.
+
+
 Samples
 =======
 
 The `examples/` folder has some scores to try, each with its rendered MIDI:
 
 - [`groove.txt`](examples/groove.txt): a simple groove, no sections.
-  ([MIDI](examples/groove.mid))
+  ([MIDI](examples/groove.mid), [sheet music](examples/groove.abc))
 - [`money.txt`](examples/money.txt): a 7/4 song with sections, swing, piano
-  stabs and tom fills. ([MIDI](examples/money.mid))
+  stabs and tom fills. ([MIDI](examples/money.mid), [sheet music](examples/money.abc))
 - [`ghost.txt`](examples/ghost.txt): drum ghost notes.
-  ([MIDI](examples/ghost.mid))
+  ([MIDI](examples/ghost.mid), [sheet music](examples/ghost.abc))
 - [`night_moves.txt`](examples/night_moves.txt): strummed guitar with muted
   hits, a second guitar and an organ pad.
-  ([MIDI](examples/night_moves.mid))
+  ([MIDI](examples/night_moves.mid), [sheet music](examples/night_moves.abc))
 - [`loaded_dice.txt`](examples/loaded_dice.txt): an original early-70s-style
   rock tune with two guitars, honky-tonk piano and horns.
-  ([MIDI](examples/loaded_dice.mid))
+  ([MIDI](examples/loaded_dice.mid), [sheet music](examples/loaded_dice.abc))
 - [`saints.txt`](examples/saints.txt): "When the Saints Go Marching In" for
   a small Dixieland band, trumpet melody and swung drums.
-  ([MIDI](examples/saints.mid))
+  ([MIDI](examples/saints.mid), [sheet music](examples/saints.abc))

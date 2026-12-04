@@ -1,0 +1,133 @@
+% Saints: sheet music made by asciiband.py.
+% X:1 is the full score (concert pitch); X:2 onward are the parts, one per player.
+%
+% To print: open an ABC editor in a web browser, such as
+%   https://editor.drawthedots.com/
+%   https://michaeleskin.com/abctools/abctools.html
+% paste this whole file in, pick the tune (score or part) and use the
+% browser's Print (or Save as PDF). Lines starting with % are not printed.
+%
+% Reading the parts: each section is written once; the Form line at the top
+% gives the order to play them in (x2 = twice; tacet = rest). Sections that
+% are the same for one player share a label (A / B). Chord parts are chord
+% symbols over rhythm slashes. Bass and guitar are written an octave above
+% how they sound, as usual; horn parts are transposed for the instrument.
+% Swing is marked as text, not written into the rhythm. Ghost notes are in
+% parentheses; x heads are muted hits.
+
+X:1
+T:Saints — Score
+%%text Form: INTRO (crash), CHORUS, CHORUS (crash), ENDING
+%%text CHORUS = A1, A2, A3, A4
+M:4/4
+L:1/8
+Q:1/4=176
+%%score BASS PIANO PIANO2 DRUMS
+V:BASS clef=bass name="Bass"
+V:PIANO clef=treble style=rhythm name="Piano"
+V:PIANO2 clef=treble name="Trumpet"
+V:DRUMS clef=perc name="Drums"
+%%percmap F 36
+%%percmap A 41
+%%percmap c 38
+%%percmap d 45
+%%percmap e 48
+%%percmap f 51 x
+%%percmap g 42 x
+%%percmap ^g 46 x
+%%percmap a 49 x
+K:C
+[V:BASS] [P:INTRO]"^Swing"C,4 G,,4 | G,,4 D,2 B,,2 |
+[V:PIANO] z2 "C"B z3 B z | z2 "G"B z3 B z |
+[V:PIANO2] z8 | z8 |
+[V:DRUMS] [Ff]2 [cfg]f [Ff]"<(" ">)"c [cfg]f | [Ff]2 [cfg]f [Fcf]c !>![cfg]!>![cf] |
+[V:BASS] [P:A1]C,4 G,,4 | C,4 G,,4 | C,4 G,,4 | C,2 E,2 G,2 E,2 |
+[V:PIANO] z2 "C"B z3 B z | z2 B z3 B z | z2 B z3 B z | z2 B z3 B z |
+[V:PIANO2] z2 C2 E2 F2 | G6-G z | z2 C2 E2 F2 | G6-G z |
+[V:DRUMS] [Ff]2 [cfg]f [Ff]"<(" ">)"c [cfg]f | [Ff]2 [cfg]f [Ff]"<(" ">)"c [cfg]f | [Ff]2 [cfg]f [Ff]"<(" ">)"c [cfg]f | [Ff]2 [cfg]f [Ff]"<(" ">)"c [cfg][cf] |
+[V:BASS] [P:A2]C,4 G,,4 | C,4 G,,4 | C,4 G,,4 | G,,4 D,2 B,,2 |
+[V:PIANO] z2 "C"B z3 B z | z2 B z3 B z | z2 B z3 B z | z2 "G"B z3 B z |
+[V:PIANO2] z2 C2 E2 F2 | G4 E4 | C4 E4 | D6-D z |
+[V:DRUMS] [Ff]2 [cfg]f [Ff]"<(" ">)"c [cfg]f | [Ff]2 [cfg]f [Ff]"<(" ">)"c [cfg]f | [Ff]2 [cfg]f [Ff]"<(" ">)"c [cfg]f | [Ff]2 [cfg]f [Ff]"<(" ">)"c [cfg][cf] |
+[V:BASS] [P:A3]G,,4 D,4 | C,4 G,,4 | C,4 _B,,4 | F,,4 C,4 |
+[V:PIANO] z2 "G"B z3 B z | z2 "C"B z3 B z | z2 B z3 B z | z2 "F"B z3 B z |
+[V:PIANO2] z2 E2 E2 D2 | C6 E2 | G4 G2 G2 | F6-F z |
+[V:DRUMS] [Ff]2 [cfg]f [Ff]"<(" ">)"c [cfg]f | [Ff]2 [cfg]f [Ff]"<(" ">)"c [cfg]f | [Ff]2 [cfg]f [Ff]"<(" ">)"c [cfg]f | [Ff]2 [cfg]f [Ff]"<(" ">)"c [cfg][cf] |
+[V:BASS] [P:A4]F,,4 C,2 A,,2 | C,4 G,,4 | G,,4 D,4 | C,4 G,,4 |
+[V:PIANO] z2 "F"B z3 B z | z2 "C"B z3 B z | z2 "G"B z3 B z | z2 "C"B z3 B z |
+[V:PIANO2] z4 E2 F2 | G4 E4 | C4 D4 | C6 z2 |
+[V:DRUMS] [Ff]2 [cfg]f [Ff]"<(" ">)"c [cfg]f | [Ff]2 [cfg]f [Ff]"<(" ">)"c [cfg]f | [Ff]2 [cfg]f [Ff]"<(" ">)"c [cfg]f | [Ff]2 [cfg]f [Fcf]c !>![cfg]!>![cf] |
+[V:BASS] [P:ENDING][Q:1/4=136]C,6-C, z |]
+[V:PIANO] "C"B6-B z |]
+[V:PIANO2] c6-c z |]
+[V:DRUMS] !>![Fca]2 z6 |]
+
+X:2
+T:Saints — BASS
+%%text Form: INTRO (crash), CHORUS, CHORUS (crash), ENDING
+%%text CHORUS = A1, A2, A3, A4
+M:4/4
+L:1/8
+Q:1/4=176
+V:BASS clef=bass name="Bass"
+K:C
+[V:BASS] [P:INTRO]"^Swing"C,4 G,,4 | G,,4 D,2 B,,2 |
+[V:BASS] [P:A1]C,4 G,,4 | C,4 G,,4 | C,4 G,,4 | C,2 E,2 G,2 E,2 |
+[V:BASS] [P:A2]C,4 G,,4 | C,4 G,,4 | C,4 G,,4 | G,,4 D,2 B,,2 |
+[V:BASS] [P:A3]G,,4 D,4 | C,4 G,,4 | C,4 _B,,4 | F,,4 C,4 |
+[V:BASS] [P:A4]F,,4 C,2 A,,2 | C,4 G,,4 | G,,4 D,4 | C,4 G,,4 |
+[V:BASS] [P:ENDING][Q:1/4=136]C,6-C, z |]
+
+X:3
+T:Saints — PIANO
+%%text Form: INTRO (crash), CHORUS, CHORUS (crash), ENDING
+%%text CHORUS = A1, A2, A3, A4
+M:4/4
+L:1/8
+Q:1/4=176
+V:PIANO clef=treble style=rhythm name="Piano"
+K:C
+[V:PIANO] [P:INTRO]"^Swing"z2 "C"B z3 B z | z2 "G"B z3 B z |
+[V:PIANO] [P:A1]z2 "C"B z3 B z | z2 B z3 B z | z2 B z3 B z | z2 B z3 B z |
+[V:PIANO] [P:A2]z2 "C"B z3 B z | z2 B z3 B z | z2 B z3 B z | z2 "G"B z3 B z |
+[V:PIANO] [P:A3]z2 "G"B z3 B z | z2 "C"B z3 B z | z2 B z3 B z | z2 "F"B z3 B z |
+[V:PIANO] [P:A4]z2 "F"B z3 B z | z2 "C"B z3 B z | z2 "G"B z3 B z | z2 "C"B z3 B z |
+[V:PIANO] [P:ENDING][Q:1/4=136]"C"B6-B z |]
+
+X:4
+T:Saints — Trumpet in B♭ (PIANO2)
+%%text Form: tacet 2 bars, CHORUS, CHORUS (crash), ENDING
+%%text CHORUS = A1, A2, A3, A4
+M:4/4
+L:1/8
+Q:1/4=176
+V:PIANO2 clef=treble name="Trumpet"
+K:C
+[V:PIANO2] [P:A1]"^Swing"z2 D2 ^F2 G2 | A6-A z | z2 D2 ^F2 G2 | A6-A z |
+[V:PIANO2] [P:A2]z2 D2 ^F2 G2 | A4 ^F4 | D4 ^F4 | E6-E z |
+[V:PIANO2] [P:A3]z2 ^F2 F2 E2 | D6 ^F2 | A4 A2 A2 | G6-G z |
+[V:PIANO2] [P:A4]z4 ^F2 G2 | A4 ^F4 | D4 E4 | D6 z2 |
+[V:PIANO2] [P:ENDING][Q:1/4=136]d6-d z |]
+
+X:5
+T:Saints — Drums
+%%text Form: INTRO (crash), CHORUS, CHORUS (crash), ENDING
+%%text CHORUS = A1 / A2 / A3 ×3, A4
+M:4/4
+L:1/8
+Q:1/4=176
+V:DRUMS clef=perc name="Drums"
+%%percmap F 36
+%%percmap A 41
+%%percmap c 38
+%%percmap d 45
+%%percmap e 48
+%%percmap f 51 x
+%%percmap g 42 x
+%%percmap ^g 46 x
+%%percmap a 49 x
+K:C
+[V:DRUMS] [P:INTRO]"^Swing"[Ff]2 [cfg]f [Ff]"<(" ">)"c [cfg]f | [Ff]2 [cfg]f [Fcf]c !>![cfg]!>![cf] |
+[V:DRUMS] [P:A1 / A2 / A3][Ff]2 [cfg]f [Ff]"<(" ">)"c [cfg]f | [Ff]2 [cfg]f [Ff]"<(" ">)"c [cfg]f | [Ff]2 [cfg]f [Ff]"<(" ">)"c [cfg]f | [Ff]2 [cfg]f [Ff]"<(" ">)"c [cfg][cf] |
+[V:DRUMS] [P:A4][Ff]2 [cfg]f [Ff]"<(" ">)"c [cfg]f | [Ff]2 [cfg]f [Ff]"<(" ">)"c [cfg]f | [Ff]2 [cfg]f [Ff]"<(" ">)"c [cfg]f | [Ff]2 [cfg]f [Fcf]c !>![cfg]!>![cf] |
+[V:DRUMS] [P:ENDING][Q:1/4=136]!>![Fca]2 z6 |]
