@@ -20,7 +20,7 @@ T:Money — Score
 %%text Form: FULLINTRO, VERSE, CHORUS, BAR1A, BAR1B, VERSE, CHORUS, PRESOLO (♩=120),
 %%text     FULLSOLO (♩=122), BAR1A (♩=114), BAR1B, VERSE, CHORUS, OUTRO ×8
 %%text FULLINTRO = INTRO1 ×3, INTRO2, FOURBAR (crash)
-%%text VERSE = FOURBAR ×2 (crash)
+%%text VERSE = FOURBAR (crash), FOURBAR
 %%text CHORUS = C1, C2
 %%text FULLSOLO = SOLOFRAG
 %%text FOURBAR = BAR1A, BAR1B, BAR1A, BAR1C
@@ -71,7 +71,7 @@ K:C
 [V:PIANO] [M:6/4]z2 "E5"B z3 B z3 B z |
 [V:GUITAR] [M:6/4]z12 |
 [V:DRUMS] [M:6/4][Fg]F [cg]2 [Fg]2 [cg]2 [Fg]2 [cg]2 |
-[V:BASS] [P:PRESOLO][M:4/4][Q:1/4=120](3.B,,.B,,.B,, (3.B,,.B,,.B,, (3.B,,.B,,.B,, (3.B,,.B,,.B,, | (3.B,,.B,,.B,, (3.B,,.B,,.B,, (3.B,,.B,,.B,, (3:2:2.B,,z2 |
+[V:BASS] [P:PRESOLO][M:4/4][Q:1/4=120]"^Straight"(3.B,,.B,,.B,, (3.B,,.B,,.B,, (3.B,,.B,,.B,, (3.B,,.B,,.B,, | (3.B,,.B,,.B,, (3.B,,.B,,.B,, (3.B,,.B,,.B,, (3:2:2.B,,z2 |
 [V:PIANO] [M:4/4]z8 | z8 |
 [V:GUITAR] [M:4/4](3"B5"BBB (3BBB (3BBB (3BBB | (3BBB (3BBB (3BBB z2 |
 [V:DRUMS] [M:4/4](3ccc (3ccc (3eee (3eee | (3ddd (3ddd (3AAF {c}c2 |
@@ -102,7 +102,7 @@ T:Money — BASS
 %%text     PRESOLO (♩=120), FULLSOLO (♩=122), INTRO1 / BAR1A / BAR1B / BAR1C ×2 (♩=114), VERSE,
 %%text     CHORUS, OUTRO ×8
 %%text FULLINTRO = INTRO1 / BAR1A / BAR1B / BAR1C ×3, INTRO2, FOURBAR (crash)
-%%text VERSE = FOURBAR ×2 (crash)
+%%text VERSE = FOURBAR (crash), FOURBAR
 %%text CHORUS = C1, C2
 %%text FULLSOLO = SOLOFRAG
 %%text FOURBAR = INTRO1 / BAR1A / BAR1B / BAR1C ×4
@@ -116,7 +116,7 @@ K:C
 [V:BASS] [P:INTRO2]B,, z B, ^F, B,, z ^F,, z A,, z B,, z D, z |
 [V:BASS] [P:C1][M:4/4]^F, z F, z F, ^C, ^F,, z | A,, z ^C, z ^F, z =F, z |
 [V:BASS] [P:C2][M:6/4]E, B,, E,, z G,, z A,, z B,, z D, z |
-[V:BASS] [P:PRESOLO][M:4/4][Q:1/4=120](3.B,,.B,,.B,, (3.B,,.B,,.B,, (3.B,,.B,,.B,, (3.B,,.B,,.B,, | (3.B,,.B,,.B,, (3.B,,.B,,.B,, (3.B,,.B,,.B,, (3:2:2.B,,z2 |
+[V:BASS] [P:PRESOLO][M:4/4][Q:1/4=120]"^Straight"(3.B,,.B,,.B,, (3.B,,.B,,.B,, (3.B,,.B,,.B,, (3.B,,.B,,.B,, | (3.B,,.B,,.B,, (3.B,,.B,,.B,, (3.B,,.B,,.B,, (3:2:2.B,,z2 |
 [V:BASS] [P:SOLO1][Q:1/4=122]"^Swing"B,,2 D,2 ^C,2 =C, A,, |
 [V:BASS] [P:SOLO2]E,2 G,2 ^F,2 =F, D, |
 [V:BASS] [P:SOLO3]^F,2 =F,2 E,2 D,2 |
@@ -128,7 +128,7 @@ T:Money — PIANO
 %%text Form: FULLINTRO, VERSE, CHORUS, BAR1A, BAR1B, VERSE, CHORUS, tacet 2 bars (♩=120),
 %%text     FULLSOLO (♩=122), BAR1A (♩=114), BAR1B, VERSE, CHORUS, tacet 16 bars
 %%text FULLINTRO = tacet 4 bars, FOURBAR (crash)
-%%text VERSE = FOURBAR ×2 (crash)
+%%text VERSE = FOURBAR (crash), FOURBAR
 %%text CHORUS = C1, C2
 %%text FULLSOLO = SOLOFRAG
 %%text FOURBAR = BAR1A, BAR1B, BAR1A, BAR1C
@@ -153,7 +153,7 @@ T:Money — GUITAR
 %%text     PRESOLO (♩=120), tacet 20 bars (♩=122), BAR1A (♩=114), tacet 1 bar, VERSE,
 %%text     tacet 3 bars, tacet 16 bars
 %%text FULLINTRO = tacet 4 bars, FOURBAR (crash)
-%%text VERSE = FOURBAR ×2 (crash)
+%%text VERSE = FOURBAR (crash), FOURBAR
 %%text FOURBAR = BAR1A, tacet 1 bar, BAR1A, tacet 1 bar
 M:7/4
 L:1/8
@@ -161,14 +161,14 @@ Q:1/4=110
 V:GUITAR clef=treble style=rhythm name="Guitar"
 K:C
 [V:GUITAR] [P:BAR1A]"^Swing""Bm7"B12-B2 |
-[V:GUITAR] [P:PRESOLO][M:4/4][Q:1/4=120](3"B5"BBB (3BBB (3BBB (3BBB | (3BBB (3BBB (3BBB z2 |]
+[V:GUITAR] [P:PRESOLO][M:4/4][Q:1/4=120]"^Straight"(3"B5"BBB (3BBB (3BBB (3BBB | (3BBB (3BBB (3BBB z2 |]
 
 X:5
 T:Money — Drums
 %%text Form: FULLINTRO, VERSE, CHORUS, BAR1A / BAR1B / BAR1C ×2, VERSE, CHORUS, PRESOLO (♩=120),
 %%text     FULLSOLO (♩=122), BAR1A / BAR1B / BAR1C ×2 (♩=114), VERSE, CHORUS, OUTRO ×8
 %%text FULLINTRO = tacet 3 bars, INTRO2, FOURBAR (crash)
-%%text VERSE = FOURBAR ×2 (crash)
+%%text VERSE = FOURBAR (crash), FOURBAR
 %%text CHORUS = C1, C2
 %%text FULLSOLO = SOLOFRAG
 %%text FOURBAR = BAR1A / BAR1B / BAR1C ×4
@@ -191,7 +191,7 @@ K:C
 [V:DRUMS] [P:BAR1A / BAR1B / BAR1C][Fg]2 [cg]2 [Fg]2 [cg]2 [Fg]2 [cg]2 [Ffg]2 |
 [V:DRUMS] [P:C1][M:4/4][Fg]2 [cg]2 [Fg]2 [cg]2 | [Fg]2 [cg]2 [Fg]c [cg]2 |
 [V:DRUMS] [P:C2][M:6/4][Fg]F [cg]2 [Fg]2 [cg]2 [Fg]2 [cg]2 |
-[V:DRUMS] [P:PRESOLO][M:4/4][Q:1/4=120](3ccc (3ccc (3eee (3eee | (3ddd (3ddd (3AAF {c}c2 |
+[V:DRUMS] [P:PRESOLO][M:4/4][Q:1/4=120]"^Straight"(3ccc (3ccc (3eee (3eee | (3ddd (3ddd (3AAF {c}c2 |
 [V:DRUMS] [P:SOLO1 / SOLO2 / SOLO3][Q:1/4=122]"^Swing"[Ff]2 [cf]2 [Ff]2 [cf]2 |
 [V:DRUMS] [P:SOLO4][Ff]2 [cf]2 [Ff]2 [cf]c | dd zA AA AA |
 [V:DRUMS] [P:OUTRO][Q:1/4=114][Ff]2 [cf]2 [Ff]2 [cf]2 | [Ff]2 [cf]2 [Ff]"<(" ">)"F [cf]2 |]

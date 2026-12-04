@@ -830,7 +830,7 @@ def drum_bars(rows,s,unit):
     if per.denominator!=1: raise ValueError(f'GRID {s["GRID"]} is finer than the notation unit')
     per=int(per); n,d=s['TIME']
     beat=Fraction(3,8) if d==8 and n%3==0 and n>3 else Fraction(1,4)
-    tpb=beat/s['GRID']; tpb=int(tpb) if tpb.denominator==1 else 1
+    tpb=beat/s['GRID']; tpb=3 if trip else int(tpb) if tpb.denominator==1 else 1
     order=list(PERCMAP)
     bars=len(next(iter(rows.values()))); steps=len(next(iter(rows.values()))[0]); out=[]
     for b in range(bars):
@@ -916,7 +916,7 @@ def form_lines(sections,plays,labels,bars):
                 if 'items' in sections[name] and name not in used: used.append(name)
                 e=[labels.get(name) or name,k,crash,tag]
             prev=out[-1] if out else None
-            if prev and prev[0]==e[0] and not e[2] and not e[3] and not (e[0]=='tacet' and prev[3]): prev[1]+=e[1]
+            if prev and prev[0]==e[0] and e[2]==prev[2] and not e[3] and not (e[0]=='tacet' and prev[3]): prev[1]+=e[1]
             else: out.append(e)
         return ', '.join((f'tacet {plural(k,"bar")}' if lab=='tacet' else lab+(f' ×{k}' if k>1 else ''))+
                          (' (crash)' if crash else '')+tag for lab,k,crash,tag in out)
@@ -1000,37 +1000,52 @@ def abc(source,play=None,title='Score'):
         pitches.sort()
         return ('clef=bass' if pitches and pitches[len(pitches)//2]<60 else 'clef=treble'),(0,0)
     def bar_units(s): return int(Fraction(*s['TIME'])/unit)
-    def music(n,name,shift):
-        """Bar strings for one staff (a track, or 'DRUMS') in section n."""
-        s=n['s']
+    def style(n,name,score):
+        """(slashes?, pitch shift) for a track's staff in section n: the
+        section's own voicing decides, so a track may switch."""
+        if name=='DRUMS': return False,(0,0),None
+        text,shift=abc_voice(name,n['s'],setting(first[name],'PROGRAM',name),score)
+        return bool(text and 'rhythm' in text),shift,text
+    def music(n,name,score):
+        """Bar strings for one staff (a track, or 'DRUMS') in section n, all
+        REPEAT passes written out (the octave can carry into the next pass)."""
+        s=n['s']; r=n['repeat']
         if name=='DRUMS':
-            rows={t:n['rows'][t] for t in drums if t in n['rows'] and not resting(n['rows'][t])}
+            rows={t:n['rows'][t]*r for t in drums if t in n['rows'] and not resting(n['rows'][t])}
             if rows: return drum_bars(rows,s,unit)
         elif not resting(n['rows'].get(name)):
-            try: return voice_bars(name,n['rows'][name],s,unit,shift)
+            try: return voice_bars(name,n['rows'][name]*r,s,unit,style(n,name,score)[1])
             except ValueError as e: raise ValueError(f'Section {n["name"]}: {e}' if n['name'] else str(e)) from None
-        return ['z'+abc_len(bar_units(s))]*n['bars']
-    def body(staves,sec_list):
-        """staves: [(voice id, shift)]; sec_list: [(label, section)]."""
-        lines=[]; prev=None
+        return ['z'+abc_len(bar_units(s))]*(n['bars']*r)
+    def body(staves,sec_list,score):
+        """staves: voice ids; sec_list: [(label, section)]."""
+        lines=[]; prev=None; slashes={v:style(sec_list[0][1],v,score)[0] for v in staves}
         for k,(label,n) in enumerate(sec_list):
-            s=n['s']; parts={v:music(n,v,sh) for v,sh in staves}
+            s=n['s']; parts={v:music(n,v,score) for v in staves}; nb=n['bars']
+            # Repeat bars only when every pass looks the same; else write it out.
+            repeat=n['repeat'] if all(p[i*nb:(i+1)*nb]==p[:nb] for p in parts.values() for i in range(n['repeat'])) else 1
+            if repeat>1: parts={v:p[:nb] for v,p in parts.items()}
+            else: nb*=n['repeat']
             last=k==len(sec_list)-1
-            for c in range(0,n['bars'],4):
-                for j,(v,_) in enumerate(staves):
-                    bs=parts[v][c:c+4]; head=''
+            for c in range(0,nb,4):
+                for j,v in enumerate(staves):
+                    bs=parts[v][c:c+4]; head=''; change=''
                     if c==0:
+                        sl,_,text=style(n,v,score)
+                        if sl!=slashes[v]:  # voicing changed: switch slashes/notes, and the clef with it
+                            change=' '+text if sl else (f' {text}' if text else '')+' style=normal'; slashes[v]=sl
                         if j==0 and label: head+=f'[P:{label}]'
                         if prev and s['TIME']!=prev['TIME']: head+='[M:{}/{}]'.format(*s['TIME'])
                         if j==0 and prev and round(s['BPM'])!=round(prev['BPM']): head+=f'[Q:1/4={round(s["BPM"])}]'
-                        if n['repeat']>1: head+='|:'
+                        if repeat>1: head+='|:'
                         note=''
                         if j==0 and s['SWING']>50 and (not prev or prev['SWING']!=s['SWING']): note+='"^Swing"'
-                        if j==0 and n['repeat']>2: note+=f'"^×{n["repeat"]}"'
+                        if j==0 and prev and prev['SWING']>50 and s['SWING']<=50: note+='"^Straight"'
+                        if j==0 and repeat>2: note+=f'"^×{repeat}"'
                         bs=[note+bs[0]]+bs[1:]
-                    end=c+4>=n['bars']
-                    tail=(':|' if n['repeat']>1 else '|]' if last else '|') if end else '|'
-                    lines.append(f'[V:{v}] '+head+' | '.join(bs)+' '+tail)
+                    end=c+4>=nb
+                    tail=(':|' if repeat>1 else '|]' if last else '|') if end else '|'
+                    lines.append(f'[V:{v}{change}] '+head+' | '.join(bs)+' '+tail)
             prev=s
         return lines
     def header(T,form,s0,voices):
@@ -1055,7 +1070,7 @@ def abc(source,play=None,title='Score'):
     staves=[(t,clef_for(t,True)) for t in tunes]+([('DRUMS',('clef=perc',(0,0)))] if drums else [])
     labels=section_labels(nsecs,None)
     out+=['X:1']+header('Score',form_lines(sections,plays,labels,bars),nsecs[0]['s'],[(v,c) for v,(c,_) in staves])
-    out+=body([(v,sh) for v,(_,sh) in staves],[(labels[n['name']],n) for n in nsecs])
+    out+=body([v for v,_ in staves],[(labels[n['name']],n) for n in nsecs],True)
     # Parts
     for x,t in enumerate(tunes+(['DRUMS'] if drums else []),2):
         tr=drums if t=='DRUMS' else [t]
@@ -1066,7 +1081,7 @@ def abc(source,play=None,title='Score'):
         clef,shift=('clef=perc',(0,0)) if t=='DRUMS' else clef_for(t,False)
         out+=['',f'X:{x}']+header('Drums' if t=='DRUMS' else part_name(t),form_lines(sections,plays,labels,bars),
                                   secs[0][1]['s'],[(t,clef)])
-        out+=body([(t,shift)],secs)
+        out+=body([t],secs,False)
     return '\n'.join(out)+'\n'
 
 if __name__=='__main__':

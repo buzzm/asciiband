@@ -18,7 +18,7 @@
 X:1
 T:Ghost — Score
 %%text Form: Z2 ×2
-%%text Z2 = ZZ ×4 (crash)
+%%text Z2 = ZZ (crash), ZZ ×3
 M:12/8
 L:1/8
 Q:1/4=152
@@ -43,7 +43,7 @@ K:C
 X:2
 T:Ghost — BASS
 %%text Form: Z2 ×2
-%%text Z2 = ZZ ×4 (crash)
+%%text Z2 = ZZ (crash), ZZ ×3
 M:12/8
 L:1/8
 Q:1/4=152
@@ -54,7 +54,7 @@ K:C
 X:3
 T:Ghost — PIANO
 %%text Form: Z2 ×2
-%%text Z2 = ZZ ×4 (crash)
+%%text Z2 = ZZ (crash), ZZ ×3
 M:12/8
 L:1/8
 Q:1/4=152
@@ -65,7 +65,7 @@ K:C
 X:4
 T:Ghost — Drums
 %%text Form: Z2 ×2
-%%text Z2 = ZZ ×4 (crash)
+%%text Z2 = ZZ (crash), ZZ ×3
 M:12/8
 L:1/8
 Q:1/4=152
