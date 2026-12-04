@@ -666,6 +666,49 @@ def encode(midi,formats,soundfont=None):
             run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',str(wav),*args,str(dest)]); done.append(dest)
     return done
 
+# --- ABC notation (--abc) ---------------------------------------------------
+LETTERS='CDEFGAB'
+ACC={'#':1,'b':-1,'':0}
+
+def abc_pitch(letter,acc,octave,bar_acc):
+    """One pitch in ABC (C4 = C, C5 = c). bar_acc holds the accidentals
+    already written in this bar; a sign is written only when it changes."""
+    sign=''
+    if bar_acc.get((letter,octave),'')!=acc:
+        sign={'#':'^','b':'_','':'='}[acc]; bar_acc[(letter,octave)]=acc
+    if octave>=5: return sign+letter.lower()+"'"*(octave-5)
+    return sign+letter+','*(4-octave)
+
+def transpose(letter,acc,octave,steps,semis):
+    """Move a spelled note up `steps` letters and `semis` semitones,
+    respelling double sharps and flats (E# + M2 = G, not F##)."""
+    target=12*(octave+1)+PITCH[letter]+ACC[acc]+semis
+    i=LETTERS.index(letter)+steps
+    while True:
+        new,octv=LETTERS[i%7],octave+i//7
+        diff=target-(12*(octv+1)+PITCH[new])
+        if diff>1: i+=1
+        elif diff<-1: i-=1
+        else: return new,{1:'#',-1:'b',0:''}[diff],octv
+
+def split_units(n):
+    """Split a length into tied pieces that are each one plain or dotted note."""
+    out=[]
+    while n:
+        k=max(v for j in range(n.bit_length()+1) for v in (1<<j,3<<j) if v<=n)
+        out.append(k); n-=k
+    return out
+
+def abc_len(n): return '' if n==1 else str(n)
+
+def geometry(s):
+    """(straight unit, triplet?) for a section's GRID: 1/2^n is written
+    straight; 1/(3*2^n) as triplets of a unit half as long again."""
+    g=s['GRID']; d=g.denominator
+    if g.numerator==1 and d&(d-1)==0: return g,False
+    if g.numerator==1 and d%3==0 and (d//3)&(d//3-1)==0: return g*3/2,True
+    raise ValueError(f'GRID {g} cannot be written as notation (use 1/2^n or a triplet grid such as 1/12)')
+
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__); p.add_argument('score',type=Path); p.add_argument('-o','--output',type=Path,help="default: the score's path with a .mid extension")
     p.add_argument('--play',metavar='SECTIONS',help='sections to play instead of the PLAY lines, e.g. "VERSE * 2, CHORUS"')
