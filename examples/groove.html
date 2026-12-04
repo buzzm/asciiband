@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Groove</title>
+<style>
+body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 800px; padding: 1rem; color: #111; }
+nav a { margin-right: 1.2em; }
+.tune { margin: 2rem 0; }
+.bar { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #ccc; }
+@media print {
+  nav, .bar, h1 { display: none; }
+  .tune { margin: 0; break-before: page; }
+  .tune:first-of-type { break-before: auto; }
+  body.one .tune:not(.only) { display: none; }
+  body.one .tune.only { break-before: auto; }
+}
+</style></head><body>
+<h1>Groove</h1>
+<p>Sheet music made by asciiband.py: the full score, then one part per player.
+Print the whole page, or use a part's Print button for that part only.</p>
+<nav><a href="#tune1">Groove — Score</a> <a href="#tune2">Groove — BASS</a> <a href="#tune3">Groove — GUITAR</a> <a href="#tune4">Groove — Drums</a></nav>
+<section class="tune" id="tune1"><div class="bar"><a href="#">Groove — Score</a><button onclick="printOne(1)">Print</button></div><div class="music" id="music1"></div></section>
+<section class="tune" id="tune2"><div class="bar"><a href="#">Groove — BASS</a><button onclick="printOne(2)">Print</button></div><div class="music" id="music2"></div></section>
+<section class="tune" id="tune3"><div class="bar"><a href="#">Groove — GUITAR</a><button onclick="printOne(3)">Print</button></div><div class="music" id="music3"></div></section>
+<section class="tune" id="tune4"><div class="bar"><a href="#">Groove — Drums</a><button onclick="printOne(4)">Print</button></div><div class="music" id="music4"></div></section>
+<script src="https://cdn.jsdelivr.net/npm/abcjs@6.7.3/dist/abcjs-basic-min.js" integrity="sha384-7FwdlK0Td0gOOtFTcUymgFHmpCKEObB1/99Ddjh7jBsLNTJJWVUqZ90IDtMBQtdm" crossorigin="anonymous"></script>
+<script>
+const ABC = "% Groove: sheet music made by asciiband.py.\n% X:1 is the full score (concert pitch); X:2 onward are the parts, one per player.\n%\n% To print: open the .html file made with this one in a web browser, or open\n% an ABC editor in a web browser, such as\n%   https://editor.drawthedots.com/\n%   https://michaeleskin.com/abctools/abctools.html\n% paste this whole file in, pick the tune (score or part) and use the\n% browser's Print (or Save as PDF). Lines starting with % are not printed.\n%\n% Reading the parts: each section is written once; the Form line at the top\n% gives the order to play them in (x2 = twice; tacet = rest). Sections that\n% are the same for one player share a label (A / B). Chord parts are chord\n% symbols over rhythm slashes. Bass and guitar are written an octave above\n% how they sound, as usual; horn parts are transposed for the instrument.\n% Swing is marked as text, not written into the rhythm. Ghost notes are in\n% parentheses; x heads are muted hits.\n\nX:1\nT:Groove \u2014 Score\nM:4/4\nL:1/8\nQ:1/4=110\n%%score BASS GUITAR DRUMS\nV:BASS clef=bass name=\"Bass\"\nV:GUITAR clef=treble style=rhythm name=\"Guitar\"\nV:DRUMS clef=perc name=\"Drums\"\n%%percmap F 36\n%%percmap A 41\n%%percmap c 38\n%%percmap d 45\n%%percmap e 48\n%%percmap f 51 x\n%%percmap g 42 x\n%%percmap ^g 46 x\n%%percmap a 49 x\nK:C\n[V:BASS] |:E,,2 z2 E,, z2 ^G,,- | ^G,, z3 G,, z2 B,,- | B,, z3 B,, z2 ^F,,- | ^F,, z3 F,, z3 :|\n[V:GUITAR] |:\"E\"B z B z B B z \"G#m\"B- | B z B z B B z \"B\"B- | B z B z B B z \"F#\"B- | B z B z B B z2 :|\n[V:DRUMS] |:[Fg]g [cg]g [Fg]g [cg]g | g[Fg] [cg]g [Fg]g [cg]g | g[Fg] [cg]g [Fg]g [cg]g | g[Fg] [cg]g [Fg][Fg] [cg]g :|\n\nX:2\nT:Groove \u2014 BASS\nM:4/4\nL:1/8\nQ:1/4=110\nV:BASS clef=bass name=\"Bass\"\nK:C\n[V:BASS] |:E,,2 z2 E,, z2 ^G,,- | ^G,, z3 G,, z2 B,,- | B,, z3 B,, z2 ^F,,- | ^F,, z3 F,, z3 :|\n\nX:3\nT:Groove \u2014 GUITAR\nM:4/4\nL:1/8\nQ:1/4=110\nV:GUITAR clef=treble style=rhythm name=\"Guitar\"\nK:C\n[V:GUITAR] |:\"E\"B z B z B B z \"G#m\"B- | B z B z B B z \"B\"B- | B z B z B B z \"F#\"B- | B z B z B B z2 :|\n\nX:4\nT:Groove \u2014 Drums\nM:4/4\nL:1/8\nQ:1/4=110\nV:DRUMS clef=perc name=\"Drums\"\n%%percmap F 36\n%%percmap A 41\n%%percmap c 38\n%%percmap d 45\n%%percmap e 48\n%%percmap f 51 x\n%%percmap g 42 x\n%%percmap ^g 46 x\n%%percmap a 49 x\nK:C\n[V:DRUMS] |:[Fg]g [cg]g [Fg]g [cg]g | g[Fg] [cg]g [Fg]g [cg]g | g[Fg] [cg]g [Fg]g [cg]g | g[Fg] [cg]g [Fg][Fg] [cg]g :|\n";
+if (window.ABCJS) {
+  const ids = [...document.querySelectorAll('.music')].map(e => e.id);
+  ABCJS.renderAbc(ids, ABC, { add_classes: true });
+} else {
+  document.querySelector('nav').insertAdjacentHTML('afterend',
+    '<p><b>Could not load the music renderer (abcjs) from cdn.jsdelivr.net.</b> ' +
+    'Open this page while online, or paste the .abc file into an ABC editor.</p>');
+}
+function printOne(n) {
+  const t = document.getElementById('tune' + n);
+  document.body.classList.add('one'); t.classList.add('only');
+  addEventListener('afterprint', () => { document.body.classList.remove('one'); t.classList.remove('only'); }, { once: true });
+  print();
+}
+</script>
+</body></html>

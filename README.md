@@ -26,13 +26,33 @@ melodic instruments.
 MIDI renderer: GarageBand, midplay, etc. etc.
 
 ```
-python3 asciiband.py examples/groove.txt                 # writes output.mid
-python3 asciiband.py examples/groove.txt -o groove.mid   # pick the output file
+python3 asciiband.py examples/groove.txt                 # writes examples/groove.mid
+python3 asciiband.py examples/groove.txt -o take1.mid    # pick the output file
 python3 asciiband.py song.txt --play "CHORUS"            # play just some sections
+python3 asciiband.py examples/groove.txt --mp3 --mp4     # also groove.mp3 and groove.mp4
+python3 asciiband.py examples/groove.txt --abc           # also groove.abc + groove.html: sheet music
 ```
 
+Here is `examples/groove.txt`, rendered with `--mp4` ([`groove.mp4`](examples/groove.mp4)):
+
+https://github.com/user-attachments/assets/463b0ddb-0f13-40dd-85ec-b216485b826a
+
 It is a single Python 3 file using only the standard library: nothing to
-install.  The complete language reference is the comment block at the top of
+install.  `--mp3` and `--mp4` are optional extras that call two outside
+programs, [FluidSynth](https://www.fluidsynth.org/) (to play the MIDI) and
+[ffmpeg](https://ffmpeg.org/) (to encode it), plus a General MIDI SoundFont
+such as [GeneralUser GS](https://github.com/mrbumpy409/GeneralUser-GS):
+
+```
+brew install fluidsynth ffmpeg
+mkdir -p ~/Library/Audio/Sounds/Banks
+curl -L -o ~/Library/Audio/Sounds/Banks/GeneralUser-GS.sf2 \
+  https://github.com/mrbumpy409/GeneralUser-GS/raw/main/GeneralUser-GS.sf2
+```
+
+Point to a different SoundFont with `--soundfont FILE.sf2` or the
+`ASCIIBAND_SOUNDFONT` environment variable.  The MP4 shows a scrolling
+waveform.  The complete language reference is the comment block at the top of
 `asciiband.py`; this README is the guided tour.
 
 
@@ -272,13 +292,67 @@ A file with no sections at all (like the first example) is just played
 through, `REPEAT` times.
 
 
+Sheet music for the band
+========================
+
+Add `--abc` to turn a score into printable sheet music: a full score plus one
+part per player, ready to hand out.
+
+1. Render it:
+
+   ```bash
+   python3 asciiband.py examples/money.txt --abc
+   ```
+
+   Next to the MIDI file this writes two more files:
+   - `examples/money.abc`: the music in [ABC notation](https://abcnotation.com/),
+     a plain-text music format.
+   - `examples/money.html`: a web page that draws that music.
+
+2. Open `examples/money.html` in a web browser (double-click it, or
+   `open examples/money.html` on a Mac). The page loads the
+   [abcjs](https://www.abcjs.net/) renderer from a CDN, so you need to be
+   online; nothing needs to be installed. Links at the top jump to the score
+   and to each part.
+
+3. Print. The browser's Print (or Save as PDF) prints everything, each part
+   starting on a new page. A part's **Print** button prints just that part,
+   for handing one player their sheet.
+
+The `.html` file has the music built in, so you can email it to the band on its
+own. Prefer an editor? Paste the `.abc` file into an online ABC editor such as
+[editor.drawthedots.com](https://editor.drawthedots.com/) or
+[ABC Tools](https://michaeleskin.com/abctools/abctools.html), pick a tune and
+print from there; there you can also tweak the notation by hand.
+
+The sheet music is the full score first, then one part per player, written
+as a band chart: each section once, with a Form line giving the order to play
+them in. Chord parts are chord symbols over rhythm slashes, bass and melodies
+are real notes, drums share one staff. In a part, sections that are the same
+for that player are merged (`BAR1A / BAR1B / BAR1C`), and horn parts are
+transposed for the instrument (the trumpet in `saints.txt` gets a B-flat
+part). The details are in the comment at the top of `asciiband.py`.
+
+
 Samples
 =======
 
-The `examples/` folder has some scores to try:
+The `examples/` folder has some scores to try, each with its rendered MIDI and
+sheet music (to see the sheet music drawn, open the matching `.html` file from
+a local copy; GitHub shows `.html` and `.abc` files as text):
 
-- `groove.txt`: a simple groove, no sections.
-- `money.txt`: a 7/4 song with sections, swing, piano stabs and tom fills.
-- `ghost.txt`: drum ghost notes.
-- `night_moves.txt`: strummed guitar with muted hits, a second guitar and an
-  organ pad.
+- [`groove.txt`](examples/groove.txt): a simple groove, no sections.
+  ([MIDI](examples/groove.mid), [sheet music](examples/groove.abc))
+- [`money.txt`](examples/money.txt): a 7/4 song with sections, swing, piano
+  stabs and tom fills. ([MIDI](examples/money.mid), [sheet music](examples/money.abc))
+- [`ghost.txt`](examples/ghost.txt): drum ghost notes.
+  ([MIDI](examples/ghost.mid), [sheet music](examples/ghost.abc))
+- [`night_moves.txt`](examples/night_moves.txt): strummed guitar with muted
+  hits, a second guitar and an organ pad.
+  ([MIDI](examples/night_moves.mid), [sheet music](examples/night_moves.abc))
+- [`loaded_dice.txt`](examples/loaded_dice.txt): an original early-70s-style
+  rock tune with two guitars, honky-tonk piano and horns.
+  ([MIDI](examples/loaded_dice.mid), [sheet music](examples/loaded_dice.abc))
+- [`saints.txt`](examples/saints.txt): "When the Saints Go Marching In" for
+  a small Dixieland band, trumpet melody and swung drums.
+  ([MIDI](examples/saints.mid), [sheet music](examples/saints.abc))

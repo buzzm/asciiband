@@ -4,8 +4,10 @@
 # ============================================================================
 # ASCII GROOVE LANGUAGE -- QUICK REFERENCE
 # ============================================================================
-# Usage: python3 asciiband.py groove.txt [-o output.mid] [--play SECTIONS]
-#        python3 asciiband.py groove.txt && midplay output.mid
+# Usage: python3 asciiband.py groove.txt [-o FILE.mid] [--play SECTIONS]
+#        python3 asciiband.py groove.txt && midplay groove.mid
+#        python3 asciiband.py groove.txt --mp3 --mp4   # also groove.mp3/.mp4
+#        python3 asciiband.py groove.txt --abc         # also groove.abc + groove.html (sheet music)
 # Blank lines and lines beginning with # are ignored (including entire tracks).
 # Any other line that is not a setting, keyword or track row is an error.
 #
@@ -206,11 +208,45 @@
 #   #ORGAN | E3 -  -  -  -  -  -  - |
 #
 # OUTPUT: Standard MIDI File format 1, 480 ticks per quarter note.
-# Default filename: output.mid. Actual sounds depend on the MIDI synthesizer.
+# Default filename: the score's path with .mid (groove.txt -> groove.mid).
+# Actual sounds depend on the MIDI synthesizer.
 # Velocity affects attack/timbre as well as loudness; no VOLUME.* directive.
+# --mp3 / --mp4 also write audio next to the MIDI file (same name): the MIDI
+# is played through FluidSynth with a General MIDI SoundFont and encoded with
+# ffmpeg; the MP4 shows a scrolling waveform. Both programs must be installed
+# (macOS: brew install fluidsynth ffmpeg). The SoundFont is --soundfont FILE,
+# else $ASCIIBAND_SOUNDFONT, else the first of SOUNDFONTS below that exists
+# (e.g. GeneralUser GS in ~/Library/Audio/Sounds/Banks).
+#
+# NOTATION OUTPUT (--abc): sheet music for the band, in ABC notation, written
+# next to the MIDI file (groove.txt -> groove.abc), plus groove.html: open it
+# in a browser (online: it loads the abcjs renderer from cdn.jsdelivr.net) to
+# see every tune drawn, then print the page or one part's Print button. The
+# .abc also works in a browser ABC editor (https://editor.drawthedots.com/ or
+# https://michaeleskin.com/abctools/abctools.html).
+# - X:1 is the full score at concert pitch; X:2 onward are the parts: one per
+#   melodic track, then one Drums part.
+# - Each section is written once, labelled with its name. A Form line at the
+#   top lists the PLAY items in order (x2, crash, tempo changes), and a line
+#   per composite section. --play changes the form like it changes the MIDI.
+# - In a part, sections that are the same for that player are written once
+#   with a shared label (BAR1A / BAR1B); sections it sits out read "tacet".
+# - Chord tracks (CHORD, STANDARD, TRIAD) are chord symbols over rhythm
+#   slashes (Epow -> E5). NOTE tracks are real notes. Bass and guitar are
+#   written an octave above how they sound (as bass and guitar parts are).
+#   Piano/organ notes are at pitch, clef by range.
+# - Horns: a NOTE track whose PROGRAM is a horn gets a transposed part (B-flat
+#   trumpet/clarinet/soprano and tenor sax, E-flat alto and baritone sax, F
+#   horn; trombone and tuba in bass clef). See HORNS below.
+# - Marks: ! accent, ' staccato, > < strum (down-bow / up-bow signs), x
+#   (muted hit) with an x head, drum ghost notes in parentheses, flams and drags
+#   as grace notes, o as an open hi-hat sign. SWING is the word "Swing"; the
+#   rhythm stays straight. In-section REPEAT is repeat bars.
+# - GRID must be 1/2^n or a triplet grid (1/6, 1/12, 1/24, written as
+#   triplets); any other grid makes --abc an error (the MIDI is still made).
 # ============================================================================
 
-import argparse, re, struct
+import argparse, os, re, shutil, struct, subprocess, tempfile
 from fractions import Fraction
 from pathlib import Path
 
@@ -459,8 +495,23 @@ def expand(sections,items,stack=()):
         out+=part*n
     return out
 
-def render(source,play=None):
-    sections,script,loose=parse(source)
+def split_token(token):
+    """Split a melodic token into its body and trailing marks: E>!' -> ('E', ">!'")."""
+    return re.fullmatch(r"(.*?)([!<>']*)",token).groups()
+
+def parse_note(body):
+    """(letter, accidental, octave or None, chord suffix) for a note body, or None."""
+    m=re.fullmatch(r'([A-G])([#b]?)(-?\d+)?(.*)',body)
+    if not m: return None
+    letter,acc,octv,suffix=m.groups()
+    return letter,acc,None if octv is None else int(octv),suffix
+
+def play_list(source,play=None):
+    """Parse a score and list what plays: (sections, instances, plays).
+    instances are (block section, settings, crash) in play order; plays are
+    (items, settings) for each PLAY line (or the --play list), [] for a
+    plain file."""
+    sections,script,loose=parse(source); plays=[]
     if not sections:
         # A plain file is one unnamed section, played once.
         if any(kind=='play' for kind,_ in script): raise ValueError('PLAY needs SECTION definitions')
@@ -477,8 +528,15 @@ def render(source,play=None):
             else:
                 if before is None: before=copy_settings(g)
                 instances+=[(sec,copy_settings(g),crash) for sec,crash in expand(sections,x)]
-        if play: instances=[(sec,copy_settings(before or g),crash) for sec,crash in expand(sections,parse_items(play))]
+                plays.append((x,copy_settings(g)))
+        if play:
+            items=parse_items(play); plays=[(items,copy_settings(before or g))]
+            instances=[(sec,copy_settings(before or g),crash) for sec,crash in expand(sections,items)]
         if not instances: raise ValueError('Nothing to play: add a PLAY line (or use --play)')
+    return sections,instances,plays
+
+def render(source,play=None):
+    sections,instances,_=play_list(source,play)
 
     conductor=[]; tracks={}; offset=0; last_tempo=last_sig=None
     for sec,s,crash in instances:
@@ -548,7 +606,7 @@ def render(source,play=None):
                     continue
                 off(t); short=False
                 if token=='.': continue
-                token,marks=re.fullmatch(r"(.*?)([!<>']*)",token).groups()
+                token,marks=split_token(token)
                 accent='!' in marks; up='<' in marks; short="'" in marks
                 if ('<' in marks or '>' in marks) and (kind!='GUITAR' or voicing=='NOTE'): raise ValueError(f'{where}{name}: strum direction (< >) is only for GUITAR chords')
                 if token=='x':
@@ -560,10 +618,10 @@ def render(source,play=None):
                     base=velocity if accent else max(1,round(velocity*setting(s,'MUTE',name)/100))
                     length=max(1,min(step//2,round(MUTED_MS*(2 if accent else 1)*1000*PPQ/tempo)))
                 else:
-                    m=re.fullmatch(r'([A-G])([#b]?)(-?\d+)?(.*)',token)
+                    m=parse_note(token)
                     if not m: raise ValueError(f'{where}{name}: invalid note {token+marks}')
-                    letter,acc,octv,suffix=m.groups()
-                    if octv is not None: octave=int(octv)
+                    letter,acc,octv,suffix=m
+                    if octv is not None: octave=octv
                     root=12*(octave+1)+PITCH[letter]+({'#':1,'b':-1,'':0}[acc])
                     if voicing=='NOTE':
                         if suffix: raise ValueError(f'{where}{name}: {token} is not a single note (VOICING.{name} is NOTE)')
@@ -589,8 +647,521 @@ def render(source,play=None):
     out=[track(conductor,offset)]+[track(tr['events'],offset) for tr in tracks.values()]
     return b'MThd'+struct.pack('>IHHH',6,1,len(out),PPQ)+b''.join(out)
 
+# Audio (--mp3, --mp4) is optional. The MIDI is played through FluidSynth
+# with a General MIDI SoundFont, then encoded with ffmpeg.
+SOUNDFONTS = ('~/Library/Audio/Sounds/Banks/GeneralUser-GS.sf2',
+              '/opt/homebrew/share/soundfonts/default.sf2',
+              '/usr/local/share/soundfonts/default.sf2',
+              '/usr/share/sounds/sf2/FluidR3_GM.sf2',
+              '/usr/share/soundfonts/default.sf2')
+LOUDNESS = 'loudnorm=I=-16:TP=-1.5,aresample=44100'
+WAVEFORM = 'aformat=channel_layouts=mono,showwaves=s=1280x320:mode=cline:draw=full:rate=30:colors=#4fc3f7'
+
+def find_soundfont(given=None):
+    """--soundfont, else $ASCIIBAND_SOUNDFONT, else the first SOUNDFONTS file found."""
+    sf=given or os.environ.get('ASCIIBAND_SOUNDFONT')
+    if sf:
+        sf=Path(sf).expanduser()
+        if not sf.is_file(): raise ValueError(f'SoundFont not found: {sf}')
+        with open(sf,'rb') as f: head=f.read(12)
+        if head[:4]!=b'RIFF' or head[8:]!=b'sfbk': raise ValueError(f'Not a SoundFont (.sf2): {sf}')
+        return sf
+    for c in SOUNDFONTS:
+        if Path(c).expanduser().is_file(): return find_soundfont(c)
+    raise ValueError('No SoundFont found: pass --soundfont FILE.sf2 or set ASCIIBAND_SOUNDFONT')
+
+def run(cmd):
+    r=subprocess.run(cmd,capture_output=True,text=True)
+    if r.returncode: raise ValueError(f'{cmd[0]} failed: '+(r.stderr or r.stdout).strip()[-500:])
+
+def encode(midi,formats,soundfont=None):
+    """Write midi's audio as each of formats ('mp3', 'mp4') next to it, with
+    the same name. Returns the paths written."""
+    for tool in ('fluidsynth','ffmpeg'):
+        if not shutil.which(tool): raise ValueError(f'--mp3/--mp4 need {tool} (e.g. brew install {tool})')
+    sf=find_soundfont(soundfont); done=[]
+    with tempfile.TemporaryDirectory() as tmp:
+        wav=Path(tmp)/'audio.wav'
+        run(['fluidsynth','-ni','-q','-r','44100','-F',str(wav),str(sf),str(midi)])
+        if not wav.is_file() or wav.stat().st_size<=44: raise ValueError(f'fluidsynth made no audio (SoundFont {sf})')
+        for fmt in formats:
+            dest=midi.with_suffix('.'+fmt)
+            if dest==midi: raise ValueError(f'{fmt} output would overwrite {midi}')
+            if fmt=='mp3': args=['-af',LOUDNESS,'-c:a','libmp3lame','-q:a','4']
+            else: args=['-filter_complex',f'[0:a]{LOUDNESS},asplit[a][w];[w]{WAVEFORM},format=yuv420p[v]',
+                        '-map','[v]','-map','[a]','-c:v','libx264','-preset','slow','-crf','32','-tune','animation',
+                        '-c:a','aac','-b:a','160k','-movflags','+faststart']
+            run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',str(wav),*args,str(dest)]); done.append(dest)
+    return done
+
+# --- ABC notation (--abc) ---------------------------------------------------
+LETTERS='CDEFGAB'
+ACC={'#':1,'b':-1,'':0}
+
+def abc_pitch(letter,acc,octave,bar_acc):
+    """One pitch in ABC (C4 = C, C5 = c). bar_acc holds the accidentals
+    already written in this bar; a sign is written only when it changes."""
+    sign=''
+    if bar_acc.get((letter,octave),'')!=acc:
+        sign={'#':'^','b':'_','':'='}[acc]; bar_acc[(letter,octave)]=acc
+    if octave>=5: return sign+letter.lower()+"'"*(octave-5)
+    return sign+letter+','*(4-octave)
+
+def transpose(letter,acc,octave,steps,semis):
+    """Move a spelled note up `steps` letters and `semis` semitones,
+    respelling double sharps and flats (E# + M2 = G, not F##)."""
+    target=12*(octave+1)+PITCH[letter]+ACC[acc]+semis
+    i=LETTERS.index(letter)+steps
+    while True:
+        new,octv=LETTERS[i%7],octave+i//7
+        diff=target-(12*(octv+1)+PITCH[new])
+        if diff>1: i+=1
+        elif diff<-1: i-=1
+        else: return new,{1:'#',-1:'b',0:''}[diff],octv
+
+def split_units(n):
+    """Split a length into tied pieces that are each one plain or dotted note."""
+    out=[]
+    while n:
+        k=max(v for j in range(n.bit_length()+1) for v in (1<<j,3<<j) if v<=n)
+        out.append(k); n-=k
+    return out
+
+def abc_len(n): return '' if n==1 else str(n)
+
+def geometry(s):
+    """(straight unit, triplet?) for a section's GRID: 1/2^n is written
+    straight; 1/(3*2^n) as triplets of a unit half as long again."""
+    g=s['GRID']; d=g.denominator
+    if g.numerator==1 and d&(d-1)==0: return g,False
+    if g.numerator==1 and d%3==0 and (d//3)&(d//3-1)==0: return g*3/2,True
+    raise ValueError(f'GRID {g} cannot be written as notation (use 1/2^n or a triplet grid such as 1/12)')
+
+def chord_name(letter,acc,suffix):
+    """A chord symbol as musicians write it (Epow -> E5)."""
+    return letter+acc+('5' if suffix=='pow' else suffix)
+
+def melodic_events(name,tokens,s,shift):
+    """Read a melodic track's tokens into [start, length, head, decorations]
+    events (head None = rest), merging - into the note before it."""
+    kind=melodic(name); notes=setting(s,'VOICING',name)=='NOTE'
+    octave=1 if kind=='BASS' else 4
+    last=('E','',1) if kind=='BASS' else ('E','',2); symbol=None; events=[]
+    for i,token in enumerate(tokens):
+        if token=='-' and events:
+            events[-1][1]+=1; continue
+        if token in '.-': events.append([i,1,None,'']); continue
+        body,marks=split_token(token); deco=''
+        if body=='x':
+            if kind not in ('BASS','GUITAR'): raise ValueError(f'{name}: x (muted hit) is only for BASS and GUITAR tracks')
+            pitch=last
+        else:
+            m=parse_note(body)
+            if not m: raise ValueError(f'{name}: invalid note {token}')
+            letter,acc,octv,suffix=m
+            if octv is not None: octave=octv
+            pitch=last=(letter,acc,octave)
+            if not notes and chord_name(letter,acc,suffix)!=symbol:
+                symbol=chord_name(letter,acc,suffix); deco=f'"{symbol}"'
+        deco+=('.' if "'" in marks else '')+('!>!' if '!' in marks else '')+\
+              ('u' if '<' in marks else 'v' if '>' in marks else '')
+        if body=='x': deco+='!style=x!'
+        events.append([i,1,transpose(*pitch,*shift) if notes else ('B','',4),deco])
+    return events
+
+def write_pieces(pieces,per,bar_acc):
+    """ABC for one run of (head, decorations, tokens, tied) pieces, each
+    token `per` units long."""
+    out=[]
+    for head,deco,n,tied in pieces:
+        lens=split_units(n*per)
+        if head is None: out.append(' '.join('z'+abc_len(k) for k in lens)); continue
+        p=abc_pitch(*head,bar_acc)
+        note=lambda k,first: (p if first else p.lstrip('^_='))+abc_len(k)
+        out.append(deco+'-'.join(note(k,j==0) for j,k in enumerate(lens))+('-' if tied else ''))
+    return out
+
+def voice_bars(name,bars,s,unit,shift=(0,0)):
+    """One ABC string per bar for a melodic track in one section."""
+    straight,trip=geometry(s); per=straight/unit
+    if per.denominator!=1: raise ValueError(f'{name}: GRID {s["GRID"]} is finer than the notation unit')
+    per=int(per); steps=len(bars[0])
+    events=melodic_events(name,[t for bar in bars for t in bar],s,shift)
+    size=3 if trip else steps  # tokens per group: a triplet, or the whole bar
+    out=[]
+    for b in range(len(bars)):
+        bar_acc={}; words=[]
+        for g0 in range(b*steps,(b+1)*steps,size):
+            g1=g0+size; pieces=[]
+            for start,n,head,deco in events:
+                lo,hi=max(start,g0),min(start+n,g1)
+                if lo>=hi: continue
+                piece=[head,deco if lo==start else '',hi-lo,head is not None and hi<start+n]
+                if pieces and head is None and pieces[-1][0] is None: pieces[-1][2]+=hi-lo
+                else: pieces.append(piece)
+            if trip and len(pieces)==1:
+                words+=write_pieces([pieces[0][:2]+[2]+pieces[0][3:]],per,bar_acc)
+            elif trip:
+                w=write_pieces(pieces,per,bar_acc)
+                words.append((f'(3:2:{len(w)}' if len(w)!=3 else '(3')+''.join(w))
+            else: words+=write_pieces(pieces,per,bar_acc)
+        out.append(' '.join(merge_rests(words)))
+    return out
+
+def merge_rests(words):
+    """Join neighbouring plain rests (z2 z2 -> z4)."""
+    out=[]
+    for w in words:
+        if out and re.fullmatch(r'z\d*',w) and re.fullmatch(r'z\d*',out[-1]):
+            n=int(out[-1][1:] or 1)+int(w[1:] or 1)
+            out[-1:]=['z'+abc_len(k) for k in split_units(n)]
+        else: out.append(w)
+    return out
+
+# Drum staff positions (treble-clef letters on the percussion staff), the GM
+# sound, and the note head; listed low to high so chords come out in order.
+PERCMAP={'KICK':('F',36,''),'FLRTOM':('A',41,''),'SNARE':('c',38,''),'MIDTOM':('d',45,''),
+         'HITOM':('e',48,''),'RIDE':('f',51,'x'),'HH':('g',42,'x'),'HHO':('^g',46,'x'),'CRASH':('a',49,'x')}
+PERCMAP_LINES='\n'.join(f'%%percmap {n} {m}'+(f' {h}' if h else '') for n,m,h in PERCMAP.values())
+
+def drum_bars(rows,s,unit):
+    """One ABC string per bar for all drum tracks of a section, merged into
+    one percussion voice. A hit lasts until the next hit or the end of its
+    beat; beats are separated by spaces."""
+    straight,trip=geometry(s); per=straight/unit
+    if per.denominator!=1: raise ValueError(f'GRID {s["GRID"]} is finer than the notation unit')
+    per=int(per); n,d=s['TIME']
+    beat=Fraction(3,8) if d==8 and n%3==0 and n>3 else Fraction(1,4)
+    tpb=beat/s['GRID']; tpb=3 if trip else int(tpb) if tpb.denominator==1 else 1
+    order=list(PERCMAP)
+    bars=len(next(iter(rows.values()))); steps=len(next(iter(rows.values()))[0]); out=[]
+    for b in range(bars):
+        hits=[sorted(((name,row[b][i]) for name,row in rows.items() if row[b][i]!='.'),
+                     key=lambda h: order.index('HHO' if h[1]=='o' else h[0])) for i in range(steps)]
+        words=[]
+        for g0 in range(0,steps,tpb):
+            g1=min(g0+tpb,steps); pieces=[]
+            for i in range(g0,g1):
+                if not hits[i]:
+                    if pieces: pieces[-1][1]+=1  # the last hit (or rest) carries on
+                    else: pieces.append(['z',1])
+                    continue
+                tokens=[t for _,t in hits[i]]
+                notes=[PERCMAP['HHO' if t=='o' else name][0] for name,t in hits[i]]
+                head=notes[0] if len(notes)==1 else '['+''.join(notes)+']'
+                grace=next((PERCMAP[name][0]*(1 if t in 'fF' else 2) for name,t in hits[i] if t in 'fFdD'),'')
+                deco=('{'+grace+'}' if grace else '')+('"<(" ">)"' if all(t=='g' for t in tokens) else '')+\
+                     ('!>!' if any(t in 'XFD' for t in tokens) else '')+('!open!' if 'o' in tokens else '')
+                pieces.append([deco+head,1])
+            if trip and len(pieces)==1: pieces[0][1]=2
+            text=[]
+            for head,k in pieces:
+                lens=split_units(k*per)
+                text.append(head+abc_len(lens[0])+''.join('z'+abc_len(x) for x in lens[1:]))
+            if trip and len(pieces)>1: words.append((f'(3:2:{len(pieces)}' if len(pieces)!=3 else '(3')+''.join(text))
+            else: words.append(''.join(text))
+        out.append(' '.join(merge_rests(words)))
+    return out
+
+def notation_sections(sections,instances):
+    """Each block section once, in order of first play, with the settings of
+    its first play: [{'name','rows','s','bars','repeat'}]."""
+    out={}
+    for sec,s,crash in instances:
+        if id(sec) in out: continue
+        s=copy_settings(s); where=f'Section {sec["name"]}: ' if sec['name'] else ''
+        try:
+            for d in sec['directives']: apply(s,d)
+            geometry(s)
+        except ValueError as e: raise ValueError(where+str(e)) from None
+        out[id(sec)]={'name':sec['name'],'rows':sec['rows'],'s':s,'repeat':s['REPEAT'],
+                      'bars':len(next(iter(sec['rows'].values())))}
+    return list(out.values())
+
+def resting(row): return row is None or all(t in '.-' for bar in row for t in bar)
+
+def section_labels(nsecs,tracks):
+    """Label each section for a part that plays `tracks` (None = the full
+    score). Sections that look the same to the part share one label,
+    'A / B'; a section where the part only rests gets None (tacet)."""
+    if tracks is None: return {n['name']:n['name'] for n in nsecs}
+    groups={}
+    for n in nsecs:
+        rows=tuple(None if resting(n['rows'].get(t)) else tuple(map(tuple,n['rows'][t])) for t in tracks)
+        if all(r is None for r in rows): groups[n['name']]=None; continue
+        s=n['s']
+        key=(rows,s['TIME'],s['GRID'],s['BPM'],s['SWING'],s['REPEAT'],
+             tuple(setting(s,'VOICING',t) for t in tracks if melodic(t)))
+        groups[n['name']]=key
+    names={}
+    for name,key in groups.items(): names.setdefault(key,[]).append(name)
+    return {name:None if key is None else ' / '.join(names[key]) for name,key in groups.items()}
+
+def form_lines(sections,plays,labels,bars):
+    """The form: the PLAY items in order, then one line per composite
+    section used. Runs of one label collapse (A ×4); sections the part sits
+    out read 'tacet N bars'."""
+    if not plays: return []
+    def length(name):
+        sec=sections[name]
+        return bars[name] if 'rows' in sec else sum(length(n)*k for n,k,_ in sec['items'])
+    def silent(name):
+        sec=sections[name]
+        return labels[name] is None if 'rows' in sec else all(silent(n) for n,_,_ in sec['items'])
+    used=[]
+    def entries(items,note=''):
+        out=[]
+        for j,(name,k,crash) in enumerate(items):
+            tag=note if j==0 else ''
+            if silent(name): e=['tacet',length(name)*k,False,tag]
+            else:
+                if 'items' in sections[name] and name not in used: used.append(name)
+                e=[labels.get(name) or name,k,crash,tag]
+            prev=out[-1] if out else None
+            if prev and prev[0]==e[0] and e[2]==prev[2] and not e[3] and not (e[0]=='tacet' and prev[3]): prev[1]+=e[1]
+            else: out.append(e)
+        return ', '.join((f'tacet {plural(k,"bar")}' if lab=='tacet' else lab+(f' ×{k}' if k>1 else ''))+
+                         (' (crash)' if crash else '')+tag for lab,k,crash,tag in out)
+    parts=[]; last=None
+    for items,s in plays:
+        note=''
+        if last:
+            if s['BPM']!=last['BPM']: note+=f' (♩={s["BPM"]:g})'
+            if s['TIME']!=last['TIME']: note+=' ({}/{})'.format(*s['TIME'])
+        parts.append(entries(items,note)); last=s
+    lines=['Form: '+', '.join(parts)]
+    for name in used: lines.append(f'{name} = '+entries(sections[name]['items']))
+    return lines
+
+# Horn parts are written for the player: GM program (zero-based) ->
+# (instrument, key, letters up, semitones up, clef). The score stays at
+# concert pitch.
+HORNS={56:('Trumpet','B♭',1,2,'treble'),59:('Muted trumpet','B♭',1,2,'treble'),
+       57:('Trombone','',0,0,'bass'),58:('Tuba','',0,0,'bass'),60:('French horn','F',4,7,'treble'),
+       64:('Soprano sax','B♭',1,2,'treble'),65:('Alto sax','E♭',5,9,'treble'),
+       66:('Tenor sax','B♭',8,14,'treble'),67:('Baritone sax','E♭',12,21,'treble'),
+       71:('Clarinet','B♭',1,2,'treble')}
+
+ABC_HEADER="""% {title}: sheet music made by asciiband.py.
+% X:1 is the full score (concert pitch); X:2 onward are the parts, one per player.
+%
+% To print: open the .html file made with this one in a web browser, or open
+% an ABC editor in a web browser, such as
+%   https://editor.drawthedots.com/
+%   https://michaeleskin.com/abctools/abctools.html
+% paste this whole file in, pick the tune (score or part) and use the
+% browser's Print (or Save as PDF). Lines starting with % are not printed.
+%
+% Reading the parts: each section is written once; the Form line at the top
+% gives the order to play them in (x2 = twice; tacet = rest). Sections that
+% are the same for one player share a label (A / B). Chord parts are chord
+% symbols over rhythm slashes. Bass and guitar are written an octave above
+% how they sound, as usual; horn parts are transposed for the instrument.
+% Swing is marked as text, not written into the rhythm. Ghost notes are in
+% parentheses; x heads are muted hits.
+"""
+
+def abc_voice(name,s,program,score):
+    """(clef text, pitch shift) for a track's staff."""
+    kind=melodic(name); voicing=setting(s,'VOICING',name)
+    if voicing!='NOTE': return 'clef=treble style=rhythm',(0,0)
+    if not score and program in HORNS:
+        _,_,steps,semis,clef=HORNS[program]; return f'clef={clef}',(steps,semis)
+    if kind=='BASS': return 'clef=bass',(7,12)
+    if kind=='GUITAR': return 'clef=treble-8',(7,12)
+    return None,(0,0)  # piano/organ: clef from range (abc())
+
+def wrap(line,width=70):
+    """Break a long form line after commas, indenting the continuations."""
+    out=['']
+    for word in re.split(r'(?<=,) ',line):
+        if out[-1] and len(out[-1])+len(word)>width: out.append('    ')
+        out[-1]+=('' if out[-1].strip()=='' else ' ')+word
+    return out
+
+def abc(source,play=None,title='Score'):
+    """ABC notation for a score: the full score (X:1), then one part per
+    melodic track and one drum part."""
+    sections,instances,plays=play_list(source,play)
+    nsecs=notation_sections(sections,instances)
+    order=[]
+    for sec,_,_ in instances:
+        for name,row in sec['rows'].items():
+            if name not in order and not resting(row): order.append(name)
+    tunes=[t for t in order if t not in DRUMS]; drums=[t for t in order if t in DRUMS]
+    unit=min(geometry(n['s'])[0] for n in nsecs)
+    bars={n['name']:n['bars']*n['repeat'] for n in nsecs}
+    first={}  # each track's settings where it first plays
+    for n in nsecs:
+        for t in n['rows']:
+            if t not in first and not resting(n['rows'][t]): first[t]=n['s']
+    def clef_for(name,score):
+        s=first[name]; text,shift=abc_voice(name,s,setting(s,'PROGRAM',name),score)
+        if text: return text,shift
+        pitches=[12*(o+1)+PITCH[l]+ACC[a] for n in nsecs if not resting(n['rows'].get(name))
+                 for _,_,(l,a,o),_ in [e for e in melodic_events(name,[x for b in n['rows'][name] for x in b],n['s'],(0,0)) if e[2]]]
+        pitches.sort()
+        return ('clef=bass' if pitches and pitches[len(pitches)//2]<60 else 'clef=treble'),(0,0)
+    def bar_units(s): return int(Fraction(*s['TIME'])/unit)
+    def style(n,name,score):
+        """(slashes?, pitch shift) for a track's staff in section n: the
+        section's own voicing decides, so a track may switch."""
+        if name=='DRUMS': return False,(0,0),None
+        text,shift=abc_voice(name,n['s'],setting(first[name],'PROGRAM',name),score)
+        return bool(text and 'rhythm' in text),shift,text
+    def music(n,name,score):
+        """Bar strings for one staff (a track, or 'DRUMS') in section n, all
+        REPEAT passes written out (the octave can carry into the next pass)."""
+        s=n['s']; r=n['repeat']
+        if name=='DRUMS':
+            rows={t:n['rows'][t]*r for t in drums if t in n['rows'] and not resting(n['rows'][t])}
+            if rows: return drum_bars(rows,s,unit)
+        elif not resting(n['rows'].get(name)):
+            try: return voice_bars(name,n['rows'][name]*r,s,unit,style(n,name,score)[1])
+            except ValueError as e: raise ValueError(f'Section {n["name"]}: {e}' if n['name'] else str(e)) from None
+        return ['z'+abc_len(bar_units(s))]*(n['bars']*r)
+    def body(staves,sec_list,score):
+        """staves: voice ids; sec_list: [(label, section)]."""
+        lines=[]; prev=None; slashes={v:style(sec_list[0][1],v,score)[0] for v in staves}
+        for k,(label,n) in enumerate(sec_list):
+            s=n['s']; parts={v:music(n,v,score) for v in staves}; nb=n['bars']
+            # Repeat bars only when every pass looks the same; else write it out.
+            repeat=n['repeat'] if all(p[i*nb:(i+1)*nb]==p[:nb] for p in parts.values() for i in range(n['repeat'])) else 1
+            if repeat>1: parts={v:p[:nb] for v,p in parts.items()}
+            else: nb*=n['repeat']
+            last=k==len(sec_list)-1
+            for c in range(0,nb,4):
+                for j,v in enumerate(staves):
+                    bs=parts[v][c:c+4]; head=''; change=''
+                    if c==0:
+                        sl,_,text=style(n,v,score)
+                        if sl!=slashes[v]:  # voicing changed: switch slashes/notes, and the clef with it
+                            change=' '+text if sl else (f' {text}' if text else '')+' style=normal'; slashes[v]=sl
+                        if j==0 and label: head+=f'[P:{label}]'
+                        if prev and s['TIME']!=prev['TIME']: head+='[M:{}/{}]'.format(*s['TIME'])
+                        if j==0 and prev and round(s['BPM'])!=round(prev['BPM']): head+=f'[Q:1/4={round(s["BPM"])}]'
+                        if repeat>1: head+='|:'
+                        note=''
+                        if j==0 and s['SWING']>50 and (not prev or prev['SWING']!=s['SWING']): note+='"^Swing"'
+                        if j==0 and prev and prev['SWING']>50 and s['SWING']<=50: note+='"^Straight"'
+                        if j==0 and repeat>2: note+=f'"^×{repeat}"'
+                        bs=[note+bs[0]]+bs[1:]
+                    end=c+4>=nb
+                    tail=(':|' if repeat>1 else '|]' if last else '|') if end else '|'
+                    lines.append(f'[V:{v}{change}] '+head+' | '.join(bs)+' '+tail)
+            prev=s
+        return lines
+    def header(T,form,s0,voices):
+        out=[f'T:{title} — {T}']+[f'%%text {l}' for line in form for l in wrap(line)]
+        out+=['M:{}/{}'.format(*s0['TIME']),f'L:{unit}',f'Q:1/4={round(s0["BPM"])}']
+        if len(voices)>1: out.append('%%score '+' '.join(v for v,_ in voices))
+        for v,clef in voices:
+            out.append(f'V:{v} {clef} name="{staff_name(v)}"')
+            if v=='DRUMS': out.append(PERCMAP_LINES)
+        return out+['K:C']
+    def staff_name(t):
+        if t=='DRUMS': return 'Drums'
+        s=first[t]; pr=setting(s,'PROGRAM',t)
+        return HORNS[pr][0] if setting(s,'VOICING',t)=='NOTE' and pr in HORNS else t.title()
+    def part_name(t):
+        s=first[t]; pr=setting(s,'PROGRAM',t)
+        if setting(s,'VOICING',t)=='NOTE' and pr in HORNS:
+            inst,key=HORNS[pr][:2]; return f'{inst} in {key} ({t})' if key else f'{inst} ({t})'
+        return t
+    out=[ABC_HEADER.format(title=title)]
+    # Full score
+    staves=[(t,clef_for(t,True)) for t in tunes]+([('DRUMS',('clef=perc',(0,0)))] if drums else [])
+    labels=section_labels(nsecs,None)
+    out+=['X:1']+header('Score',form_lines(sections,plays,labels,bars),nsecs[0]['s'],[(v,c) for v,(c,_) in staves])
+    out+=body([v for v,_ in staves],[(labels[n['name']],n) for n in nsecs],True)
+    # Parts
+    for x,t in enumerate(tunes+(['DRUMS'] if drums else []),2):
+        tr=drums if t=='DRUMS' else [t]
+        labels=section_labels(nsecs,tr); seen=set(); secs=[]
+        for n in nsecs:
+            lab=labels[n['name']]
+            if lab is not None and lab not in seen: seen.add(lab); secs.append((lab,n))
+        clef,shift=('clef=perc',(0,0)) if t=='DRUMS' else clef_for(t,False)
+        out+=['',f'X:{x}']+header('Drums' if t=='DRUMS' else part_name(t),form_lines(sections,plays,labels,bars),
+                                  secs[0][1]['s'],[(t,clef)])
+        out+=body([t],secs,False)
+    return '\n'.join(out)+'\n'
+
+ABCJS='https://cdn.jsdelivr.net/npm/abcjs@6.7.3/dist/abcjs-basic-min.js'
+ABCJS_SRI='sha384-7FwdlK0Td0gOOtFTcUymgFHmpCKEObB1/99Ddjh7jBsLNTJJWVUqZ90IDtMBQtdm'
+HTML_PAGE="""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<style>
+body {{ font-family: system-ui, sans-serif; margin: 0 auto; max-width: 800px; padding: 1rem; color: #111; }}
+nav a {{ margin-right: 1.2em; }}
+.tune {{ margin: 2rem 0; }}
+.bar {{ display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #ccc; }}
+@media print {{
+  nav, .bar, h1 {{ display: none; }}
+  .tune {{ margin: 0; break-before: page; }}
+  .tune:first-of-type {{ break-before: auto; }}
+  body.one .tune:not(.only) {{ display: none; }}
+  body.one .tune.only {{ break-before: auto; }}
+}}
+</style></head><body>
+<h1>{title}</h1>
+<p>Sheet music made by asciiband.py: the full score, then one part per player.
+Print the whole page, or use a part's Print button for that part only.</p>
+<nav>{links}</nav>
+{boxes}
+<script src="{src}" integrity="{sri}" crossorigin="anonymous"></script>
+<script>
+const ABC = {abc};
+if (window.ABCJS) {{
+  const ids = [...document.querySelectorAll('.music')].map(e => e.id);
+  ABCJS.renderAbc(ids, ABC, {{ add_classes: true }});
+}} else {{
+  document.querySelector('nav').insertAdjacentHTML('afterend',
+    '<p><b>Could not load the music renderer (abcjs) from cdn.jsdelivr.net.</b> ' +
+    'Open this page while online, or paste the .abc file into an ABC editor.</p>');
+}}
+function printOne(n) {{
+  const t = document.getElementById('tune' + n);
+  document.body.classList.add('one'); t.classList.add('only');
+  addEventListener('afterprint', () => {{ document.body.classList.remove('one'); t.classList.remove('only'); }}, {{ once: true }});
+  print();
+}}
+</script>
+</body></html>
+"""
+
+def abc_html(text,title):
+    """A web page that draws the ABC tunes in `text` with abcjs (from a CDN):
+    a link per tune, and a Print button per tune for handing out parts."""
+    from html import escape
+    from json import dumps
+    names=[re.search(r'^T:(.*)$',t,re.M).group(1) for t in re.split(r'^X:',text,flags=re.M)[1:]]
+    links=' '.join(f'<a href="#tune{i}">{escape(n)}</a>' for i,n in enumerate(names,1))
+    boxes='\n'.join(f'<section class="tune" id="tune{i}"><div class="bar"><a href="#">{escape(n)}</a>'
+                    f'<button onclick="printOne({i})">Print</button></div><div class="music" id="music{i}"></div></section>'
+                    for i,n in enumerate(names,1))
+    return HTML_PAGE.format(title=escape(title),links=links,boxes=boxes,src=ABCJS,sri=ABCJS_SRI,
+                            abc=dumps(text).replace('</','<\\/'))
+
+
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__); p.add_argument('score',type=Path); p.add_argument('-o','--output',type=Path,default=Path('output.mid'))
-    p.add_argument('--play',metavar='SECTIONS',help='sections to play instead of the PLAY lines, e.g. "VERSE * 2, CHORUS"'); a=p.parse_args()
-    try: a.output.write_bytes(render(a.score.read_text(),a.play)); print(a.output)
+    p=argparse.ArgumentParser(description=__doc__); p.add_argument('score',type=Path); p.add_argument('-o','--output',type=Path,help="default: the score's path with a .mid extension")
+    p.add_argument('--play',metavar='SECTIONS',help='sections to play instead of the PLAY lines, e.g. "VERSE * 2, CHORUS"')
+    p.add_argument('--mp3',action='store_true',help='also write an MP3 next to the MIDI file (needs fluidsynth and ffmpeg)')
+    p.add_argument('--mp4',action='store_true',help='also write an MP4 with a waveform video (needs fluidsynth and ffmpeg)')
+    p.add_argument('--abc',action='store_true',help='also write ABC sheet music (full score and parts) and a web page that shows it, next to the MIDI file')
+    p.add_argument('--soundfont',metavar='FILE',help='General MIDI .sf2 for --mp3/--mp4 (default: $ASCIIBAND_SOUNDFONT, then common locations)')
+    a=p.parse_args()
+    if a.output is None and a.score.suffix.lower()=='.mid': p.error('output would overwrite the input score; use -o')
+    out=a.output or a.score.with_suffix('.mid')
+    if (a.mp3 or a.mp4) and out.suffix.lower() in ('.mp3','.mp4'): p.error('-o names the MIDI file; --mp3/--mp4 write audio next to it')
+    if a.abc and out.suffix.lower()=='.abc': p.error('-o names the MIDI file; --abc writes the .abc next to it')
+    try:
+        source=a.score.read_text(); out.write_bytes(render(source,a.play)); print(out)
+        if a.abc:
+            title=a.score.stem.replace('_',' ').title(); text=abc(source,a.play,title)
+            for f,t in ((out.with_suffix('.abc'),text),(out.with_suffix('.html'),abc_html(text,title))): f.write_text(t); print(f)
+        for f in encode(out,[f for f in ('mp3','mp4') if getattr(a,f)],a.soundfont) if a.mp3 or a.mp4 else (): print(f)
     except (ValueError,OverflowError) as e: p.error(str(e))

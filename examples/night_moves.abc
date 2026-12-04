@@ -1,0 +1,117 @@
+% Night Moves: sheet music made by asciiband.py.
+% X:1 is the full score (concert pitch); X:2 onward are the parts, one per player.
+%
+% To print: open the .html file made with this one in a web browser, or open
+% an ABC editor in a web browser, such as
+%   https://editor.drawthedots.com/
+%   https://michaeleskin.com/abctools/abctools.html
+% paste this whole file in, pick the tune (score or part) and use the
+% browser's Print (or Save as PDF). Lines starting with % are not printed.
+%
+% Reading the parts: each section is written once; the Form line at the top
+% gives the order to play them in (x2 = twice; tacet = rest). Sections that
+% are the same for one player share a label (A / B). Chord parts are chord
+% symbols over rhythm slashes. Bass and guitar are written an octave above
+% how they sound, as usual; horn parts are transposed for the instrument.
+% Swing is marked as text, not written into the rhythm. Ghost notes are in
+% parentheses; x heads are muted hits.
+
+X:1
+T:Night Moves — Score
+%%text Form: INTRO, FILL, MAIN (crash), MAIN ×3
+M:4/4
+L:1/16
+Q:1/4=115
+%%score GUITAR BASS GUITAR2 ORGAN DRUMS
+V:GUITAR clef=treble style=rhythm name="Guitar"
+V:BASS clef=bass name="Bass"
+V:GUITAR2 clef=treble style=rhythm name="Guitar2"
+V:ORGAN clef=treble style=rhythm name="Organ"
+V:DRUMS clef=perc name="Drums"
+%%percmap F 36
+%%percmap A 41
+%%percmap c 38
+%%percmap d 45
+%%percmap e 48
+%%percmap f 51 x
+%%percmap g 42 x
+%%percmap ^g 46 x
+%%percmap a 49 x
+K:C
+[V:GUITAR] [P:INTRO]"G"B4 !style=x!B2 uB2 vB4 !style=x!B2 uB2 | B4 !style=x!B2 uB2 vB2 "F"B4 B2 | "C"B4 !style=x!B2 uB2 vB4 !style=x!B2 uB2 |
+[V:BASS] z16 | z16 | z16 |
+[V:GUITAR2] z16 | z16 | z16 |
+[V:ORGAN] z16 | z16 | z16 |
+[V:DRUMS] z16 | z16 | z16 |
+[V:GUITAR] [P:FILL]"C"B4 !style=x!B z uB2 vB2 "F"B4 B2 |
+[V:BASS] z16 |
+[V:GUITAR2] z16 |
+[V:ORGAN] z16 |
+[V:DRUMS] [Fc]"<(" ">)"c"<(" ">)"c"<(" ">)"c cccc [Fc]ccc !>!c!>!c!>!c!>!c |
+[V:GUITAR] [P:MAIN]"G"B4 !style=x!B2 uB2 vB4 !style=x!B2 uB2 | B4 !style=x!B2 uB2 vB2 "F"uB2 !style=x!B2 uB2 | "C"B4 !style=x!B2 uB2 vB4 !style=x!B2 uB2 | B4 !style=x!B2 uB2 vB2 "F"uB4 uB2 |]
+[V:BASS] G,4 z2 G,2 G,4 z2 G,2 | G,4 z2 G,2 G,2 F,6 | C,4 z2 C,2 C,4 z2 C,2 | C,4 z2 C,2 C,2 F,4 F,2 |]
+[V:GUITAR2] "G"vB2 uB2 vB2 uB2 vB2 uB2 vB2 uB2 | vB2 uB2 vB2 uB2 vB2 "F"uB4 uB2 | "C"vB2 uB2 vB2 uB2 vB2 uB2 vB2 uB2 | vB2 uB2 vB2 uB2 vB2 "F"uB4 uB2 |]
+[V:ORGAN] "G"B16- | B8-B2 "F"B6 | "C"B16- | B8-B2 "F"B6 |]
+[V:DRUMS] [Fg]2g2 [cg]2g2 [Fg]2g2 [cg]2g2 | [Fg]2g2 [cg]2[Fg]2 g2[Fg]2 [cg]2g2 | [Fg]2g2 [cg]2g2 [Fg]2g2 [cg]2g2 | [Fg]2g2 [cg]2[Fg]2 g2[Fg]2 [cg]2g2 |]
+
+X:2
+T:Night Moves — GUITAR
+%%text Form: INTRO, FILL, MAIN (crash), MAIN ×3
+M:4/4
+L:1/16
+Q:1/4=115
+V:GUITAR clef=treble style=rhythm name="Guitar"
+K:C
+[V:GUITAR] [P:INTRO]"G"B4 !style=x!B2 uB2 vB4 !style=x!B2 uB2 | B4 !style=x!B2 uB2 vB2 "F"B4 B2 | "C"B4 !style=x!B2 uB2 vB4 !style=x!B2 uB2 |
+[V:GUITAR] [P:FILL]"C"B4 !style=x!B z uB2 vB2 "F"B4 B2 |
+[V:GUITAR] [P:MAIN]"G"B4 !style=x!B2 uB2 vB4 !style=x!B2 uB2 | B4 !style=x!B2 uB2 vB2 "F"uB2 !style=x!B2 uB2 | "C"B4 !style=x!B2 uB2 vB4 !style=x!B2 uB2 | B4 !style=x!B2 uB2 vB2 "F"uB4 uB2 |]
+
+X:3
+T:Night Moves — BASS
+%%text Form: tacet 4 bars, MAIN (crash), MAIN ×3
+M:4/4
+L:1/16
+Q:1/4=115
+V:BASS clef=bass name="Bass"
+K:C
+[V:BASS] [P:MAIN]G,4 z2 G,2 G,4 z2 G,2 | G,4 z2 G,2 G,2 F,6 | C,4 z2 C,2 C,4 z2 C,2 | C,4 z2 C,2 C,2 F,4 F,2 |]
+
+X:4
+T:Night Moves — GUITAR2
+%%text Form: tacet 4 bars, MAIN (crash), MAIN ×3
+M:4/4
+L:1/16
+Q:1/4=115
+V:GUITAR2 clef=treble style=rhythm name="Guitar2"
+K:C
+[V:GUITAR2] [P:MAIN]"G"vB2 uB2 vB2 uB2 vB2 uB2 vB2 uB2 | vB2 uB2 vB2 uB2 vB2 "F"uB4 uB2 | "C"vB2 uB2 vB2 uB2 vB2 uB2 vB2 uB2 | vB2 uB2 vB2 uB2 vB2 "F"uB4 uB2 |]
+
+X:5
+T:Night Moves — ORGAN
+%%text Form: tacet 4 bars, MAIN (crash), MAIN ×3
+M:4/4
+L:1/16
+Q:1/4=115
+V:ORGAN clef=treble style=rhythm name="Organ"
+K:C
+[V:ORGAN] [P:MAIN]"G"B16- | B8-B2 "F"B6 | "C"B16- | B8-B2 "F"B6 |]
+
+X:6
+T:Night Moves — Drums
+%%text Form: tacet 3 bars, FILL, MAIN (crash), MAIN ×3
+M:4/4
+L:1/16
+Q:1/4=115
+V:DRUMS clef=perc name="Drums"
+%%percmap F 36
+%%percmap A 41
+%%percmap c 38
+%%percmap d 45
+%%percmap e 48
+%%percmap f 51 x
+%%percmap g 42 x
+%%percmap ^g 46 x
+%%percmap a 49 x
+K:C
+[V:DRUMS] [P:FILL][Fc]"<(" ">)"c"<(" ">)"c"<(" ">)"c cccc [Fc]ccc !>!c!>!c!>!c!>!c |
+[V:DRUMS] [P:MAIN][Fg]2g2 [cg]2g2 [Fg]2g2 [cg]2g2 | [Fg]2g2 [cg]2[Fg]2 g2[Fg]2 [cg]2g2 | [Fg]2g2 [cg]2g2 [Fg]2g2 [cg]2g2 | [Fg]2g2 [cg]2[Fg]2 g2[Fg]2 [cg]2g2 |]

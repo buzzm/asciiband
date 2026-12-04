@@ -9,12 +9,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```bash
-python3 asciiband.py examples/groove.txt              # writes output.mid, prints the path
-python3 asciiband.py examples/money.txt -o money.mid   # custom output path
+python3 asciiband.py examples/groove.txt              # writes examples/groove.mid, prints the path
+python3 asciiband.py examples/money.txt -o take1.mid   # custom output path
 python3 asciiband.py song.txt --play "CHORUS"          # play these sections instead of the PLAY lines
+python3 asciiband.py examples/groove.txt --mp3 --mp4  # also audio (needs fluidsynth, ffmpeg, a GM SoundFont)
+python3 asciiband.py examples/groove.txt --abc        # also groove.abc + groove.html: sheet music (score + parts)
 ```
 
-There are no tests. To check a change, run all the sample scores (`examples/*.txt`) and confirm they still render without error (for refactors, confirm the MIDI bytes are unchanged); for behavioral changes, inspect the MIDI output (e.g. with a MIDI player or by parsing the bytes). Errors are raised as `ValueError` inside `render()` and turned into argparse errors (exit code 2) in `__main__`.
+There are no tests. To check a change, run all the sample scores (`examples/*.txt`) and confirm they still render without error (for refactors, confirm the MIDI bytes are unchanged); for behavioral changes, inspect the MIDI output (e.g. with a MIDI player or by parsing the bytes). Errors are raised as `ValueError` inside `render()` (and `encode()`) and turned into argparse errors (exit code 2) in `__main__`.
+
+**Audio is the one exception to stdlib-only output:** `--mp3`/`--mp4` call `encode()`, which shells out (via `subprocess`) to `fluidsynth` (MIDI → WAV with a SoundFont from `find_soundfont()`) and `ffmpeg` (loudness-normalized MP3; MP4 with a `showwaves` waveform). Nothing outside the stdlib is imported, and plain MIDI output needs no outside programs. The committed `examples/*.mid`, `examples/*.abc`, `examples/*.html` and `examples/groove.mp4` (GeneralUser GS) are rendered output; re-render them when a score or the renderer changes (`for f in examples/*.txt; do python3 asciiband.py $f --abc; done`, plus `python3 asciiband.py examples/groove.txt --mp4`).
 
 ## The language spec lives in the source
 
@@ -46,3 +50,13 @@ Things that are easy to get wrong:
 - **`!` crash decoration:** `parse_items()` returns `(name, count, crash)` and `expand()` returns `(section, crash)` pairs, marking the first block of each repetition of a `!` item. In emit, a crash instance gets a copy of `rows` (with an all-rest CRASH row added if the section has none), and the flattened CRASH `seq[0]` is set to `x` if it is `.`. The section's own rows are never mutated.
 - **Drum ornaments** (`g`, `f`/`F`, `d`/`D`): grace notes are emitted *before* the step's tick, so they can land in the previous section's time. The gap is `FLAM` ms converted to ticks, capped so all grace notes fit in half of both this step and the previous one (swing makes them differ). Each grace note's note-off is at the next stroke's tick (order 0 sorts before the note-on at 1), so the same drum note is never on twice. Grace notes before tick 0 are dropped. Ghost and grace velocity is `GHOST`% of the track velocity.
 - **Guitar strum:** a per-string delay in ticks, computed from `STRUM.GUITAR` ms and the tempo, capped so the full strum fits within the step. Velocity drops 2 per string.
+
+### Sheet music (`--abc`)
+
+The ABC writer (the `# --- ABC notation` block, entry point `abc()`) shares only `play_list()` (play order: sections, instances, and the PLAY items with their settings snapshots), `split_token()` and `parse_note()` with `render()`; MIDI-only logic (strum, swing timing, velocity, grace timing) is not touched. Design and plan: `docs/superpowers/specs/2026-12-04-abc-notation-design.md`, `docs/superpowers/plans/2026-12-04-abc-notation.md`.
+- `notation_sections()` lists each block section once (settings from its first play); `section_labels()` merges sections that look the same to one part (`A / B`, `None` = tacet); `form_lines()` writes the Form text from the PLAY items. `voice_bars()` (melodic: notes, or chord symbols over `style=rhythm` slashes) and `drum_bars()` (one percussion voice, `PERCMAP`) return one ABC string per bar.
+- The target renderer is abcjs. It applies an inline `[L:]` to every voice, so each tune uses **one fixed `L:`** (the smallest straight unit of any section) and writes each grid step as a multiple of it; never emit `[L:]`. Avoid `Z` multi-bar rests (mis-measured after a meter change).
+- Triplet grids (1/6, 1/12, 1/24) are written as `(3` groups of a unit half as long again; any GRID that is not 1/2^n or 1/(3*2^n) is a `ValueError` from `geometry()`.
+- `K:C` everywhere, with accidentals tracked per bar by `abc_pitch()` (a natural `=` when needed). Bass and guitar NOTE parts are written an octave up (`shift=(7,12)`); `HORNS` (by GM program) transposes horn parts only, never the score.
+- `abc_html()` wraps the ABC text in `<name>.html`: abcjs 6.7.3 from jsDelivr (pinned, with an SRI hash; update `ABCJS`/`ABCJS_SRI` together), one box per tune with a Print button that prints that part only. The ABC is embedded as a JS string (`</` escaped) so the page works from `file://`.
+- To check output, parse it with abcjs (e.g. `abcjs.parseOnly()` in Node: no warnings, every bar the right length in every voice) and look at it rendered.

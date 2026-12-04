@@ -1,0 +1,84 @@
+% Ghost: sheet music made by asciiband.py.
+% X:1 is the full score (concert pitch); X:2 onward are the parts, one per player.
+%
+% To print: open the .html file made with this one in a web browser, or open
+% an ABC editor in a web browser, such as
+%   https://editor.drawthedots.com/
+%   https://michaeleskin.com/abctools/abctools.html
+% paste this whole file in, pick the tune (score or part) and use the
+% browser's Print (or Save as PDF). Lines starting with % are not printed.
+%
+% Reading the parts: each section is written once; the Form line at the top
+% gives the order to play them in (x2 = twice; tacet = rest). Sections that
+% are the same for one player share a label (A / B). Chord parts are chord
+% symbols over rhythm slashes. Bass and guitar are written an octave above
+% how they sound, as usual; horn parts are transposed for the instrument.
+% Swing is marked as text, not written into the rhythm. Ghost notes are in
+% parentheses; x heads are muted hits.
+
+X:1
+T:Ghost — Score
+%%text Form: Z2 ×2
+%%text Z2 = ZZ (crash), ZZ ×3
+M:12/8
+L:1/8
+Q:1/4=152
+%%score BASS PIANO DRUMS
+V:BASS clef=bass name="Bass"
+V:PIANO clef=treble style=rhythm name="Piano"
+V:DRUMS clef=perc name="Drums"
+%%percmap F 36
+%%percmap A 41
+%%percmap c 38
+%%percmap d 45
+%%percmap e 48
+%%percmap f 51 x
+%%percmap g 42 x
+%%percmap ^g 46 x
+%%percmap a 49 x
+K:C
+[V:BASS] [P:ZZ]D, z6 !style=x!D, F, z G, z |]
+[V:PIANO] "Dm7"B4 z2 "G".B z4 z |]
+[V:DRUMS] !>![Fg][cg]g !>!g[cg][Fg] !>![cg]!open!^g[cg] !>!gg[Fg] |]
+
+X:2
+T:Ghost — BASS
+%%text Form: Z2 ×2
+%%text Z2 = ZZ (crash), ZZ ×3
+M:12/8
+L:1/8
+Q:1/4=152
+V:BASS clef=bass name="Bass"
+K:C
+[V:BASS] [P:ZZ]D, z6 !style=x!D, F, z G, z |]
+
+X:3
+T:Ghost — PIANO
+%%text Form: Z2 ×2
+%%text Z2 = ZZ (crash), ZZ ×3
+M:12/8
+L:1/8
+Q:1/4=152
+V:PIANO clef=treble style=rhythm name="Piano"
+K:C
+[V:PIANO] [P:ZZ]"Dm7"B4 z2 "G".B z4 z |]
+
+X:4
+T:Ghost — Drums
+%%text Form: Z2 ×2
+%%text Z2 = ZZ (crash), ZZ ×3
+M:12/8
+L:1/8
+Q:1/4=152
+V:DRUMS clef=perc name="Drums"
+%%percmap F 36
+%%percmap A 41
+%%percmap c 38
+%%percmap d 45
+%%percmap e 48
+%%percmap f 51 x
+%%percmap g 42 x
+%%percmap ^g 46 x
+%%percmap a 49 x
+K:C
+[V:DRUMS] [P:ZZ]!>![Fg][cg]g !>!g[cg][Fg] !>![cg]!open!^g[cg] !>!gg[Fg] |]
