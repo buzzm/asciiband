@@ -709,6 +709,87 @@ def geometry(s):
     if g.numerator==1 and d%3==0 and (d//3)&(d//3-1)==0: return g*3/2,True
     raise ValueError(f'GRID {g} cannot be written as notation (use 1/2^n or a triplet grid such as 1/12)')
 
+def chord_name(letter,acc,suffix):
+    """A chord symbol as musicians write it (Epow -> E5)."""
+    return letter+acc+('5' if suffix=='pow' else suffix)
+
+def melodic_events(name,tokens,s,shift):
+    """Read a melodic track's tokens into [start, length, head, decorations]
+    events (head None = rest), merging - into the note before it."""
+    kind=melodic(name); notes=setting(s,'VOICING',name)=='NOTE'
+    octave=1 if kind=='BASS' else 4
+    last=('E','',1) if kind=='BASS' else ('E','',2); symbol=None; events=[]
+    for i,token in enumerate(tokens):
+        if token=='-' and events:
+            events[-1][1]+=1; continue
+        if token in '.-': events.append([i,1,None,'']); continue
+        body,marks=split_token(token); deco=''
+        if body=='x':
+            if kind not in ('BASS','GUITAR'): raise ValueError(f'{name}: x (muted hit) is only for BASS and GUITAR tracks')
+            pitch=last
+        else:
+            m=parse_note(body)
+            if not m: raise ValueError(f'{name}: invalid note {token}')
+            letter,acc,octv,suffix=m
+            if octv is not None: octave=octv
+            pitch=last=(letter,acc,octave)
+            if not notes and chord_name(letter,acc,suffix)!=symbol:
+                symbol=chord_name(letter,acc,suffix); deco=f'"{symbol}"'
+        deco+=('.' if "'" in marks else '')+('!>!' if '!' in marks else '')+\
+              ('u' if '<' in marks else 'v' if '>' in marks else '')
+        if body=='x': deco+='!style=x!'
+        events.append([i,1,transpose(*pitch,*shift) if notes else ('B','',4),deco])
+    return events
+
+def write_pieces(pieces,per,bar_acc):
+    """ABC for one run of (head, decorations, tokens, tied) pieces, each
+    token `per` units long."""
+    out=[]
+    for head,deco,n,tied in pieces:
+        lens=split_units(n*per)
+        if head is None: out.append(' '.join('z'+abc_len(k) for k in lens)); continue
+        p=abc_pitch(*head,bar_acc)
+        note=lambda k,first: (p if first else p.lstrip('^_='))+abc_len(k)
+        out.append(deco+'-'.join(note(k,j==0) for j,k in enumerate(lens))+('-' if tied else ''))
+    return out
+
+def voice_bars(name,bars,s,unit,shift=(0,0)):
+    """One ABC string per bar for a melodic track in one section."""
+    straight,trip=geometry(s); per=straight/unit
+    if per.denominator!=1: raise ValueError(f'{name}: GRID {s["GRID"]} is finer than the notation unit')
+    per=int(per); steps=len(bars[0])
+    events=melodic_events(name,[t for bar in bars for t in bar],s,shift)
+    size=3 if trip else steps  # tokens per group: a triplet, or the whole bar
+    out=[]
+    for b in range(len(bars)):
+        bar_acc={}; words=[]
+        for g0 in range(b*steps,(b+1)*steps,size):
+            g1=g0+size; pieces=[]
+            for start,n,head,deco in events:
+                lo,hi=max(start,g0),min(start+n,g1)
+                if lo>=hi: continue
+                piece=[head,deco if lo==start else '',hi-lo,head is not None and hi<start+n]
+                if pieces and head is None and pieces[-1][0] is None: pieces[-1][2]+=hi-lo
+                else: pieces.append(piece)
+            if trip and len(pieces)==1:
+                words+=write_pieces([pieces[0][:2]+[2]+pieces[0][3:]],per,bar_acc)
+            elif trip:
+                w=write_pieces(pieces,per,bar_acc)
+                words.append((f'(3:2:{len(w)}' if len(w)!=3 else '(3')+''.join(w))
+            else: words+=write_pieces(pieces,per,bar_acc)
+        out.append(' '.join(merge_rests(words)))
+    return out
+
+def merge_rests(words):
+    """Join neighbouring plain rests (z2 z2 -> z4)."""
+    out=[]
+    for w in words:
+        if out and re.fullmatch(r'z\d*',w) and re.fullmatch(r'z\d*',out[-1]):
+            n=int(out[-1][1:] or 1)+int(w[1:] or 1)
+            out[-1:]=['z'+abc_len(k) for k in split_units(n)]
+        else: out.append(w)
+    return out
+
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__); p.add_argument('score',type=Path); p.add_argument('-o','--output',type=Path,help="default: the score's path with a .mid extension")
     p.add_argument('--play',metavar='SECTIONS',help='sections to play instead of the PLAY lines, e.g. "VERSE * 2, CHORUS"')
