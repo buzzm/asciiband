@@ -790,6 +790,51 @@ def merge_rests(words):
         else: out.append(w)
     return out
 
+# Drum staff positions (treble-clef letters on the percussion staff), the GM
+# sound, and the note head; listed low to high so chords come out in order.
+PERCMAP={'KICK':('F',36,''),'FLRTOM':('A',41,''),'SNARE':('c',38,''),'MIDTOM':('d',45,''),
+         'HITOM':('e',48,''),'RIDE':('f',51,'x'),'HH':('g',42,'x'),'HHO':('^g',46,'x'),'CRASH':('a',49,'x')}
+PERCMAP_LINES='\n'.join(f'%%percmap {n} {m}'+(f' {h}' if h else '') for n,m,h in PERCMAP.values())
+
+def drum_bars(rows,s,unit):
+    """One ABC string per bar for all drum tracks of a section, merged into
+    one percussion voice. A hit lasts until the next hit or the end of its
+    beat; beats are separated by spaces."""
+    straight,trip=geometry(s); per=straight/unit
+    if per.denominator!=1: raise ValueError(f'GRID {s["GRID"]} is finer than the notation unit')
+    per=int(per); n,d=s['TIME']
+    beat=Fraction(3,8) if d==8 and n%3==0 and n>3 else Fraction(1,4)
+    tpb=beat/s['GRID']; tpb=int(tpb) if tpb.denominator==1 else 1
+    order=list(PERCMAP)
+    bars=len(next(iter(rows.values()))); steps=len(next(iter(rows.values()))[0]); out=[]
+    for b in range(bars):
+        hits=[sorted(((name,row[b][i]) for name,row in rows.items() if row[b][i]!='.'),
+                     key=lambda h: order.index('HHO' if h[1]=='o' else h[0])) for i in range(steps)]
+        words=[]
+        for g0 in range(0,steps,tpb):
+            g1=min(g0+tpb,steps); pieces=[]
+            for i in range(g0,g1):
+                if not hits[i]:
+                    if pieces: pieces[-1][1]+=1  # the last hit (or rest) carries on
+                    else: pieces.append(['z',1])
+                    continue
+                tokens=[t for _,t in hits[i]]
+                notes=[PERCMAP['HHO' if t=='o' else name][0] for name,t in hits[i]]
+                head=notes[0] if len(notes)==1 else '['+''.join(notes)+']'
+                grace=next((PERCMAP[name][0]*(1 if t in 'fF' else 2) for name,t in hits[i] if t in 'fFdD'),'')
+                deco=('{'+grace+'}' if grace else '')+('"<(" ">)"' if all(t=='g' for t in tokens) else '')+\
+                     ('!>!' if any(t in 'XFD' for t in tokens) else '')+('!open!' if 'o' in tokens else '')
+                pieces.append([deco+head,1])
+            if trip and len(pieces)==1: pieces[0][1]=2
+            text=[]
+            for head,k in pieces:
+                lens=split_units(k*per)
+                text.append(head+abc_len(lens[0])+''.join('z'+abc_len(x) for x in lens[1:]))
+            if trip and len(pieces)>1: words.append((f'(3:2:{len(pieces)}' if len(pieces)!=3 else '(3')+''.join(text))
+            else: words.append(''.join(text))
+        out.append(' '.join(merge_rests(words)))
+    return out
+
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__); p.add_argument('score',type=Path); p.add_argument('-o','--output',type=Path,help="default: the score's path with a .mid extension")
     p.add_argument('--play',metavar='SECTIONS',help='sections to play instead of the PLAY lines, e.g. "VERSE * 2, CHORUS"')
