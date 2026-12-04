@@ -34,7 +34,7 @@ python3 asciiband.py examples/groove.txt --mp3 --mp4     # also groove.mp3 and g
 
 Here is `examples/groove.txt`, rendered with `--mp4` ([`groove.mp4`](examples/groove.mp4)):
 
-<!-- Drop examples/groove.mp4 here in the github.com editor; GitHub turns it into a video player. -->
+https://github.com/user-attachments/assets/463b0ddb-0f13-40dd-85ec-b216485b826a
 
 It is a single Python 3 file using only the standard library: nothing to
 install.  `--mp3` and `--mp4` are optional extras that call two outside
