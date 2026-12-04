@@ -1,7 +1,8 @@
 % Loaded Dice: sheet music made by asciiband.py.
 % X:1 is the full score (concert pitch); X:2 onward are the parts, one per player.
 %
-% To print: open an ABC editor in a web browser, such as
+% To print: open the .html file made with this one in a web browser, or open
+% an ABC editor in a web browser, such as
 %   https://editor.drawthedots.com/
 %   https://michaeleskin.com/abctools/abctools.html
 % paste this whole file in, pick the tune (score or part) and use the
@@ -17,8 +18,8 @@
 
 X:1
 T:Loaded Dice — Score
-%%text Form: RIFF, RIFFBAND ×2 (crash), BLOCK, RIFFBAND, BLOCK, SOLO (crash), CHORUS ×2 (crash),
-%%text     ENDING (crash)
+%%text Form: RIFF, RIFFBAND ×2 (crash), BLOCK, RIFFBAND, BLOCK, SOLO (crash),
+%%text     CHORUS ×2 (crash), ENDING (crash)
 %%text BLOCK = VERSE ×2, CHORUS (crash)
 M:4/4
 L:1/8
@@ -93,8 +94,9 @@ K:C
 
 X:2
 T:Loaded Dice — GUITAR
-%%text Form: RIFF / RIFFBAND, RIFF / RIFFBAND ×2 (crash), BLOCK, RIFF / RIFFBAND, BLOCK,
-%%text     SOLO (crash), CHORUS ×2 (crash), ENDING (crash)
+%%text Form: RIFF / RIFFBAND, RIFF / RIFFBAND ×2 (crash), BLOCK,
+%%text     RIFF / RIFFBAND, BLOCK, SOLO (crash), CHORUS ×2 (crash),
+%%text     ENDING (crash)
 %%text BLOCK = VERSE ×2, CHORUS (crash)
 M:4/4
 L:1/8
@@ -110,8 +112,8 @@ K:C
 
 X:3
 T:Loaded Dice — BASS
-%%text Form: tacet 2 bars, RIFFBAND ×2 (crash), BLOCK, RIFFBAND, BLOCK, SOLO (crash),
-%%text     CHORUS ×2 (crash), ENDING (crash)
+%%text Form: tacet 2 bars, RIFFBAND ×2 (crash), BLOCK, RIFFBAND, BLOCK,
+%%text     SOLO (crash), CHORUS ×2 (crash), ENDING (crash)
 %%text BLOCK = VERSE ×2, CHORUS (crash)
 M:4/4
 L:1/8
@@ -138,8 +140,8 @@ K:C
 
 X:5
 T:Loaded Dice — PIANO
-%%text Form: tacet 6 bars, BLOCK, tacet 2 bars, BLOCK, SOLO (crash), CHORUS ×2 (crash),
-%%text     ENDING (crash)
+%%text Form: tacet 6 bars, BLOCK, tacet 2 bars, BLOCK, SOLO (crash),
+%%text     CHORUS ×2 (crash), ENDING (crash)
 %%text BLOCK = tacet 8 bars, CHORUS (crash)
 M:4/4
 L:1/8
@@ -153,8 +155,8 @@ K:C
 
 X:6
 T:Loaded Dice — Tenor sax in B♭ (ORGAN)
-%%text Form: tacet 6 bars, BLOCK, tacet 2 bars, BLOCK, SOLO (crash), CHORUS ×2 (crash),
-%%text     ENDING (crash)
+%%text Form: tacet 6 bars, BLOCK, tacet 2 bars, BLOCK, SOLO (crash),
+%%text     CHORUS ×2 (crash), ENDING (crash)
 %%text BLOCK = tacet 8 bars, CHORUS (crash)
 M:4/4
 L:1/8
@@ -168,8 +170,8 @@ K:C
 
 X:7
 T:Loaded Dice — Trumpet in B♭ (ORGAN2)
-%%text Form: tacet 6 bars, BLOCK, tacet 2 bars, BLOCK, tacet 8 bars, CHORUS ×2 (crash),
-%%text     ENDING (crash)
+%%text Form: tacet 6 bars, BLOCK, tacet 2 bars, BLOCK, tacet 8 bars,
+%%text     CHORUS ×2 (crash), ENDING (crash)
 %%text BLOCK = tacet 8 bars, CHORUS (crash)
 M:4/4
 L:1/8
@@ -181,8 +183,8 @@ K:C
 
 X:8
 T:Loaded Dice — Drums
-%%text Form: tacet 2 bars, RIFFBAND ×2 (crash), BLOCK, RIFFBAND, BLOCK, SOLO (crash),
-%%text     CHORUS ×2 (crash), ENDING (crash)
+%%text Form: tacet 2 bars, RIFFBAND ×2 (crash), BLOCK, RIFFBAND, BLOCK,
+%%text     SOLO (crash), CHORUS ×2 (crash), ENDING (crash)
 %%text BLOCK = VERSE ×2, CHORUS (crash)
 M:4/4
 L:1/8

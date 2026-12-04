@@ -30,7 +30,7 @@ python3 asciiband.py examples/groove.txt                 # writes examples/groov
 python3 asciiband.py examples/groove.txt -o take1.mid    # pick the output file
 python3 asciiband.py song.txt --play "CHORUS"            # play just some sections
 python3 asciiband.py examples/groove.txt --mp3 --mp4     # also groove.mp3 and groove.mp4
-python3 asciiband.py examples/groove.txt --abc           # also groove.abc: sheet music
+python3 asciiband.py examples/groove.txt --abc           # also groove.abc + groove.html: sheet music
 ```
 
 Here is `examples/groove.txt`, rendered with `--mp4` ([`groove.mp4`](examples/groove.mp4)):
@@ -295,14 +295,37 @@ through, `REPEAT` times.
 Sheet music for the band
 ========================
 
-`--abc` also writes the score as sheet music in [ABC
-notation](https://abcnotation.com/), next to the MIDI file
-(`examples/money.txt` -> `examples/money.abc`). To print it, open an ABC
-editor in a browser, such as [editor.drawthedots.com](https://editor.drawthedots.com/)
-or [ABC Tools](https://michaeleskin.com/abctools/abctools.html), paste the
-whole file in, pick a tune and print (or save as PDF).
+Add `--abc` to turn a score into printable sheet music: a full score plus one
+part per player, ready to hand out.
 
-The file holds the full score first, then one part per player. It is written
+1. Render it:
+
+   ```bash
+   python3 asciiband.py examples/money.txt --abc
+   ```
+
+   Next to the MIDI file this writes two more files:
+   - `examples/money.abc`: the music in [ABC notation](https://abcnotation.com/),
+     a plain-text music format.
+   - `examples/money.html`: a web page that draws that music.
+
+2. Open `examples/money.html` in a web browser (double-click it, or
+   `open examples/money.html` on a Mac). The page loads the
+   [abcjs](https://www.abcjs.net/) renderer from a CDN, so you need to be
+   online; nothing needs to be installed. Links at the top jump to the score
+   and to each part.
+
+3. Print. The browser's Print (or Save as PDF) prints everything, each part
+   starting on a new page. A part's **Print** button prints just that part,
+   for handing one player their sheet.
+
+The `.html` file has the music built in, so you can email it to the band on its
+own. Prefer an editor? Paste the `.abc` file into an online ABC editor such as
+[editor.drawthedots.com](https://editor.drawthedots.com/) or
+[ABC Tools](https://michaeleskin.com/abctools/abctools.html), pick a tune and
+print from there; there you can also tweak the notation by hand.
+
+The sheet music is the full score first, then one part per player, written
 as a band chart: each section once, with a Form line giving the order to play
 them in. Chord parts are chord symbols over rhythm slashes, bass and melodies
 are real notes, drums share one staff. In a part, sections that are the same
@@ -314,7 +337,9 @@ part). The details are in the comment at the top of `asciiband.py`.
 Samples
 =======
 
-The `examples/` folder has some scores to try, each with its rendered MIDI:
+The `examples/` folder has some scores to try, each with its rendered MIDI and
+sheet music (to see the sheet music drawn, open the matching `.html` file from
+a local copy; GitHub shows `.html` and `.abc` files as text):
 
 - [`groove.txt`](examples/groove.txt): a simple groove, no sections.
   ([MIDI](examples/groove.mid), [sheet music](examples/groove.abc))

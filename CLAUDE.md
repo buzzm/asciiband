@@ -13,12 +13,12 @@ python3 asciiband.py examples/groove.txt              # writes examples/groove.m
 python3 asciiband.py examples/money.txt -o take1.mid   # custom output path
 python3 asciiband.py song.txt --play "CHORUS"          # play these sections instead of the PLAY lines
 python3 asciiband.py examples/groove.txt --mp3 --mp4  # also audio (needs fluidsynth, ffmpeg, a GM SoundFont)
-python3 asciiband.py examples/groove.txt --abc        # also groove.abc: sheet music (score + parts)
+python3 asciiband.py examples/groove.txt --abc        # also groove.abc + groove.html: sheet music (score + parts)
 ```
 
 There are no tests. To check a change, run all the sample scores (`examples/*.txt`) and confirm they still render without error (for refactors, confirm the MIDI bytes are unchanged); for behavioral changes, inspect the MIDI output (e.g. with a MIDI player or by parsing the bytes). Errors are raised as `ValueError` inside `render()` (and `encode()`) and turned into argparse errors (exit code 2) in `__main__`.
 
-**Audio is the one exception to stdlib-only output:** `--mp3`/`--mp4` call `encode()`, which shells out (via `subprocess`) to `fluidsynth` (MIDI → WAV with a SoundFont from `find_soundfont()`) and `ffmpeg` (loudness-normalized MP3; MP4 with a `showwaves` waveform). Nothing outside the stdlib is imported, and plain MIDI output needs no outside programs. The committed `examples/*.mid`, `examples/*.abc` and `examples/groove.mp4` (GeneralUser GS) are rendered output; re-render them when a score or the renderer changes (`for f in examples/*.txt; do python3 asciiband.py $f --abc; done`, plus `python3 asciiband.py examples/groove.txt --mp4`).
+**Audio is the one exception to stdlib-only output:** `--mp3`/`--mp4` call `encode()`, which shells out (via `subprocess`) to `fluidsynth` (MIDI → WAV with a SoundFont from `find_soundfont()`) and `ffmpeg` (loudness-normalized MP3; MP4 with a `showwaves` waveform). Nothing outside the stdlib is imported, and plain MIDI output needs no outside programs. The committed `examples/*.mid`, `examples/*.abc`, `examples/*.html` and `examples/groove.mp4` (GeneralUser GS) are rendered output; re-render them when a score or the renderer changes (`for f in examples/*.txt; do python3 asciiband.py $f --abc; done`, plus `python3 asciiband.py examples/groove.txt --mp4`).
 
 ## The language spec lives in the source
 
@@ -58,4 +58,5 @@ The ABC writer (the `# --- ABC notation` block, entry point `abc()`) shares only
 - The target renderer is abcjs. It applies an inline `[L:]` to every voice, so each tune uses **one fixed `L:`** (the smallest straight unit of any section) and writes each grid step as a multiple of it; never emit `[L:]`. Avoid `Z` multi-bar rests (mis-measured after a meter change).
 - Triplet grids (1/6, 1/12, 1/24) are written as `(3` groups of a unit half as long again; any GRID that is not 1/2^n or 1/(3*2^n) is a `ValueError` from `geometry()`.
 - `K:C` everywhere, with accidentals tracked per bar by `abc_pitch()` (a natural `=` when needed). Bass and guitar NOTE parts are written an octave up (`shift=(7,12)`); `HORNS` (by GM program) transposes horn parts only, never the score.
+- `abc_html()` wraps the ABC text in `<name>.html`: abcjs 6.7.3 from jsDelivr (pinned, with an SRI hash; update `ABCJS`/`ABCJS_SRI` together), one box per tune with a Print button that prints that part only. The ABC is embedded as a JS string (`</` escaped) so the page works from `file://`.
 - To check output, parse it with abcjs (e.g. `abcjs.parseOnly()` in Node: no warnings, every bar the right length in every voice) and look at it rendered.

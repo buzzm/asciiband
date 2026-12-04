@@ -7,7 +7,7 @@
 # Usage: python3 asciiband.py groove.txt [-o FILE.mid] [--play SECTIONS]
 #        python3 asciiband.py groove.txt && midplay groove.mid
 #        python3 asciiband.py groove.txt --mp3 --mp4   # also groove.mp3/.mp4
-#        python3 asciiband.py groove.txt --abc         # also groove.abc (sheet music)
+#        python3 asciiband.py groove.txt --abc         # also groove.abc + groove.html (sheet music)
 # Blank lines and lines beginning with # are ignored (including entire tracks).
 # Any other line that is not a setting, keyword or track row is an error.
 #
@@ -219,9 +219,11 @@
 # (e.g. GeneralUser GS in ~/Library/Audio/Sounds/Banks).
 #
 # NOTATION OUTPUT (--abc): sheet music for the band, in ABC notation, written
-# next to the MIDI file (groove.txt -> groove.abc). To print it, paste the
-# file into a browser ABC editor (https://editor.drawthedots.com/ or
-# https://michaeleskin.com/abctools/abctools.html), pick a tune, and print.
+# next to the MIDI file (groove.txt -> groove.abc), plus groove.html: open it
+# in a browser (online: it loads the abcjs renderer from cdn.jsdelivr.net) to
+# see every tune drawn, then print the page or one part's Print button. The
+# .abc also works in a browser ABC editor (https://editor.drawthedots.com/ or
+# https://michaeleskin.com/abctools/abctools.html).
 # - X:1 is the full score at concert pitch; X:2 onward are the parts: one per
 #   melodic track, then one Drums part.
 # - Each section is written once, labelled with its name. A Form line at the
@@ -943,7 +945,8 @@ HORNS={56:('Trumpet','B♭',1,2,'treble'),59:('Muted trumpet','B♭',1,2,'treble
 ABC_HEADER="""% {title}: sheet music made by asciiband.py.
 % X:1 is the full score (concert pitch); X:2 onward are the parts, one per player.
 %
-% To print: open an ABC editor in a web browser, such as
+% To print: open the .html file made with this one in a web browser, or open
+% an ABC editor in a web browser, such as
 %   https://editor.drawthedots.com/
 %   https://michaeleskin.com/abctools/abctools.html
 % paste this whole file in, pick the tune (score or part) and use the
@@ -968,7 +971,7 @@ def abc_voice(name,s,program,score):
     if kind=='GUITAR': return 'clef=treble-8',(7,12)
     return None,(0,0)  # piano/organ: clef from range (abc())
 
-def wrap(line,width=90):
+def wrap(line,width=70):
     """Break a long form line after commas, indenting the continuations."""
     out=['']
     for word in re.split(r'(?<=,) ',line):
@@ -1084,12 +1087,71 @@ def abc(source,play=None,title='Score'):
         out+=body([t],secs,False)
     return '\n'.join(out)+'\n'
 
+ABCJS='https://cdn.jsdelivr.net/npm/abcjs@6.7.3/dist/abcjs-basic-min.js'
+ABCJS_SRI='sha384-7FwdlK0Td0gOOtFTcUymgFHmpCKEObB1/99Ddjh7jBsLNTJJWVUqZ90IDtMBQtdm'
+HTML_PAGE="""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<style>
+body {{ font-family: system-ui, sans-serif; margin: 0 auto; max-width: 800px; padding: 1rem; color: #111; }}
+nav a {{ margin-right: 1.2em; }}
+.tune {{ margin: 2rem 0; }}
+.bar {{ display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #ccc; }}
+@media print {{
+  nav, .bar, h1 {{ display: none; }}
+  .tune {{ margin: 0; break-before: page; }}
+  .tune:first-of-type {{ break-before: auto; }}
+  body.one .tune:not(.only) {{ display: none; }}
+  body.one .tune.only {{ break-before: auto; }}
+}}
+</style></head><body>
+<h1>{title}</h1>
+<p>Sheet music made by asciiband.py: the full score, then one part per player.
+Print the whole page, or use a part's Print button for that part only.</p>
+<nav>{links}</nav>
+{boxes}
+<script src="{src}" integrity="{sri}" crossorigin="anonymous"></script>
+<script>
+const ABC = {abc};
+if (window.ABCJS) {{
+  const ids = [...document.querySelectorAll('.music')].map(e => e.id);
+  ABCJS.renderAbc(ids, ABC, {{ add_classes: true }});
+}} else {{
+  document.querySelector('nav').insertAdjacentHTML('afterend',
+    '<p><b>Could not load the music renderer (abcjs) from cdn.jsdelivr.net.</b> ' +
+    'Open this page while online, or paste the .abc file into an ABC editor.</p>');
+}}
+function printOne(n) {{
+  const t = document.getElementById('tune' + n);
+  document.body.classList.add('one'); t.classList.add('only');
+  addEventListener('afterprint', () => {{ document.body.classList.remove('one'); t.classList.remove('only'); }}, {{ once: true }});
+  print();
+}}
+</script>
+</body></html>
+"""
+
+def abc_html(text,title):
+    """A web page that draws the ABC tunes in `text` with abcjs (from a CDN):
+    a link per tune, and a Print button per tune for handing out parts."""
+    from html import escape
+    from json import dumps
+    names=[re.search(r'^T:(.*)$',t,re.M).group(1) for t in re.split(r'^X:',text,flags=re.M)[1:]]
+    links=' '.join(f'<a href="#tune{i}">{escape(n)}</a>' for i,n in enumerate(names,1))
+    boxes='\n'.join(f'<section class="tune" id="tune{i}"><div class="bar"><a href="#">{escape(n)}</a>'
+                    f'<button onclick="printOne({i})">Print</button></div><div class="music" id="music{i}"></div></section>'
+                    for i,n in enumerate(names,1))
+    return HTML_PAGE.format(title=escape(title),links=links,boxes=boxes,src=ABCJS,sri=ABCJS_SRI,
+                            abc=dumps(text).replace('</','<\\/'))
+
+
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__); p.add_argument('score',type=Path); p.add_argument('-o','--output',type=Path,help="default: the score's path with a .mid extension")
     p.add_argument('--play',metavar='SECTIONS',help='sections to play instead of the PLAY lines, e.g. "VERSE * 2, CHORUS"')
     p.add_argument('--mp3',action='store_true',help='also write an MP3 next to the MIDI file (needs fluidsynth and ffmpeg)')
     p.add_argument('--mp4',action='store_true',help='also write an MP4 with a waveform video (needs fluidsynth and ffmpeg)')
-    p.add_argument('--abc',action='store_true',help='also write ABC sheet music (full score and parts) next to the MIDI file')
+    p.add_argument('--abc',action='store_true',help='also write ABC sheet music (full score and parts) and a web page that shows it, next to the MIDI file')
     p.add_argument('--soundfont',metavar='FILE',help='General MIDI .sf2 for --mp3/--mp4 (default: $ASCIIBAND_SOUNDFONT, then common locations)')
     a=p.parse_args()
     if a.output is None and a.score.suffix.lower()=='.mid': p.error('output would overwrite the input score; use -o')
@@ -1099,6 +1161,7 @@ if __name__=='__main__':
     try:
         source=a.score.read_text(); out.write_bytes(render(source,a.play)); print(out)
         if a.abc:
-            sheet=out.with_suffix('.abc'); sheet.write_text(abc(source,a.play,a.score.stem.replace('_',' ').title())); print(sheet)
+            title=a.score.stem.replace('_',' ').title(); text=abc(source,a.play,title)
+            for f,t in ((out.with_suffix('.abc'),text),(out.with_suffix('.html'),abc_html(text,title))): f.write_text(t); print(f)
         for f in encode(out,[f for f in ('mp3','mp4') if getattr(a,f)],a.soundfont) if a.mp3 or a.mp4 else (): print(f)
     except (ValueError,OverflowError) as e: p.error(str(e))

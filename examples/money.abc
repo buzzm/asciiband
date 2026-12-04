@@ -1,7 +1,8 @@
 % Money: sheet music made by asciiband.py.
 % X:1 is the full score (concert pitch); X:2 onward are the parts, one per player.
 %
-% To print: open an ABC editor in a web browser, such as
+% To print: open the .html file made with this one in a web browser, or open
+% an ABC editor in a web browser, such as
 %   https://editor.drawthedots.com/
 %   https://michaeleskin.com/abctools/abctools.html
 % paste this whole file in, pick the tune (score or part) and use the
@@ -17,8 +18,9 @@
 
 X:1
 T:Money — Score
-%%text Form: FULLINTRO, VERSE, CHORUS, BAR1A, BAR1B, VERSE, CHORUS, PRESOLO (♩=120),
-%%text     FULLSOLO (♩=122), BAR1A (♩=114), BAR1B, VERSE, CHORUS, OUTRO ×8
+%%text Form: FULLINTRO, VERSE, CHORUS, BAR1A, BAR1B, VERSE, CHORUS,
+%%text     PRESOLO (♩=120), FULLSOLO (♩=122), BAR1A (♩=114), BAR1B, VERSE,
+%%text     CHORUS, OUTRO ×8
 %%text FULLINTRO = INTRO1 ×3, INTRO2, FOURBAR (crash)
 %%text VERSE = FOURBAR (crash), FOURBAR
 %%text CHORUS = C1, C2
@@ -98,9 +100,9 @@ K:C
 
 X:2
 T:Money — BASS
-%%text Form: FULLINTRO, VERSE, CHORUS, INTRO1 / BAR1A / BAR1B / BAR1C ×2, VERSE, CHORUS,
-%%text     PRESOLO (♩=120), FULLSOLO (♩=122), INTRO1 / BAR1A / BAR1B / BAR1C ×2 (♩=114), VERSE,
-%%text     CHORUS, OUTRO ×8
+%%text Form: FULLINTRO, VERSE, CHORUS, INTRO1 / BAR1A / BAR1B / BAR1C ×2,
+%%text     VERSE, CHORUS, PRESOLO (♩=120), FULLSOLO (♩=122),
+%%text     INTRO1 / BAR1A / BAR1B / BAR1C ×2 (♩=114), VERSE, CHORUS, OUTRO ×8
 %%text FULLINTRO = INTRO1 / BAR1A / BAR1B / BAR1C ×3, INTRO2, FOURBAR (crash)
 %%text VERSE = FOURBAR (crash), FOURBAR
 %%text CHORUS = C1, C2
@@ -125,8 +127,9 @@ K:C
 
 X:3
 T:Money — PIANO
-%%text Form: FULLINTRO, VERSE, CHORUS, BAR1A, BAR1B, VERSE, CHORUS, tacet 2 bars (♩=120),
-%%text     FULLSOLO (♩=122), BAR1A (♩=114), BAR1B, VERSE, CHORUS, tacet 16 bars
+%%text Form: FULLINTRO, VERSE, CHORUS, BAR1A, BAR1B, VERSE, CHORUS,
+%%text     tacet 2 bars (♩=120), FULLSOLO (♩=122), BAR1A (♩=114), BAR1B,
+%%text     VERSE, CHORUS, tacet 16 bars
 %%text FULLINTRO = tacet 4 bars, FOURBAR (crash)
 %%text VERSE = FOURBAR (crash), FOURBAR
 %%text CHORUS = C1, C2
@@ -149,9 +152,9 @@ K:C
 
 X:4
 T:Money — GUITAR
-%%text Form: FULLINTRO, VERSE, tacet 3 bars, BAR1A, tacet 1 bar, VERSE, tacet 3 bars,
-%%text     PRESOLO (♩=120), tacet 20 bars (♩=122), BAR1A (♩=114), tacet 1 bar, VERSE,
-%%text     tacet 3 bars, tacet 16 bars
+%%text Form: FULLINTRO, VERSE, tacet 3 bars, BAR1A, tacet 1 bar, VERSE,
+%%text     tacet 3 bars, PRESOLO (♩=120), tacet 20 bars (♩=122),
+%%text     BAR1A (♩=114), tacet 1 bar, VERSE, tacet 3 bars, tacet 16 bars
 %%text FULLINTRO = tacet 4 bars, FOURBAR (crash)
 %%text VERSE = FOURBAR (crash), FOURBAR
 %%text FOURBAR = BAR1A, tacet 1 bar, BAR1A, tacet 1 bar
@@ -165,8 +168,9 @@ K:C
 
 X:5
 T:Money — Drums
-%%text Form: FULLINTRO, VERSE, CHORUS, BAR1A / BAR1B / BAR1C ×2, VERSE, CHORUS, PRESOLO (♩=120),
-%%text     FULLSOLO (♩=122), BAR1A / BAR1B / BAR1C ×2 (♩=114), VERSE, CHORUS, OUTRO ×8
+%%text Form: FULLINTRO, VERSE, CHORUS, BAR1A / BAR1B / BAR1C ×2, VERSE,
+%%text     CHORUS, PRESOLO (♩=120), FULLSOLO (♩=122),
+%%text     BAR1A / BAR1B / BAR1C ×2 (♩=114), VERSE, CHORUS, OUTRO ×8
 %%text FULLINTRO = tacet 3 bars, INTRO2, FOURBAR (crash)
 %%text VERSE = FOURBAR (crash), FOURBAR
 %%text CHORUS = C1, C2

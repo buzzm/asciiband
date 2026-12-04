@@ -1,7 +1,8 @@
 % Saints: sheet music made by asciiband.py.
 % X:1 is the full score (concert pitch); X:2 onward are the parts, one per player.
 %
-% To print: open an ABC editor in a web browser, such as
+% To print: open the .html file made with this one in a web browser, or open
+% an ABC editor in a web browser, such as
 %   https://editor.drawthedots.com/
 %   https://michaeleskin.com/abctools/abctools.html
 % paste this whole file in, pick the tune (score or part) and use the

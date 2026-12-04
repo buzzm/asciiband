@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night Moves</title>
+<style>
+body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 800px; padding: 1rem; color: #111; }
+nav a { margin-right: 1.2em; }
+.tune { margin: 2rem 0; }
+.bar { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #ccc; }
+@media print {
+  nav, .bar, h1 { display: none; }
+  .tune { margin: 0; break-before: page; }
+  .tune:first-of-type { break-before: auto; }
+  body.one .tune:not(.only) { display: none; }
+  body.one .tune.only { break-before: auto; }
+}
+</style></head><body>
+<h1>Night Moves</h1>
+<p>Sheet music made by asciiband.py: the full score, then one part per player.
+Print the whole page, or use a part's Print button for that part only.</p>
+<nav><a href="#tune1">Night Moves — Score</a> <a href="#tune2">Night Moves — GUITAR</a> <a href="#tune3">Night Moves — BASS</a> <a href="#tune4">Night Moves — GUITAR2</a> <a href="#tune5">Night Moves — ORGAN</a> <a href="#tune6">Night Moves — Drums</a></nav>
+<section class="tune" id="tune1"><div class="bar"><a href="#">Night Moves — Score</a><button onclick="printOne(1)">Print</button></div><div class="music" id="music1"></div></section>
+<section class="tune" id="tune2"><div class="bar"><a href="#">Night Moves — GUITAR</a><button onclick="printOne(2)">Print</button></div><div class="music" id="music2"></div></section>
+<section class="tune" id="tune3"><div class="bar"><a href="#">Night Moves — BASS</a><button onclick="printOne(3)">Print</button></div><div class="music" id="music3"></div></section>
+<section class="tune" id="tune4"><div class="bar"><a href="#">Night Moves — GUITAR2</a><button onclick="printOne(4)">Print</button></div><div class="music" id="music4"></div></section>
+<section class="tune" id="tune5"><div class="bar"><a href="#">Night Moves — ORGAN</a><button onclick="printOne(5)">Print</button></div><div class="music" id="music5"></div></section>
+<section class="tune" id="tune6"><div class="bar"><a href="#">Night Moves — Drums</a><button onclick="printOne(6)">Print</button></div><div class="music" id="music6"></div></section>
+<script src="https://cdn.jsdelivr.net/npm/abcjs@6.7.3/dist/abcjs-basic-min.js" integrity="sha384-7FwdlK0Td0gOOtFTcUymgFHmpCKEObB1/99Ddjh7jBsLNTJJWVUqZ90IDtMBQtdm" crossorigin="anonymous"></script>
+<script>
+const ABC = "% Night Moves: sheet music made by asciiband.py.\n% X:1 is the full score (concert pitch); X:2 onward are the parts, one per player.\n%\n% To print: open the .html file made with this one in a web browser, or open\n% an ABC editor in a web browser, such as\n%   https://editor.drawthedots.com/\n%   https://michaeleskin.com/abctools/abctools.html\n% paste this whole file in, pick the tune (score or part) and use the\n% browser's Print (or Save as PDF). Lines starting with % are not printed.\n%\n% Reading the parts: each section is written once; the Form line at the top\n% gives the order to play them in (x2 = twice; tacet = rest). Sections that\n% are the same for one player share a label (A / B). Chord parts are chord\n% symbols over rhythm slashes. Bass and guitar are written an octave above\n% how they sound, as usual; horn parts are transposed for the instrument.\n% Swing is marked as text, not written into the rhythm. Ghost notes are in\n% parentheses; x heads are muted hits.\n\nX:1\nT:Night Moves \u2014 Score\n%%text Form: INTRO, FILL, MAIN (crash), MAIN \u00d73\nM:4/4\nL:1/16\nQ:1/4=115\n%%score GUITAR BASS GUITAR2 ORGAN DRUMS\nV:GUITAR clef=treble style=rhythm name=\"Guitar\"\nV:BASS clef=bass name=\"Bass\"\nV:GUITAR2 clef=treble style=rhythm name=\"Guitar2\"\nV:ORGAN clef=treble style=rhythm name=\"Organ\"\nV:DRUMS clef=perc name=\"Drums\"\n%%percmap F 36\n%%percmap A 41\n%%percmap c 38\n%%percmap d 45\n%%percmap e 48\n%%percmap f 51 x\n%%percmap g 42 x\n%%percmap ^g 46 x\n%%percmap a 49 x\nK:C\n[V:GUITAR] [P:INTRO]\"G\"B4 !style=x!B2 uB2 vB4 !style=x!B2 uB2 | B4 !style=x!B2 uB2 vB2 \"F\"B4 B2 | \"C\"B4 !style=x!B2 uB2 vB4 !style=x!B2 uB2 |\n[V:BASS] z16 | z16 | z16 |\n[V:GUITAR2] z16 | z16 | z16 |\n[V:ORGAN] z16 | z16 | z16 |\n[V:DRUMS] z16 | z16 | z16 |\n[V:GUITAR] [P:FILL]\"C\"B4 !style=x!B z uB2 vB2 \"F\"B4 B2 |\n[V:BASS] z16 |\n[V:GUITAR2] z16 |\n[V:ORGAN] z16 |\n[V:DRUMS] [Fc]\"<(\" \">)\"c\"<(\" \">)\"c\"<(\" \">)\"c cccc [Fc]ccc !>!c!>!c!>!c!>!c |\n[V:GUITAR] [P:MAIN]\"G\"B4 !style=x!B2 uB2 vB4 !style=x!B2 uB2 | B4 !style=x!B2 uB2 vB2 \"F\"uB2 !style=x!B2 uB2 | \"C\"B4 !style=x!B2 uB2 vB4 !style=x!B2 uB2 | B4 !style=x!B2 uB2 vB2 \"F\"uB4 uB2 |]\n[V:BASS] G,4 z2 G,2 G,4 z2 G,2 | G,4 z2 G,2 G,2 F,6 | C,4 z2 C,2 C,4 z2 C,2 | C,4 z2 C,2 C,2 F,4 F,2 |]\n[V:GUITAR2] \"G\"vB2 uB2 vB2 uB2 vB2 uB2 vB2 uB2 | vB2 uB2 vB2 uB2 vB2 \"F\"uB4 uB2 | \"C\"vB2 uB2 vB2 uB2 vB2 uB2 vB2 uB2 | vB2 uB2 vB2 uB2 vB2 \"F\"uB4 uB2 |]\n[V:ORGAN] \"G\"B16- | B8-B2 \"F\"B6 | \"C\"B16- | B8-B2 \"F\"B6 |]\n[V:DRUMS] [Fg]2g2 [cg]2g2 [Fg]2g2 [cg]2g2 | [Fg]2g2 [cg]2[Fg]2 g2[Fg]2 [cg]2g2 | [Fg]2g2 [cg]2g2 [Fg]2g2 [cg]2g2 | [Fg]2g2 [cg]2[Fg]2 g2[Fg]2 [cg]2g2 |]\n\nX:2\nT:Night Moves \u2014 GUITAR\n%%text Form: INTRO, FILL, MAIN (crash), MAIN \u00d73\nM:4/4\nL:1/16\nQ:1/4=115\nV:GUITAR clef=treble style=rhythm name=\"Guitar\"\nK:C\n[V:GUITAR] [P:INTRO]\"G\"B4 !style=x!B2 uB2 vB4 !style=x!B2 uB2 | B4 !style=x!B2 uB2 vB2 \"F\"B4 B2 | \"C\"B4 !style=x!B2 uB2 vB4 !style=x!B2 uB2 |\n[V:GUITAR] [P:FILL]\"C\"B4 !style=x!B z uB2 vB2 \"F\"B4 B2 |\n[V:GUITAR] [P:MAIN]\"G\"B4 !style=x!B2 uB2 vB4 !style=x!B2 uB2 | B4 !style=x!B2 uB2 vB2 \"F\"uB2 !style=x!B2 uB2 | \"C\"B4 !style=x!B2 uB2 vB4 !style=x!B2 uB2 | B4 !style=x!B2 uB2 vB2 \"F\"uB4 uB2 |]\n\nX:3\nT:Night Moves \u2014 BASS\n%%text Form: tacet 4 bars, MAIN (crash), MAIN \u00d73\nM:4/4\nL:1/16\nQ:1/4=115\nV:BASS clef=bass name=\"Bass\"\nK:C\n[V:BASS] [P:MAIN]G,4 z2 G,2 G,4 z2 G,2 | G,4 z2 G,2 G,2 F,6 | C,4 z2 C,2 C,4 z2 C,2 | C,4 z2 C,2 C,2 F,4 F,2 |]\n\nX:4\nT:Night Moves \u2014 GUITAR2\n%%text Form: tacet 4 bars, MAIN (crash), MAIN \u00d73\nM:4/4\nL:1/16\nQ:1/4=115\nV:GUITAR2 clef=treble style=rhythm name=\"Guitar2\"\nK:C\n[V:GUITAR2] [P:MAIN]\"G\"vB2 uB2 vB2 uB2 vB2 uB2 vB2 uB2 | vB2 uB2 vB2 uB2 vB2 \"F\"uB4 uB2 | \"C\"vB2 uB2 vB2 uB2 vB2 uB2 vB2 uB2 | vB2 uB2 vB2 uB2 vB2 \"F\"uB4 uB2 |]\n\nX:5\nT:Night Moves \u2014 ORGAN\n%%text Form: tacet 4 bars, MAIN (crash), MAIN \u00d73\nM:4/4\nL:1/16\nQ:1/4=115\nV:ORGAN clef=treble style=rhythm name=\"Organ\"\nK:C\n[V:ORGAN] [P:MAIN]\"G\"B16- | B8-B2 \"F\"B6 | \"C\"B16- | B8-B2 \"F\"B6 |]\n\nX:6\nT:Night Moves \u2014 Drums\n%%text Form: tacet 3 bars, FILL, MAIN (crash), MAIN \u00d73\nM:4/4\nL:1/16\nQ:1/4=115\nV:DRUMS clef=perc name=\"Drums\"\n%%percmap F 36\n%%percmap A 41\n%%percmap c 38\n%%percmap d 45\n%%percmap e 48\n%%percmap f 51 x\n%%percmap g 42 x\n%%percmap ^g 46 x\n%%percmap a 49 x\nK:C\n[V:DRUMS] [P:FILL][Fc]\"<(\" \">)\"c\"<(\" \">)\"c\"<(\" \">)\"c cccc [Fc]ccc !>!c!>!c!>!c!>!c |\n[V:DRUMS] [P:MAIN][Fg]2g2 [cg]2g2 [Fg]2g2 [cg]2g2 | [Fg]2g2 [cg]2[Fg]2 g2[Fg]2 [cg]2g2 | [Fg]2g2 [cg]2g2 [Fg]2g2 [cg]2g2 | [Fg]2g2 [cg]2[Fg]2 g2[Fg]2 [cg]2g2 |]\n";
+if (window.ABCJS) {
+  const ids = [...document.querySelectorAll('.music')].map(e => e.id);
+  ABCJS.renderAbc(ids, ABC, { add_classes: true });
+} else {
+  document.querySelector('nav').insertAdjacentHTML('afterend',
+    '<p><b>Could not load the music renderer (abcjs) from cdn.jsdelivr.net.</b> ' +
+    'Open this page while online, or paste the .abc file into an ABC editor.</p>');
+}
+function printOne(n) {
+  const t = document.getElementById('tune' + n);
+  document.body.classList.add('one'); t.classList.add('only');
+  addEventListener('afterprint', () => { document.body.classList.remove('one'); t.classList.remove('only'); }, { once: true });
+  print();
+}
+</script>
+</body></html>
