@@ -467,8 +467,23 @@ def expand(sections,items,stack=()):
         out+=part*n
     return out
 
-def render(source,play=None):
-    sections,script,loose=parse(source)
+def split_token(token):
+    """Split a melodic token into its body and trailing marks: E>!' -> ('E', ">!'")."""
+    return re.fullmatch(r"(.*?)([!<>']*)",token).groups()
+
+def parse_note(body):
+    """(letter, accidental, octave or None, chord suffix) for a note body, or None."""
+    m=re.fullmatch(r'([A-G])([#b]?)(-?\d+)?(.*)',body)
+    if not m: return None
+    letter,acc,octv,suffix=m.groups()
+    return letter,acc,None if octv is None else int(octv),suffix
+
+def play_list(source,play=None):
+    """Parse a score and list what plays: (sections, instances, plays).
+    instances are (block section, settings, crash) in play order; plays are
+    (items, settings) for each PLAY line (or the --play list), [] for a
+    plain file."""
+    sections,script,loose=parse(source); plays=[]
     if not sections:
         # A plain file is one unnamed section, played once.
         if any(kind=='play' for kind,_ in script): raise ValueError('PLAY needs SECTION definitions')
@@ -485,8 +500,15 @@ def render(source,play=None):
             else:
                 if before is None: before=copy_settings(g)
                 instances+=[(sec,copy_settings(g),crash) for sec,crash in expand(sections,x)]
-        if play: instances=[(sec,copy_settings(before or g),crash) for sec,crash in expand(sections,parse_items(play))]
+                plays.append((x,copy_settings(g)))
+        if play:
+            items=parse_items(play); plays=[(items,copy_settings(before or g))]
+            instances=[(sec,copy_settings(before or g),crash) for sec,crash in expand(sections,items)]
         if not instances: raise ValueError('Nothing to play: add a PLAY line (or use --play)')
+    return sections,instances,plays
+
+def render(source,play=None):
+    sections,instances,_=play_list(source,play)
 
     conductor=[]; tracks={}; offset=0; last_tempo=last_sig=None
     for sec,s,crash in instances:
@@ -556,7 +578,7 @@ def render(source,play=None):
                     continue
                 off(t); short=False
                 if token=='.': continue
-                token,marks=re.fullmatch(r"(.*?)([!<>']*)",token).groups()
+                token,marks=split_token(token)
                 accent='!' in marks; up='<' in marks; short="'" in marks
                 if ('<' in marks or '>' in marks) and (kind!='GUITAR' or voicing=='NOTE'): raise ValueError(f'{where}{name}: strum direction (< >) is only for GUITAR chords')
                 if token=='x':
@@ -568,10 +590,10 @@ def render(source,play=None):
                     base=velocity if accent else max(1,round(velocity*setting(s,'MUTE',name)/100))
                     length=max(1,min(step//2,round(MUTED_MS*(2 if accent else 1)*1000*PPQ/tempo)))
                 else:
-                    m=re.fullmatch(r'([A-G])([#b]?)(-?\d+)?(.*)',token)
+                    m=parse_note(token)
                     if not m: raise ValueError(f'{where}{name}: invalid note {token+marks}')
-                    letter,acc,octv,suffix=m.groups()
-                    if octv is not None: octave=int(octv)
+                    letter,acc,octv,suffix=m
+                    if octv is not None: octave=octv
                     root=12*(octave+1)+PITCH[letter]+({'#':1,'b':-1,'':0}[acc])
                     if voicing=='NOTE':
                         if suffix: raise ValueError(f'{where}{name}: {token} is not a single note (VOICING.{name} is NOTE)')
