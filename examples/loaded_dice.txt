@@ -1,0 +1,95 @@
+# Loaded Dice -- an original rock tune in a loose, early-70s Stones-ish style
+# Key of G. Two guitars, picked bass, honky-tonk piano, tenor sax + trumpet.
+BPM: 128
+SWING: 56
+
+# Rhythm guitar: crunchy, strummed loose
+PROGRAM.GUITAR: 29
+STRUM.GUITAR: 9
+VELOCITY.GUITAR: 74
+MUTE.GUITAR: 70
+
+# Second guitar: single-note fills
+PROGRAM.GUITAR2: 29
+VOICING.GUITAR2: NOTE
+VELOCITY.GUITAR2: 80
+
+# Picked bass, honky-tonk piano
+PROGRAM.BASS: 34
+PROGRAM.PIANO: 3
+VELOCITY.PIANO: 55
+
+# Horns: ORGAN = tenor sax, ORGAN2 = trumpet, both single notes
+PROGRAM.ORGAN: 66
+VOICING.ORGAN: NOTE
+VELOCITY.ORGAN: 88
+PROGRAM.ORGAN2: 56
+VOICING.ORGAN2: NOTE
+VELOCITY.ORGAN2: 72
+
+# The riff, guitar alone
+SECTION RIFF
+        | 1  &  2  &  3      &  4  &  | 1  &  2  &  3  &  4  &  |
+GUITAR  | G> -  x< G< Gsus4> -  G< x< | F> -  x< F< C> -  G> .  |
+END SECTION
+
+# The riff with the band
+SECTION RIFFBAND EXTENDS RIFF
+HH      | x  x  x  x  x  x  x  x  | x  x  x  x  x  x  x  o  |
+SNARE   | .  .  x  .  .  .  x  .  | .  .  x  .  .  .  x  g  |
+KICK    | x  .  .  x  x  .  .  .  | x  .  .  x  x  .  .  .  |
+BASS    | G1 -  .  G1 G1 -  G1 .  | F1 -  .  F1 C2 -  D2 .  |
+END SECTION
+
+# Verse: G | G | C | D C, with guitar fills
+SECTION VERSE
+        | 1  &  2  &  3  &  4  &  | 1  &  2  &  3      &  4  &  | 1  &  2  &  3  &  4  &  | 1  &  2  &  3  &  4  &  |
+HH      | x  x  x  x  x  x  x  x  | x  x  x  x  x      x  x  x  | x  x  x  x  x  x  x  x  | x  x  x  x  x  x  x  o  |
+SNARE   | .  .  x  .  .  .  x  .  | .  .  x  .  .      .  x  .  | .  .  x  .  .  .  x  .  | .  .  x  .  .  .  x  x  |
+KICK    | x  .  .  x  x  .  .  .  | x  .  .  x  x      .  .  .  | x  .  .  x  x  .  .  .  | x  .  .  x  x  .  x  .  |
+GUITAR  | G> -  x< G< .  G< x< G< | G> -  x< G< Gsus4> -  G< .  | C> -  x< C< .  C< x< C< | D> -  x< D< C> -  x< C< |
+GUITAR2 | .  .  .  .  .  .  .  .  | .  .  .  .  Bb3    B3 D4 .  | .  .  .  .  .  .  .  .  | .  .  .  .  G4 F4 D4 .  |
+BASS    | G1 -  .  G1 G1 -  B1 .  | G1 -  .  G1 G1     -  D2 .  | C2 -  .  C2 C2 -  E2 .  | D2 -  .  D2 C2 -  B1 .  |
+END SECTION
+
+# Chorus: C | G | C | D, horns on the hook, piano pounding eighths
+SECTION CHORUS
+        | 1   &  2   &  3  &  4  &  | 1   &  2  &  3  &  4  &  | 1   &  2   &  3  &  4  &  | 1   &  2  &  3  &  4  &  |
+HH      | x   x  o   x  x  x  o  x  | x   x  o  x  x  x  o  x  | x   x  o   x  x  x  o  x  | x   x  o  x  x  x  o  x  |
+SNARE   | .   .  X   .  .  .  X  .  | .   .  X  .  .  .  X  .  | .   .  X   .  .  .  X  .  | .   .  X  .  X  X  X  X  |
+KICK    | x   .  .   x  x  .  x  .  | x   .  .  x  x  .  x  .  | x   .  .   x  x  .  x  .  | x   .  .  x  x  .  .  .  |
+GUITAR  | C>! -  -   C< C> -  C< x< | G>! -  -  G< G> -  G< x< | C>! -  -   C< C> -  C< x< | D>! -  -  D< D> -  x< D< |
+PIANO   | C4' C' C'  C' C' C' C' C' | G3' G' G' G' G' G' G' G' | C4' C' C'  C' C' C' C' C' | D4' D' D' D' D' D' D' D' |
+ORGAN   | .   .  G3' .  A3 -  G3 .  | B3  -  -  -  D4 -  B3 .  | .   .  G3' .  A3 -  C4 .  | D4  -  -  -  -  -  .  .  |
+ORGAN2  | .   .  G4' .  A4 -  G4 .  | B4  -  -  -  D5 -  B4 .  | .   .  G4' .  A4 -  C5 .  | D5  -  -  -  -  -  .  .  |
+BASS    | C2  -  .   C2 C2 -  G1 .  | G1  -  .  G1 G1 -  B1 .  | C2  -  .   C2 C2 -  E2 .  | D2  -  -  -  D2 -  D2 .  |
+END SECTION
+
+# Sax solo over the riff changes, G minor pentatonic with a blue note
+SECTION SOLO
+VELOCITY.ORGAN: +8
+HH      | x x x x x x x x | x x x x x x x o | x x x x x x x x | x x x x x x x o | x x x x x x x x | x x x x x x x o | x x x x x x x x | x x x x x x x o |
+SNARE   | . . x . . . x . | . . x . . . x g | . . x . . . x . | . . x . . . x g | . . x . . . x . | . . x . . . x g | . . x . . . x . | . . x . x x X X |
+KICK    | x . . x x . . . | x . . x x . . . | x . . x x . . . | x . . x x . . . | x . . x x . . . | x . . x x . . . | x . . x x . . . | x . . x x . x . |
+GUITAR  | G> - x< G< Gsus4> - G< x< | F> - x< F< C> - G> . | G> - x< G< Gsus4> - G< x< | F> - x< F< C> - G> . | G> - x< G< Gsus4> - G< x< | F> - x< F< C> - G> . | G> - x< G< Gsus4> - G< x< | D> - x< D< D> - x< D< |
+PIANO   | G3' G' G' G' G' G' G' G' | F3' F' F' F' C4' C' C' C' | G3' G' G' G' G' G' G' G' | F3' F' F' F' C4' C' C' C' | G3' G' G' G' G' G' G' G' | F3' F' F' F' C4' C' C' C' | G3' G' G' G' G' G' G' G' | D4' D' D' D' D' D' D' D' |
+ORGAN   | D4 - - Bb3 C4 - D4 - | F4 - D4 - C4 - Bb3 G3 | . . G3 Bb3 C4 C#4 D4 - | - - . . F4 - G4 - | G4 - - - F4 D4 F4 D4 | C4 - Bb3 - G3 - F3 - | G3 - Bb3 - D4 - Bb3 - | C4 - - - D4 - - . |
+BASS    | G1 - . G1 G1 - G1 . | F1 - . F1 C2 - D2 . | G1 - . G1 G1 - G1 . | F1 - . F1 C2 - D2 . | G1 - . G1 G1 - G1 . | F1 - . F1 C2 - D2 . | G1 - . G1 G1 - G1 . | D2 - . D2 A1 - B1 . |
+END SECTION
+
+# One last riff, then the band hits G and holds it
+SECTION ENDING
+CRASH   | .  .  .  .  .      .  .  .  | x   .  .  .  .  .  .  .  |
+HH      | x  x  x  x  x      x  x  x  | .   .  .  .  .  .  .  .  |
+SNARE   | .  .  x  .  x      x  X  X  | X   .  .  .  .  .  .  .  |
+KICK    | x  .  .  x  x      .  .  .  | x   .  .  .  .  .  .  .  |
+GUITAR  | G> -  x< G< Gsus4> -  G< x< | G>! -  -  -  -  -  -  .  |
+PIANO   | G3' G' G' G' G'    G' G' G' | G3  -  -  -  -  -  -  .  |
+ORGAN   | .  .  .  .  .      .  .  .  | G3  -  -  -  -  -  -  .  |
+ORGAN2  | .  .  .  .  .      .  .  .  | G4  -  -  -  -  -  -  .  |
+BASS    | G1 -  .  G1 G1     -  G1 .  | G1  -  -  -  -  -  -  .  |
+END SECTION
+
+SECTION BLOCK = VERSE * 2, !CHORUS
+
+PLAY RIFF, !RIFFBAND * 2, BLOCK, RIFFBAND, BLOCK, !SOLO, !CHORUS * 2, !ENDING

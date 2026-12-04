@@ -1,0 +1,85 @@
+# When the Saints Go Marching In (traditional, public domain)
+# Small Dixieland band in C: trumpet melody, upright bass, piano, swung drums.
+BPM: 176
+SWING: 62
+
+# Upright bass in a two-feel
+PROGRAM.BASS: 32
+VELOCITY.BASS: 92
+
+# Piano comps on 2 and 4
+VELOCITY.PIANO: 58
+
+# Trumpet carries the melody (PIANO2 kind, single notes, GM 56 Trumpet)
+PROGRAM.PIANO2: 56
+VOICING.PIANO2: NOTE
+VELOCITY.PIANO2: 92
+
+VELOCITY.RIDE: 70
+VELOCITY.HH: 55
+
+# Two-bar vamp before the band comes in
+SECTION INTRO
+       | 1 & 2 & 3 & 4 & | 1 & 2 & 3 & 4 & |
+RIDE   | x . x x x . x x | x . x x x . x x |
+HH     | . . x . . . x . | . . x . . . x . |
+SNARE  | . . x . . g x . | . . x . x x X X |
+KICK   | x . . . x . . . | x . . . x . . . |
+BASS   | C2 - - - G1 - - - | G1 - - - D2 - B1 - |
+PIANO  | . . C4 . . . C4 . | . . G3 . . . G3 . |
+END SECTION
+
+# Bars 0-3: "Oh when the saints ... go marching in"   (C C C C)
+SECTION A1
+       | 1 & 2 & 3 & 4 & | 1 & 2 & 3 & 4 & | 1 & 2 & 3 & 4 & | 1 & 2 & 3 & 4 & |
+RIDE   | x . x x x . x x | x . x x x . x x | x . x x x . x x | x . x x x . x x |
+HH     | . . x . . . x . | . . x . . . x . | . . x . . . x . | . . x . . . x . |
+SNARE  | . . x . . g x . | . . x . . g x . | . . x . . g x . | . . x . . g x g |
+KICK   | x . . . x . . . | x . . . x . . . | x . . . x . . . | x . . . x . . . |
+BASS   | C2 - - - G1 - - - | C2 - - - G1 - - - | C2 - - - G1 - - - | C2 - E2 - G2 - E2 - |
+PIANO  | . . C4 . . . C4 . | . . C4 . . . C4 . | . . C4 . . . C4 . | . . C4 . . . C4 . |
+PIANO2 | . . C4 - E4 - F4 - | G4 - - - - - - . | . . C4 - E4 - F4 - | G4 - - - - - - . |
+END SECTION
+
+# Bars 4-7: "Oh when the saints go marching in"   (C C C G)
+SECTION A2 EXTENDS A1
+BASS   | C2 - - - G1 - - - | C2 - - - G1 - - - | C2 - - - G1 - - - | G1 - - - D2 - B1 - |
+PIANO  | . . C4 . . . C4 . | . . C4 . . . C4 . | . . C4 . . . C4 . | . . G3 . . . G3 . |
+PIANO2 | . . C4 - E4 - F4 - | G4 - - - E4 - - - | C4 - - - E4 - - - | D4 - - - - - - . |
+END SECTION
+
+# Bars 8-11: "Oh Lord I want to be in that number"   (G C C7 F)
+# asciiband can't write a dominant 7 (C7 means C in octave 7), so the bass's Bb implies it.
+SECTION A3 EXTENDS A1
+BASS   | G1 - - - D2 - - - | C2 - - - G1 - - - | C2 - - - Bb1 - - - | F1 - - - C2 - - - |
+PIANO  | . . G3 . . . G3 . | . . C4 . . . C4 . | . . C4 . . . C4 . | . . F3 . . . F3 . |
+PIANO2 | . . E4 - E4 - D4 - | C4 - - - - - E4 - | G4 - - - G4 - G4 - | F4 - - - - - - . |
+END SECTION
+
+# Bars 12-15: "When the saints go marching in"   (F C G C), with a snare fill
+SECTION A4 EXTENDS A1
+SNARE  | . . x . . g x . | . . x . . g x . | . . x . . g x . | . . x . x x X X |
+BASS   | F1 - - - C2 - A1 - | C2 - - - G1 - - - | G1 - - - D2 - - - | C2 - - - G1 - - - |
+PIANO  | . . F3 . . . F3 . | . . C4 . . . C4 . | . . G3 . . . G3 . | . . C4 . . . C4 . |
+PIANO2 | . . . . E4 - F4 - | G4 - - - E4 - - - | C4 - - - D4 - - - | C4 - - - - - . . |
+END SECTION
+
+# Final held chord, broadened
+SECTION ENDING
+BPM: -40
+CRASH  | x . . . . . . . |
+SNARE  | X . . . . . . . |
+KICK   | x . . . . . . . |
+BASS   | C2 - - - - - - . |
+PIANO  | C4 - - - - - - . |
+PIANO2 | C5 - - - - - - . |
+END SECTION
+
+SECTION CHORUS = A1, A2, A3, A4
+
+PLAY !INTRO, CHORUS
+
+# Second time through: trumpet and snare dig in
+VELOCITY.PIANO2: +12
+VELOCITY.SNARE: +8
+PLAY !CHORUS, ENDING
