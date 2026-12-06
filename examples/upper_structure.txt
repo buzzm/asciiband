@@ -1,0 +1,150 @@
+# UPPER STRUCTURE -- a fusion study for bass, drums and keyboards.
+#
+# The chord vocabulary stops at sevenths, so the extended harmony comes from
+# UPPER-STRUCTURE voicings: the left hand (PIANO2) plays a plain seventh chord
+# and the right hand (PIANO) plays a triad or maj7 on top of it. Together:
+#
+#   left hand    right hand    sounds as
+#   D3m7         F4maj7        Dm9            (F A C E = b3 5 b7 9)
+#   Bb2maj7      C4            Bbmaj13#11     (C E G   = 9 #11 13)
+#   Eb3maj7      F4            Ebmaj7#11      (F A C   = 9 #11 13)
+#   A2dom7       F4aug         A7b13          (F A C#)
+#   A2dom7       C4            A7#9           (C E G   = #9 5 b7)
+#   A2dom7       Eb4           A7b9b5         (Eb G Bb, a tritone-sub colour)
+#
+# Form: INTRO (lydian Rhodes arpeggios over a pad), HEAD (16th-note groove),
+# B (a 7/8 bridge: synth-brass stabs, Rhodes runs), BREAK (slap bass and
+# clavinet), SOLO (sawtooth lead over the head changes), B, HEAD, END.
+#
+# Keyboards:  PIANO   Rhodes, right hand: stabs, and runs in NOTE voicing
+#             PIANO2  Rhodes, left hand: shells (clavinet in the BREAK)
+#             ORGAN   warm pad, synth brass in the bridge
+#             ORGAN2  sawtooth lead
+
+BPM: 100
+GRID: 1/16
+SWING: 54
+
+PROGRAM.BASS: 35
+PROGRAM.PIANO: 4
+PROGRAM.PIANO2: 4
+PROGRAM.ORGAN: 89
+PROGRAM.ORGAN2: 81
+VOICING.ORGAN2: NOTE
+
+VELOCITY.PIANO: 82
+VELOCITY.PIANO2: 60
+VELOCITY.ORGAN: 64
+VELOCITY.ORGAN2: 90
+VELOCITY.HH: 58
+
+# ---------------------------------------------------------------------------
+SECTION INTRO
+GRID: 1/8
+VOICING.PIANO: NOTE
+VELOCITY.PIANO: -12
+#        Ebmaj7#11                 Dm9                       Bbmaj7#11                 A7alt
+         | 1  &  2  &  3  &  4  & | 1  &  2  &  3  &  4  & | 1  &  2  &  3  &  4  & | 1  &  2  &  3  &  4  & |
+ORGAN    | Eb3maj7 - - - - - - -  | D3m7 - - - - - - -     | Bb2maj7 - - - - - - -  | A2dom7 - - - - - - .   |
+PIANO    | F4 A4 C5 D5 G5 D5 C5 A4 | F4 A4 C5 E5 A5 E5 C5 A4 | D4 F4 A4 C5 E5 C5 A4 F4 | C#4 F4 A4 C5 Eb5 C5 A4 . |
+BASS     | Eb2 - - - - - - -      | D2 - - - - - - -       | Bb1 - - - - - - -      | A1 - - - - - - .       |
+RIDE     | .  .  .  .  .  .  .  . | .  .  .  .  .  .  .  . | x  .  x  .  x  .  x  . | x  .  x  .  x  .  .  . |
+SNARE    | .  .  .  .  .  .  .  . | .  .  .  .  .  .  .  . | .  .  .  .  .  .  .  . | .  .  .  .  .  .  d  X |
+KICK     | x  .  .  .  .  .  .  . | x  .  .  .  .  .  .  . | x  .  .  .  .  .  .  . | x  .  .  .  .  .  .  x |
+END SECTION
+
+# ---------------------------------------------------------------------------
+# The head: Dm9 | Dm9 | Bbmaj13#11 | A7b13 -> A7#9
+SECTION A1
+#        Dm9                              Dm9                              Bbmaj13#11                        A7alt
+         | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a |
+PIANO    | .  .  F4maj7' .  .  .  F4maj7 -  .  .  .  F4maj7' .  .  .  .  | .  .  F4maj7' .  .  .  F4maj7' .  .  F4maj7 -  -  .  .  C4! -  | -  -  .  C4' .  .  C4 -  .  .  .  C4' .  .  F4aug -  | -  -  .  F4aug' .  .  C4' .  .  F4aug -  -  .  .  .  .  |
+PIANO2   | D3m7 - - - - - - - - - - - - - .  .  | D3m7 - - - - - - - - - - - - - .  .  | Bb2maj7 - - - - - - - - - - - - - .  .  | A2dom7 - - - - - - - - - - - - - .  .  |
+BASS     | D2 -  -  D2' .  .  A1 .  C2 -  D2 .  .  F2 E2 C2 | D2 -  .  D2 .  .  A1 C2 .  D2 -  .  F2 G2 A2 C3 | Bb1 - -  Bb1' . .  F2 .  Bb1 - . A1 .  .  F1 .  | A1 -  -  A1' .  .  E2 .  G2 -  .  E2 C#2 . A1 .  |
+HH       | X  x  x  x  X  x  o  x  X  x  x  x  X  x  o  x  | X  x  x  x  X  x  o  x  X  x  x  x  X  x  o  x  | X  x  x  x  X  x  o  x  X  x  x  x  X  x  o  x  | X  x  x  x  X  x  o  x  X  x  .  .  .  .  .  .  |
+SNARE    | .  .  .  g  x  .  .  g  .  g  .  .  x  .  .  g  | .  .  .  g  x  .  .  g  .  g  .  .  x  .  .  g  | .  .  .  g  x  .  .  g  .  g  .  .  x  .  .  g  | .  .  .  g  x  .  .  g  .  g  x  x  .  .  .  .  |
+HITOM    | .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  | .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  | .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  | .  .  .  .  .  .  .  .  .  .  .  .  x  x  .  .  |
+MIDTOM   | .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  | .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  | .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  | .  .  .  .  .  .  .  .  .  .  .  .  .  .  x  .  |
+FLRTOM   | .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  | .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  | .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  | .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  X  |
+KICK     | x  .  .  x  .  .  x  .  .  .  x  .  .  .  .  .  | x  .  .  x  .  .  x  .  .  .  x  .  .  .  .  .  | x  .  .  x  .  .  x  .  .  .  x  .  .  .  .  .  | x  .  .  x  .  .  x  .  .  .  .  .  .  .  .  x  |
+END SECTION
+
+# Second half of the head: Dm9 | Dm9 | Ebmaj7#11 | A7b9b5 -> A7#9 -> A7b13
+SECTION A2 EXTENDS A1
+PIANO    | .  .  F4maj7' .  .  .  F4maj7 -  .  .  .  F4maj7' .  .  .  .  | .  .  F4maj7' .  .  .  F4maj7' .  .  F4maj7 -  -  .  .  F4! -  | -  -  .  F4' .  .  F4 -  .  .  .  F4' .  .  Eb4 -  | -  -  .  Eb4' .  .  C4' .  .  F4aug -  -  .  .  .  .  |
+PIANO2   | D3m7 - - - - - - - - - - - - - .  .  | D3m7 - - - - - - - - - - - - - .  .  | Eb3maj7 - - - - - - - - - - - - - .  .  | A2dom7 - - - - - - - - - - - - - .  .  |
+BASS     | D2 -  -  D2' .  .  A1 .  C2 -  D2 .  .  F2 E2 C2 | D2 -  .  D2 .  .  A1 C2 .  D2 -  .  F2 G2 A2 C3 | Eb2 - -  Eb2' . .  Bb1 . Eb2 - . D2 .  .  Bb1 . | A1 -  .  A1 .  G1 .  A1 .  .  A2 .  G2 E2 C#2 A1 |
+END SECTION
+
+SECTION HEAD = !A1, A2
+
+# ---------------------------------------------------------------------------
+# Bridge in 7/8, grouped 2+2+3 (4+4+6 sixteenths): Gm9 | Gm9 | Ebmaj7#11 | Fmaj9 -> A7b13
+# The right hand switches to single notes for runs; synth brass takes the chords.
+SECTION B
+TIME: 7/8
+PROGRAM.ORGAN: 62
+VELOCITY.ORGAN: 92
+VOICING.PIANO: NOTE
+VELOCITY.PIANO: -18
+#        Gm9 (Bbmaj7 over G)                       Gm9                                          Ebmaj7#11 (F over Eb)                          Fmaj9 (C over F) -> A7b13
+         | 1  e  &  a  2  e  &  a  3  e  &  a  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  &  a  |
+ORGAN    | Bb4maj7' . . . Bb4maj7' . . . Bb4maj7! - - . . . | Bb4maj7' . . . Bb4maj7' . . . Bb4maj7 . C5' . D4m7! . | F4! . . . F4' . . . F4! - - . . . | C4' . . . C4' . . . F4aug! - - - - . |
+PIANO    | D5 F5 A5 Bb5 A5 F5 D5 Bb4 A4 Bb4 D5 F5 A5 C6 | D6 C6 A5 F5 D5 C5 A4 F4 G4 A4 Bb4 C5 D5 F5 | G5 A5 Bb5 D6 C6 A5 G5 F5 D5 Eb5 F5 G5 A5 Bb5 | C6 A5 G5 F5 E5 C5 A4 G4 F4 A4 C#5 E5 F5 G5 |
+BASS     | G1 -  G2 .  F2 .  D2 .  G1 -  .  Bb1 C2 D2 | G1 -  G2 .  F2 .  D2 .  G1 -  .  Bb1 C2 D2 | Eb2 - Eb2 . D2 .  Bb1 . Eb2 - . F2 G2 Bb2 | F1 -  F2 .  E2 .  C2 .  A1 -  .  C#2 E2 G2 |
+HH       | X  x  x  x  X  x  x  x  X  x  x  x  x  x  | X  x  x  x  X  x  x  x  X  x  x  x  x  x  | X  x  x  x  X  x  x  x  X  x  x  x  x  x  | X  x  x  x  X  x  x  x  .  .  .  .  .  .  |
+SNARE    | .  .  .  .  x  .  .  g  .  .  g  .  x  .  | .  .  .  .  x  .  .  g  .  .  g  .  x  .  | .  .  .  .  x  .  .  g  .  .  g  .  x  .  | .  .  .  .  x  .  .  g  .  .  .  .  .  .  |
+HITOM    | .  .  .  .  .  .  .  .  .  .  .  .  .  .  | .  .  .  .  .  .  .  .  .  .  .  .  .  .  | .  .  .  .  .  .  .  .  .  .  .  .  .  .  | .  .  .  .  .  .  .  .  x  x  .  .  .  .  |
+MIDTOM   | .  .  .  .  .  .  .  .  .  .  .  .  .  .  | .  .  .  .  .  .  .  .  .  .  .  .  .  .  | .  .  .  .  .  .  .  .  .  .  .  .  .  .  | .  .  .  .  .  .  .  .  .  .  x  x  .  .  |
+FLRTOM   | .  .  .  .  .  .  .  .  .  .  .  .  .  .  | .  .  .  .  .  .  .  .  .  .  .  .  .  .  | .  .  .  .  .  .  .  .  .  .  .  .  .  .  | .  .  .  .  .  .  .  .  .  .  .  .  x  X  |
+KICK     | x  .  .  x  .  .  .  .  x  .  .  x  .  .  | x  .  .  x  .  .  .  .  x  .  .  x  .  .  | x  .  .  x  .  .  .  .  x  .  .  x  .  .  | x  .  .  x  .  .  .  .  .  .  .  .  x  .  |
+END SECTION
+
+# ---------------------------------------------------------------------------
+# Breakdown on Dm: slap bass with dead notes, clavinet upper structures
+# (Fmaj7 and Cmaj7 over D = Dm9 and D13sus).
+SECTION BREAK
+PROGRAM.BASS: 36
+PROGRAM.PIANO2: 7
+VELOCITY.PIANO2: 78
+         | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  |
+PIANO2   | .  F4maj7' . F4maj7' . . F4maj7' . . F4maj7' . . C4maj7' . F4maj7' . | . F4maj7' . F4maj7' . . F4maj7' . . F4maj7' . . C4maj7' . C4maj7' . |
+BASS     | D2! x  D3' x  .  x  D2 x  C3' .  D2! x  F2 G2 x  A2 | D2! x  D3' x  .  x  D2 x  C3' .  D2! x  A1 C2 D2 x  |
+HH       | x  .  x  .  x  .  x  .  x  .  x  .  x  .  x  .  | x  .  x  .  x  .  x  .  x  .  x  .  x  .  x  .  |
+SNARE    | .  .  .  .  X  .  .  g  .  g  .  .  X  .  .  g  | .  .  .  .  X  .  .  g  .  g  .  .  X  .  f  F  |
+KICK     | x  .  .  .  .  .  x  .  .  .  x  .  .  .  .  .  | x  .  .  .  .  .  x  .  .  .  x  .  .  .  .  .  |
+END SECTION
+
+# ---------------------------------------------------------------------------
+# Solo: sawtooth lead over the head changes. Rhodes comps softer, the drummer
+# moves to the ride with the hi-hat foot on 2 and 4.
+SECTION SOLO1 EXTENDS A1
+VELOCITY.PIANO: -12
+ORGAN2   | A4 -  -  -  C5 -  D5 -  .  .  F5 E5 D5 -  C5 A4 | D5 -  -  -  -  -  -  -  .  .  A5 -  G5 F5 E5 D5 | E5 -  -  -  D5 -  C5 -  E5 -  G5 -  A5 -  -  -  | G5 F5 Eb5 C#5 C5 Bb4 A4 G4 F4 - - - E4 - - . |
+HH       | .  .  .  .  x  .  .  .  .  .  .  .  x  .  .  .  | .  .  .  .  x  .  .  .  .  .  .  .  x  .  .  .  | .  .  .  .  x  .  .  .  .  .  .  .  x  .  .  .  | .  .  .  .  x  .  .  .  .  .  .  .  .  .  .  .  |
+RIDE     | X  .  x  x  X  .  x  x  X  .  x  x  X  .  x  x  | X  .  x  x  X  .  x  x  X  .  x  x  X  .  x  x  | X  .  x  x  X  .  x  x  X  .  x  x  X  .  x  x  | X  .  x  x  X  .  x  x  X  .  .  .  .  .  .  .  |
+END SECTION
+
+SECTION SOLO2 EXTENDS A2
+VELOCITY.PIANO: -12
+ORGAN2   | D5 -  F5 -  A5 -  C6 -  .  A5 C6 D6 -  -  C6 A5 | G5 -  -  F5 -  -  E5 -  D5 -  C5 -  A4 -  -  -  | G5 -  A5 -  Bb5 - D6 -  C6 -  A5 -  G5 -  F5 -  | Eb5 - - - C#5 - - - Bb4 - G4 - A4 - - - |
+HH       | .  .  .  .  x  .  .  .  .  .  .  .  x  .  .  .  | .  .  .  .  x  .  .  .  .  .  .  .  x  .  .  .  | .  .  .  .  x  .  .  .  .  .  .  .  x  .  .  .  | .  .  .  .  x  .  .  .  .  .  .  .  .  .  .  .  |
+RIDE     | X  .  x  x  X  .  x  x  X  .  x  x  X  .  x  x  | X  .  x  x  X  .  x  x  X  .  x  x  X  .  x  x  | X  .  x  x  X  .  x  x  X  .  x  x  X  .  x  x  | X  .  x  x  X  .  x  x  X  .  .  .  .  .  .  .  |
+END SECTION
+
+SECTION SOLO = !SOLO1, SOLO2
+
+# ---------------------------------------------------------------------------
+# Last chord: Dm9 with the lead on top, left to ring.
+SECTION END
+GRID: 1/8
+         | 1  &  2  &  3  &  4  & |
+PIANO    | F4maj7! - - - - - - -  |
+PIANO2   | D3m7 - - - - - - -     |
+ORGAN    | D3m7 - - - - - - -     |
+ORGAN2   | E5 - - - - - - -       |
+BASS     | D2! - - - - - - -      |
+KICK     | x  .  .  .  .  .  .  . |
+END SECTION
+
+PLAY !INTRO, HEAD * 2, !B, B, !BREAK, SOLO * 2, !B, HEAD, !END
