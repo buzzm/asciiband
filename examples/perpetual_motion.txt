@@ -1,0 +1,130 @@
+# PERPETUAL MOTION -- an original piece in an early-70s English prog style.
+# The bass is a lead instrument, and the piece moves through three roles:
+#
+#   ROOTS    The bass hammers picked eighths on a pedal (A, then E) while
+#            the chords change on top. The organ spells the chords as slash
+#            chords over the pedal (G3/A, D3/A, Em7/A, D/E, C/E); the
+#            guitar strums the same chords as plain triads.
+#   SONG     The harmony gets simpler and firmer: one chord a bar (D A Bm G
+#            D A G E), organ held, guitar strummed on the beat. Now the bass
+#            is the one that moves: arpeggios, octave leaps, scale runs.
+#   UNISON   Organ and guitar play one 16th-note melody, note for note,
+#   HARMONY  then (EXTENDS UNISON) the guitar moves to a harmony a diatonic
+#            third below (sixths and fourths over the E bar). Underneath,
+#            the bass and drums lay down a syncopated 16th-note floor over A
+#            G D E.
+#   DRONE    The harmony again over a quiet Asus2 organ drone, ride cymbal
+#            instead of hi-hat.
+#   FLASH    The same changes and drone with more flash: 16th-note runs,
+#            octave bass, ride bell, ghost notes, and a band-wide drum
+#            figure to finish on beats 3 and 4 of the last bar. Back to ROOTS.
+#
+# Tracks: BASS    picked bass
+#         ORGAN   drawbar organ: chords, then the melody (VOICING NOTE)
+#         GUITAR  overdriven guitar: triads, then the melody / harmony
+#         ORGAN2  a second, quiet organ for the drones
+# % repeats the bar before it.
+
+BPM: 132
+GRID: 1/8
+
+PROGRAM.BASS: 34
+VELOCITY.BASS: 104
+PROGRAM.ORGAN: 16
+VELOCITY.ORGAN: 72
+PROGRAM.GUITAR: 29
+VOICING.GUITAR: TRIAD
+VELOCITY.GUITAR: 74
+STRUM.GUITAR: 8
+PROGRAM.ORGAN2: 16
+VELOCITY.ORGAN2: 44
+
+# ---------------------------------------------------------------------------
+# Pedal bass, moving chords.
+SECTION ROOTS
+#        A                         G over A                  D over A                  Em7 over A                E                         D over E                  C over E                  E7sus4 -> E
+         | 1  &  2  &  3  &  4  &  | 1  &  2  &  3  &  4  &  | 1  &  2  &  3  &  4  &  | 1  &  2  &  3  &  4  &  | 1  &  2  &  3  &  4  &  | 1  &  2  &  3  &  4  &  | 1  &  2  &  3  &  4  &  | 1  &  2  &  3  &  4  &  |
+ORGAN    | A3 - - - - - - -          | G3/A - - - - - - -        | D3/A - - - - - - -        | E3m7/A - - - - - - .      | E3 - - - - - - -          | D3/E - - - - - - -        | C3/E - - - - - - -        | E3dom7sus4 - - - E3 - - . |
+GUITAR   | A4>! - . A4<' . A4> - .   | G4>! - . G4<' . G4> - .   | D4>! - . D4<' . D4> - .   | E4m>! - . E4m<' . E4m> - . | E4>! - . E4<' . E4> - .   | D4>! - . D4<' . D4> - .   | C4>! - . C4<' . C4> - .   | E4sus4>! - - - E4>! - E4<' . |
+BASS     | A1! A A A! A A A A        | %                         | %                         | A1! A A A B1 C#2 D2 D#2   | E1! E E E! E E E E        | %                         | %                         | E1! E E E F#1 G#1 A1 C#2  |
+HH       | x  x  x  x  x  x  x  x    | %                         | %                         | %                         | %                         | %                         | %                         | x  x  x  x  .  .  .  .    |
+SNARE    | .  .  x  .  .  .  x  .    | %                         | %                         | .  .  x  .  .  .  x  g    | .  .  x  .  .  .  x  .    | %                         | %                         | .  .  x  .  x  x  X  X    |
+KICK     | x  .  .  x  x  .  .  .    | %                         | %                         | %                         | %                         | %                         | %                         | x  .  .  x  x  .  .  .    |
+END SECTION
+
+# ---------------------------------------------------------------------------
+# Firm chords, melodic bass.
+SECTION SONG
+#        D                         A                         Bm                        G                         D                         A                         G                         E
+         | 1  &  2  &  3  &  4  &  | 1  &  2  &  3  &  4  &  | 1  &  2  &  3  &  4  &  | 1  &  2  &  3  &  4  &  | 1  &  2  &  3  &  4  &  | 1  &  2  &  3  &  4  &  | 1  &  2  &  3  &  4  &  | 1  &  2  &  3  &  4  &  |
+ORGAN    | D3 - - - - - - -          | A3 - - - - - - -          | B3m - - - - - - -         | G3 - - - - - - -          | D3 - - - - - - -          | A3 - - - - - - -          | G3 - - - - - - -          | E3 - - - - - - .          |
+GUITAR   | D4>! - - - D4> - D4< -    | A4>! - - - A4> - A4< -    | B3m>! - - - B3m> - B3m< - | G4>! - - - G4> - G4< -    | D4>! - - - D4> - D4< -    | A4>! - - - A4> - A4< -    | G4>! - - - G4> - G4< -    | E4>! - - - E4> - E4<' .   |
+BASS     | D2! - F#2 A2 D3 - C#3 A2  | A1! - C#2 E2 A2 G#2 E2 C#2 | B1! - D2 F#2 B2 A2 F#2 D2 | G1! - D2 G2 B2 A2 G2 F#2  | D2! - A2 - F#2 E2 D2 C#2  | A1! - E2 A2 C#3 B2 A2 G#2 | G2! - F#2 E2 D2 B1 G1 A1  | E1! - B1 E2 G#2 E2 F#2 G#2 |
+RIDE     | x  x  x  x  x  x  x  x    | %                         | %                         | %                         | %                         | %                         | %                         | x  x  x  x  .  .  .  .    |
+SNARE    | .  .  x  .  .  .  x  .    | %                         | %                         | %                         | %                         | %                         | %                         | .  .  x  .  f  .  F  F    |
+KICK     | x  .  .  x  x  .  .  .    | %                         | %                         | %                         | %                         | %                         | %                         | x  .  .  x  .  x  .  .    |
+END SECTION
+
+# ---------------------------------------------------------------------------
+# Organ and guitar in unison over a 16th-note floor.
+SECTION UNISON
+GRID: 1/16
+VOICING.ORGAN: NOTE
+VOICING.GUITAR: NOTE
+VELOCITY.ORGAN: +8
+#        A                                                G                                                D                                                E
+         | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  |
+ORGAN    | A4 -  .  C#5 E5 - .  A5 -  -  G#5 - E5 -  C#5 .  | B4 -  .  D5 G5 -  .  B5 -  -  A5 -  G5 -  D5 .  | F#5 - -  E5 D5 -  A4 -  F#4 - A4 -  D5 -  E5 -  | E5 -  -  -  G#5 - -  -  B5 -  -  -  A5 G#5 F#5 E5 |
+GUITAR   | A4 -  .  C#5 E5 - .  A5 -  -  G#5 - E5 -  C#5 .  | B4 -  .  D5 G5 -  .  B5 -  -  A5 -  G5 -  D5 .  | F#5 - -  E5 D5 -  A4 -  F#4 - A4 -  D5 -  E5 -  | E5 -  -  -  G#5 - -  -  B5 -  -  -  A5 G#5 F#5 E5 |
+BASS     | A1 -  .  A1 .  E2 .  G2 .  .  A2 .  G2 E2 .  C#2 | G1 -  .  G1 .  D2 .  F2 .  .  G2 .  F2 D2 .  B1  | D2 -  .  D2 .  A2 .  C3 .  .  D3 .  C3 A2 .  F#2 | E2 -  .  E2 .  B2 .  D3 .  .  E3 .  D3 B2 .  G#1 |
+HH       | x  .  x  .  x  .  x  x  x  .  x  .  x  .  x  .  | %                                               | %                                               | x  .  x  .  x  .  x  x  x  .  x  .  o  .  x  .  |
+SNARE    | .  .  .  .  X  .  .  g  .  g  .  .  X  .  .  .  | %                                               | %                                               | .  .  .  .  X  .  .  g  .  g  .  .  X  .  g  g  |
+KICK     | x  .  .  x  .  .  x  .  .  .  x  .  .  x  .  .  | %                                               | %                                               | %                                               |
+END SECTION
+
+# The same melody, the guitar now a third below.
+SECTION HARMONY EXTENDS UNISON
+GUITAR   | F#4 - .  A4 C#5 - .  F#5 -  -  E5 -  C#5 - A4 .  | G4 -  .  B4 E5 -  .  G5 -  -  F#5 - E5 -  B4 .  | D5 -  -  C#5 B4 - F#4 - D4 -  F#4 - B4 -  C#5 - | B4 -  -  -  E5 -  -  -  G#5 - -  -  F#5 E5 D5 B4 |
+SNARE    | .  .  .  .  X  .  .  g  .  g  .  .  X  .  .  .  | %                                               | %                                               | .  .  .  .  X  .  .  g  X  .  X  X  X  X  X  X  |
+END SECTION
+
+# The harmony again, now over a quiet organ drone, with ride instead of hi-hat.
+# Asus2 (A B E) fits every bar of the floor: A, G (6 9), D (5 6 9), E (sus4).
+SECTION DRONE EXTENDS HARMONY
+ORGAN2   | A3sus2 - - - - - - - - - - - - - - -          | -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  | -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  | -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  |
+HH       | .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  | %                                               | %                                               | %                                               |
+RIDE     | x  .  x  .  x  .  x  x  x  .  x  .  x  .  x  .  | %                                               | %                                               | %                                               |
+END SECTION
+
+# ---------------------------------------------------------------------------
+# The same changes and drone with more flash: the melody breaks into 16th
+# runs (guitar still a third below), the bass doubles its notes in octaves,
+# the ride gets bell accents and the snare ghost notes. Bar 4 ends with the
+# whole band on the drum figure on beats 3 and 4: flam, ghost, toms, a drag,
+# and a last floor-tom/snare hit.
+SECTION FLASH EXTENDS DRONE
+#        A                                                G                                                D                                                E
+         | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  |
+ORGAN    | A4 -  C#5 E5 A5 - G#5 A5 B5 -  A5 G#5 E5 - C#5 E5 | B4 -  D5 G5 B5 -  A5 B5 D6 -  B5 A5 G5 -  D5 G5 | F#5 - E5 D5 A4 -  D5 F#5 A5 - F#5 E5 D5 - E5 F#5 | E5 -  G#5 B5 E6 - D6 B5 G#5! . . G#5!' . . E5! - |
+GUITAR   | F#4 - A4 C#5 F#5 - E5 F#5 G#5 - F#5 E5 C#5 - A4 C#5 | G4 - B4 E5 G5 -  F#5 G5 B5 - G5 F#5 E5 - B4 E5 | D5 -  C#5 B4 F#4 - B4 D5 F#5 - D5 C#5 B4 - C#5 D5 | B4 -  E5 G#5 B5 - B5 G#5 E5! . . E5!' . .  B4! - |
+BASS     | A1 -  A2 A1 .  E2 G2 A2 .  A1 A2 .  G2 E2 D2 C#2 | G1 -  G2 G1 .  D2 F2 G2 .  G1 G2 .  F2 D2 C2 B1  | D2 -  D3 D2 .  A2 C3 D3 .  D2 D3 .  C3 A2 G2 F#2 | E2 -  E3 E2 .  B2 D3 E3 E2! . . E2!' . .  E1! -  |
+RIDE     | X  .  x  x  X  .  x  .  X  .  x  x  X  .  x  .  | %                                               | %                                               | X  .  x  x  X  .  x  .  .  .  .  .  .  .  .  .  |
+SNARE    | .  g  .  g  X  .  g  .  .  g  .  g  X  .  g  g  | .  g  .  g  X  .  g  .  .  g  .  g  X  .  .  .  | .  g  .  g  X  .  g  .  .  g  .  g  X  .  g  g  | .  g  .  g  X  .  g  .  F  g  .  D  .  .  X  .  |
+HITOM    | .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  | .  .  .  .  .  .  .  .  .  .  .  .  .  .  X  x  | .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  | .  .  .  .  .  .  .  .  .  .  X  .  .  .  .  .  |
+MIDTOM   | .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  | .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  | .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  | .  .  .  .  .  .  .  .  .  .  .  .  X  x  .  .  |
+FLRTOM   | .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  | .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  | .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  | .  .  .  .  .  .  .  .  .  .  .  .  .  .  X  X  |
+KICK     | x  .  .  x  .  .  x  .  .  x  x  .  .  x  .  .  | %                                               | %                                               | x  .  .  x  .  .  x  .  x  .  .  x  .  .  x  x  |
+END SECTION
+
+# ---------------------------------------------------------------------------
+SECTION END
+         | 1  &  2  &  3  &  4  &  | 1  &  2  &  3  &  4  &  |
+ORGAN    | A3 - - - - - - -          | -  -  -  -  -  -  -  .    |
+GUITAR   | A4>! - - - - - - -        | -  -  -  -  -  -  -  .    |
+BASS     | A1! - - - - - - -         | -  -  -  -  -  -  -  .    |
+KICK     | x  .  .  .  .  .  .  .    | .  .  .  .  .  .  .  .    |
+END SECTION
+
+SECTION CYCLE = !ROOTS, !SONG, !UNISON, HARMONY, !DRONE, FLASH
+
+PLAY CYCLE * 2, !END
