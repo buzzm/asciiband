@@ -11,35 +11,44 @@
 #
 #   PLAY !GROOVE * 6 & RIFF * 8     12 bars of 4/4 against 32 of 3/8
 #
-# Tracks: BASS, drums (4/4)    GUITAR, ORGAN (3/8)
+# Tracks: BASS, drums, GUITAR2 (4/4)    GUITAR, ORGAN (3/8)
+# GUITAR2, an overdriven guitar holding E for a bar then G and A for two
+# beats each, spells out the 4/4 so the riff cannot fold onto it.
 
 BPM: 116
 GRID: 1/16
 
 PROGRAM.GUITAR: 27
 VOICING.GUITAR: NOTE
-VELOCITY.GUITAR: 82
+VELOCITY.GUITAR: 72
 VELOCITY.ORGAN: 60
 VELOCITY.BASS: 100
+PROGRAM.GUITAR2: 29
+VOICING.GUITAR2: NOTE
+VELOCITY.GUITAR2: 45
 
 # ---------------------------------------------------------------------------
 # The band, in 4/4.
-SECTION GROOVE
-         | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  |
+
+SECTION INTRO
+
 BASS     | E1 -  .  E2 .  .  D2 .  E1 -  .  .  G1 .  A1 B1 | E1 -  .  E2 .  .  D2 .  E1 -  .  .  B1 .  D2 .  |
 HH       | x  .  x  .  x  .  x  .  x  .  x  .  x  .  x  .  | x  .  x  .  x  .  x  .  x  .  x  .  x  .  o  .  |
 SNARE    | .  .  .  .  X  .  .  g  .  .  .  .  X  .  .  .  | .  .  .  .  X  .  .  g  .  g  .  .  X  .  .  g  |
 KICK     | x  .  .  .  .  .  x  .  .  .  x  .  .  .  .  .  | x  .  .  .  .  .  x  .  .  x  .  .  .  .  .  .  |
 END SECTION
 
+SECTION GROOVE EXTENDS INTRO
+GUITAR2  | E5 - - - - - - - - - - - - - - -              | G5 - - - - - - - A5 - - - - - - .   |
+END SECTION
+
 # ---------------------------------------------------------------------------
 # The riff, in 3/8: four bars, Em Em D C.
 SECTION RIFF
 TIME: 3/8
-         | 1  e  &  a  2  e  | 1  e  &  a  2  e  | 1  e  &  a  2  e  | 1  e  &  a  2  e  |
-#GUITAR   | E4! B4 D5 B4 G4 B4 | %                 | D4! A4 C5 A4 F#4 A4 | C4! G4 B4 G4 E4 G4 |
+
 GUITAR   | E4! - D5 - G4 - | %                 | D4! A4 C5 A4 F#4 A4 | C4! G4 B4 G4 E4 G4 |
-ORGAN    | E3m - - - - -      | -  -  -  -  -  .  | D3 - - - - .       | C3 - - - - .       |
+ORGAN    | E3m - - - - -   | -  -  -  -  -  .  | D3 - - - - .       | C3 - - - - .       |
 END SECTION
 
 # ---------------------------------------------------------------------------
@@ -51,5 +60,13 @@ BASS     | E1! - - - - - - - - - - - - - - .               |
 KICK     | x  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  |
 END SECTION
 
-# Two bars of the band alone, then the riff over it, then the end.
-PLAY !GROOVE, !GROOVE * 6 & RIFF * 8, !END
+#  Some INTRO and GROOVE to establish the 4/4, then layer 3/8 RIFF on top!
+#  Why 6 and 8: both parts must end together, on a downbeat of both. Count
+#  in eighth notes, the pulse they share:
+#    GROOVE is 2 bars of 4/4 = 16 eighths;  * 6 = 96 eighths = 12 bars
+#    RIFF   is 4 bars of 3/8 = 12 eighths;  * 8 = 96 eighths = 32 bars
+#  The bar lines meet every 24 eighths (3 bars of 4/4, 8 of 3/8), but the
+#  two-bar GROOVE and four-bar RIFF patterns both restart only every 48
+#  (GROOVE * 3 & RIFF * 4). 6 and 8 is that twice, so END lands on a
+#  downbeat where both parts finish their last pattern.
+PLAY INTRO * 2, !GROOVE * 2, !GROOVE * 6 & RIFF * 8, !END
