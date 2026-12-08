@@ -141,11 +141,12 @@ END SECTION
 SECTION OUTRO
 TIME: 4/4
 GRID: 1/8
-RIDE   | x . x . x . x . | x . x . x . x . |
-SNARE  | . . x . . . x . | . . x . . . x . |
-KICK   | x . . . x . . . | x . . . x g . . |
+RIDE   | x . x . x . x . | % | % | % |
+SNARE  | . . x . . . x . | % | % | % |
+KICK   | x . . . x . . . | x . . . x g . . | x . . . x . . . | x . . . x g . . |
 # A little extra tap on B1 second time around...
-BASS   | B1 - D2 - B1 - D2 - | B1 - D2 - B1 x D2 - |
+BASS   | B1 - D2 - B1 - D2 - | B1 - D2 - B1 x D2 - | B1 - D2 - B1 - D2 - | B1 - D2 - B1 x D2 - |
+PIANO  | . . D4 - D4 . . . | % | % | . . D4 - D4 E' . . |
 END SECTION
 
 
@@ -157,12 +158,13 @@ SECTION VERSE = !FOURBAR, FOURBAR
 
 SECTION CHORUS = C1,C2
 
-SECTION SOLOFRAG = SOLO1 * 8, SOLO2 * 4, SOLO1 * 4, SOLO3 * 2, SOLO4
+SECTION SOLOFRAG = !SOLO1, SOLO1 * 7, SOLO2 * 4, SOLO1 * 4, SOLO3 * 2, SOLO4
 
 #SECTION FULLSOLO = SOLOFRAG * 3
 SECTION FULLSOLO = SOLOFRAG
 
 ##   PLAY
+
 PLAY FULLINTRO
 
 PLAY VERSE, CHORUS
@@ -173,7 +175,7 @@ PLAY BAR1A, BAR1B
 PLAY VERSE, CHORUS
 
 # Pick up the pace:
-BPM: +10
+BPM: +8
 PLAY PRESOLO
 
 # ... and a little more:
@@ -181,8 +183,8 @@ BPM: +2
 PLAY FULLSOLO
 # back off slightly:
 BPM: -8 
-PLAY BAR1A, BAR1B
+PLAY !BAR1A, BAR1B
 
 PLAY VERSE, CHORUS
 
-PLAY OUTRO * 8
+PLAY OUTRO * 4
