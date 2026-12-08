@@ -1,12 +1,6 @@
-# MELTDOWN -- a transcription of examples/Meltdown.mp3 (live, May 6, 1983),
-# starting at 1:00 (the first minute is freeform guitar). Key of E.
-# Drums, distortion guitar (GUITAR, plus GUITAR3 for the riff's low roots),
-# semi-clean rhythm guitar (GUITAR2), bass.
+#  Meltdown
+#  Written and composed by Howard Stearns
 #
-# Started from machine analysis (Demucs stem separation, bass pitch tracking,
-# chord templates on the guitar stem, drum onsets, beat tracking for bar
-# lines and tempo) and the band's description of the structure, then fixed
-# up by ear: the riff, the bass lines, the fills and the form.
 # The lead guitar's solos in the jam are not transcribed.
 
 BPM: 151
@@ -52,33 +46,28 @@ END SECTION
 # The jam: E E D D G D B B, rhythm guitar in driving eighths. JAM1 and JAM2
 # alternate; in JAM2 the bass plays F# under the D bars and fills in the G
 # and last B bars.
-SECTION JAM1
-#        E                         E                         D                         D                         G                         D                         B                         B
-         | 1  &  2  &  3  &  4  & | 1  &  2  &  3  &  4  & | 1  &  2  &  3  &  4  & | 1  &  2  &  3  &  4  & | 1  &  2  &  3  &  4  & | 1  &  2  &  3  &  4  & | 1  &  2  &  3  &  4  & | 1  &  2  &  3  &  4  & |
+
+SECTION JAM0
+
 GUITAR2  | E> E< E>! E< E> E< E>! E< | E> E< E>! E< E> E< E>! E< | D> D< D>! D< D> D< D>! D< | D> D< D>! D< D> D< D>! D< | G> G< G>! G< G> G< G>! G< | D> D< D>! D< D> D< D>! D< | B> B< B>! B< B> B< B>! B< | B> B< B>! B< B> B< B>! B< |
-
-# The machine transcription's bass line, an alternative:
-#BASS     | E1 E1 E1 E1 E1 E1 E1 E1 | E1 E1 E1 E1 E1 E1 E1 F#1 | F#1 F#1 F#1 F#1 F#1 F#1 F#1 F#1 | F#1 F#1 F#1 F#1 F#1 F#1 E1 F#1 | G1 G1 G1 G1 A1 B1 C2 C#2 | D2 D2 D2 D2 C#2 C#2 C2 C2 | B1 B1 B1 B1 B1 B1 B1 B1 | B1 B1 B1 B1 B1 B1 G1 E1 |
-
-BASS     | E2 - . E   E - . E  | . E . E   E - . . | D2 - . D   D - . D  |  . D2 . D   D - . . | G1 - . G1   G1 - . D2  |  . D2 . D   D - . . | B2 - . B   B - . B  |  . B . B   B - . . |
 
 HH       | x  .  x  .  x  .  x  .  | x  .  x  .  x  .  x  .  | x  .  x  .  x  .  x  .  | x  .  x  .  x  .  x  .  | x  .  x  .  x  .  x  .  | x  .  x  .  x  .  x  .  | x  .  x  .  x  .  x  .  | x  .  x  .  x  .  x  .  |
 SNARE    | .  .  x  .  .  .  x  .  | .  .  x  .  .  .  x  .  | .  .  x  .  .  .  x  .  | .  .  x  .  .  .  x  .  | .  .  x  .  .  .  x  .  | .  .  x  .  .  .  x  .  | .  .  x  .  .  .  x  .  | .  .  x  .  .  .  x  .  |
 KICK     | x  .  .  .  x  .  .  .  | x  .  .  .  x  .  .  .  | x  .  .  .  x  .  .  .  | x  .  .  .  x  .  .  .  | x  .  .  .  x  .  .  .  | x  .  .  .  x  .  .  .  | x  .  .  .  x  .  .  .  | x  .  .  .  x  .  .  .  |
+
 END SECTION
 
-SECTION JAM2
-#        E                         E                         D/F#                      D/F#                      G                         D                         B                         B
-         | 1  &  2  &  3  &  4  & | 1  &  2  &  3  &  4  & | 1  &  2  &  3  &  4  & | 1  &  2  &  3  &  4  & | 1  &  2  &  3  &  4  & | 1  &  2  &  3  &  4  & | 1  &  2  &  3  &  4  & | 1  &  2  &  3  &  4  & |
-GUITAR2  | E> E< E>! E< E> E< E>! E< | E> E< E>! E< E> E< E>! E< | D> D< D>! D< D> D< D>! D< | D> D< D>! D< D> D< D>! D< | G> G< G>! G< G> G< G>! G< | D> D< D>! D< D> D< D>! D< | B> B< B>! B< B> B< B>! B< | B> B< B>! B< B> B< B>! B< |
+SECTION JAM1 EXTENDS JAM0
+BASS     | E2 - . E   E - . E  | . E . E   E - . . | D2 - . D   D - . D  |  . D2 . D   D - . . | G1 - . G1   G1 - . D2  |  . D2 . D   D - . . | B2 - . B   B - . B  |  . B . B   B - . . |
+END SECTION
 
+
+SECTION JAM2 EXTENDS JAM0
+#  Give bass a little more texture, minor snare figure at end
 BASS     | E2 - . E   E - . E  | . E . E   E - . . | F#2 - . F#   F# - . F#  |  . F#2 . F#   F# - . x | G2 E D B1   G1 B1 C2 D2  |  . D2 . D   D - . . | B1 - . B   B - . B  |  . B2 B F#   B1 B D2 B1 |
-
-HH       | x  .  x  .  x  .  x  .  | x  .  x  .  x  .  x  .  | x  .  x  .  x  .  x  .  | x  .  x  .  x  .  x  .  | x  .  x  .  x  .  x  .  | x  .  x  .  x  .  x  .  | x  .  x  .  x  .  x  .  | x  .  x  .  x  .  x  .  |
 
 SNARE    | .  .  x  .  .  .  x  .  | .  .  x  .  .  .  x  .  | .  .  x  .  .  .  x  .  | .  .  x  .  .  .  x  .  | .  .  x  .  .  .  x  .  | .  .  x  .  .  .  x  .  | .  .  x  .  .  .  x  .  | .  .  x  .  f  .  f  .  |
 
-KICK     | x  .  .  .  x  .  .  .  | x  .  .  .  x  .  .  .  | x  .  .  .  x  .  .  .  | x  .  .  .  x  .  .  .  | x  .  .  .  x  .  .  .  | x  .  .  .  x  .  .  .  | x  .  .  .  x  .  .  .  | x  .  .  .  .  x  .  .  |
 END SECTION
 
 

@@ -4,7 +4,7 @@
 # ============================================================================
 # ASCII GROOVE LANGUAGE -- QUICK REFERENCE
 # ============================================================================
-# Usage: python3 asciiband.py groove.txt [-o output.mid] [--play SECTIONS]
+# Usage: python3 asciiband.py groove.txt [-o output.mid] [--play SECTIONS] [--embed]
 #        python3 asciiband.py groove.txt && midplay output.mid
 # Blank lines and lines beginning with # are ignored (including entire tracks).
 # Any other line that is not a setting, keyword or track row is an error.
@@ -28,6 +28,8 @@
 #                             (1..100) of the drum track's velocity.
 # Each track must have the same number of bars and tokens per bar.
 # Use | to separate bars; whitespace separates tokens. A beat ruler is optional.
+# A bar that is just % repeats the bar before it in that row:
+#   HH     | x x x x x x x x | % | % | x x x x x x o . |
 #
 # SONG STRUCTURE (optional)
 # A file of just settings and track rows is one segment, played REPEAT times.
@@ -154,7 +156,7 @@
 #   VOICING.GUITAR: NOTE      Single notes (see VOICING below).
 #   E> = downstroke (default), E< = upstroke, E>! = accented downstroke.
 #   Each successive string loses 2 velocity units (minimum 1).
-#   STANDARD supports major, minor, 7, m7, maj7, sus2, sus4, pow;
+#   STANDARD supports major, minor, dom7, m7, maj7, sus2, sus4, pow;
 #   use TRIAD for dim and aug. STRUM still applies in TRIAD mode.
 #
 # MELODIC NOTATION
@@ -171,8 +173,19 @@
 #   (Em) or a strum direction (> <) is an error. Like other settings it can
 #   change per section.
 #   Bare E = E major chord on chord tracks; G#m = G# minor.
-#   Suffixes: m, 7, m7, maj7, sus2, sus4, dim, aug, pow (power chord).
-#   E5 means octave 5, NOT a power chord; use Epow for a power chord.
+#   Suffixes: m, dom7 (seventh), m7, maj7, sus2, sus4, dim, aug, pow (power
+#   chord). A digit after the letter is always an octave: E5 is E in octave
+#   5, NOT a power chord (Epow); E7 is E in octave 7, NOT a seventh chord:
+#   write Edom7, or E2dom7 with an octave.
+#   More chords: maj6, m6, add9, madd9, m9, maj9, m11, m7b5 (half-
+#   diminished), dim7, maj7#11, and the dominants, which start with a digit
+#   and so are written after dom like dom7: dom9, dom11 (no third), dom13
+#   (no eleventh), dom7b9, dom7#9, dom7sus4 (Edom9, A2dom7#9).
+#   Chords are in root position, stacked from the root's octave.
+#   Slash chord: a bass note under the chord. D/F# puts the nearest F# below
+#   the chord's lowest note; with an octave it is exact (F4maj7/C2). It does
+#   not change the track's octave. Chord tracks only, and not in guitar
+#   STANDARD voicing (use TRIAD).
 #   . = stop/rest; - = sustain previous note/chord (including across bars).
 #   ! = accent (+15 velocity); all accents capped at 127.
 #   ' = staccato: the note or chord sounds for half a grid step, then stops
@@ -207,10 +220,17 @@
 #
 # OUTPUT: Standard MIDI File format 1, 480 ticks per quarter note.
 # Default filename: output.mid. Actual sounds depend on the MIDI synthesizer.
+# Each section, every time it plays, starts with a marker (meta event FF 06)
+# holding its name, which DAWs show on their timeline and midi2ascii.py uses
+# to cut and name sections. A file without sections has no markers.
+# --embed stores the score itself (and any --play) in the file, as JSON in a
+# sequencer-specific meta event (FF 7F, manufacturer ID 7D, tag asciiband);
+# players ignore it, and midi2ascii.py gives the score back exactly. Anyone
+# you send the file to can read the score, comments included.
 # Velocity affects attack/timbre as well as loudness; no VOLUME.* directive.
 # ============================================================================
 
-import argparse, re, struct
+import argparse, json, re, struct
 from fractions import Fraction
 from pathlib import Path
 
@@ -225,7 +245,18 @@ SPARE_CHANNELS = (4,5,6,7,8,10,11,12,13,14,15)
 VOICINGS = {'BASS':('NOTE','CHORD'),'GUITAR':('STANDARD','TRIAD','NOTE'),
             'PIANO':('CHORD','NOTE'),'ORGAN':('CHORD','NOTE')}
 PITCH = dict(zip('C D E F G A B'.split(), [0,2,4,5,7,9,11]))
-CHORDS = {'':(0,4,7),'m':(0,3,7),'7':(0,4,7,10),'m7':(0,3,7,10),'maj7':(0,4,7,11),'sus2':(0,2,7),'sus4':(0,5,7),'dim':(0,3,6),'aug':(0,4,8),'pow':(0,7)}
+CHORDS = {'':(0,4,7),'m':(0,3,7),'7':(0,4,7,10),'m7':(0,3,7,10),'maj7':(0,4,7,11),'sus2':(0,2,7),'sus4':(0,5,7),'dim':(0,3,6),'aug':(0,4,8),'pow':(0,7),
+          'maj6':(0,4,7,9),'m6':(0,3,7,9),'add9':(0,4,7,14),'madd9':(0,3,7,14),
+          '9':(0,4,7,10,14),'m9':(0,3,7,10,14),'maj9':(0,4,7,11,14),
+          '11':(0,7,10,14,17),'m11':(0,3,7,10,14,17),'13':(0,4,7,10,14,21),
+          '7b9':(0,4,7,10,13),'7#9':(0,4,7,10,15),'7sus4':(0,5,7,10),
+          'm7b5':(0,3,6,10),'dim7':(0,3,6,9),'maj7#11':(0,4,7,11,18)}
+
+def written(suffix):
+    """A CHORDS suffix as a score writes it. A digit after the root is an
+    octave, so a suffix that starts with one is written after dom (dom7,
+    dom9, dom7#9); the score reader strips the dom again."""
+    return 'dom'+suffix if suffix[:1].isdigit() else suffix
 
 # Standard tuning, low to high. -1 denotes a muted string.
 SHAPES = {
@@ -236,6 +267,10 @@ SHAPES = {
     ('B',''):(-1,2,4,4,4,2),
 }
 TUNING = (40,45,50,55,59,64)
+# --embed: a sequencer-specific meta event (FF 7F) holding the score. 7D is the
+# MIDI manufacturer ID for non-commercial use; the tag says whose data it is.
+EMBED = b'\x7dasciiband\x00'
+
 MUTED_MS = 30  # length of a muted hit (x), capped at half a grid step
 
 def guitar_voicing(root, suffix):
@@ -249,7 +284,7 @@ def guitar_voicing(root, suffix):
                'maj7':(0,-1,1,1,0,-1),'sus4':(0,2,2,2,0,0),
                'sus2':(-1,0,2,2,0,0),'pow':(0,2,2,-1,-1,-1)}
         if suffix not in bases:
-            raise ValueError(f'No STANDARD guitar voicing for {suffix}; use TRIAD')
+            raise ValueError(f'No STANDARD guitar voicing for {written(suffix)}; use TRIAD')
         base=bases[suffix]; fret=(pc-(9 if suffix=='sus2' else 4))%12
         shape=tuple(f+fret if f>=0 else -1 for f in base)
     return [n+f for n,f in zip(TUNING,shape) if f>=0]
@@ -443,7 +478,14 @@ def parse_line(line,sections,script,loose,current):
     rows=current['rows'] if current else loose
     if name in rows: raise ValueError(f'Duplicate track {name}' + (f' in section {current["name"]}' if current else ''))
     if not bars[-1].strip(): bars.pop()
-    rows[name]=[b.split() for b in bars]
+    rows[name]=[]
+    for b in bars:
+        tokens=b.split()
+        if tokens==['%']:
+            if not rows[name]: raise ValueError(f'{name}: % (repeat the bar before) cannot be the first bar')
+            tokens=list(rows[name][-1])
+        elif '%' in tokens: raise ValueError(f'{name}: % repeats a whole bar, so it must be alone between two |')
+        rows[name].append(tokens)
     return current
 
 def expand(sections,items,stack=()):
@@ -459,7 +501,7 @@ def expand(sections,items,stack=()):
         out+=part*n
     return out
 
-def render(source,play=None):
+def render(source,play=None,embed=False):
     sections,script,loose=parse(source)
     if not sections:
         # A plain file is one unnamed section, played once.
@@ -481,6 +523,7 @@ def render(source,play=None):
         if not instances: raise ValueError('Nothing to play: add a PLAY line (or use --play)')
 
     conductor=[]; tracks={}; offset=0; last_tempo=last_sig=None
+    if embed: conductor.append((0,-3,meta(0x7F,EMBED+json.dumps({'play':play,'score':source}).encode())))
     for sec,s,crash in instances:
         where=f'Section {sec["name"]}: ' if sec['name'] else ''
         for d in sec['directives']:
@@ -500,6 +543,7 @@ def render(source,play=None):
         tempo=round(60_000_000/s['BPM'])
         if tempo!=last_tempo: conductor.append((offset,0,meta(81,tempo.to_bytes(3,'big')))); last_tempo=tempo
         if (num,den)!=last_sig: conductor.append((offset,1,meta(88,bytes([num,den.bit_length()-1,24,8])))); last_sig=(num,den)
+        if sec['name']: conductor.append((offset,2,meta(6,sec['name'].encode())))
         for name,b in rows.items():
             drum=name in DRUMS; kind=melodic(name); velocity=setting(s,'VELOCITY',name)
             if name not in tracks:
@@ -563,15 +607,26 @@ def render(source,play=None):
                     m=re.fullmatch(r'([A-G])([#b]?)(-?\d+)?(.*)',token)
                     if not m: raise ValueError(f'{where}{name}: invalid note {token+marks}')
                     letter,acc,octv,suffix=m.groups()
+                    suffix,slash,bass=suffix.partition('/')
+                    if re.fullmatch(r'dom\d.*',suffix): suffix=suffix[3:]  # Bdom7, B1dom9: a digit after the root is an octave
                     if octv is not None: octave=int(octv)
                     root=12*(octave+1)+PITCH[letter]+({'#':1,'b':-1,'':0}[acc])
                     if voicing=='NOTE':
-                        if suffix: raise ValueError(f'{where}{name}: {token} is not a single note (VOICING.{name} is NOTE)')
+                        if suffix or slash: raise ValueError(f'{where}{name}: {token} is not a single note (VOICING.{name} is NOTE)')
                         intervals=(0,)
                     else:
-                        if suffix not in CHORDS: raise ValueError(f'{where}Unknown chord {suffix}; use e.g. E5, G#m, B, F#, Epow, Emaj7')
+                        if suffix not in CHORDS: raise ValueError(f'{where}Unknown chord {written(suffix)}; use e.g. E5, G#m, B, F#, Epow, Emaj7, Edom9, D/F#')
                         intervals=CHORDS[suffix]
                     pitches=guitar_voicing(root,suffix) if voicing=='STANDARD' else [root+x for x in intervals]
+                    if slash:
+                        # Slash chord: the bass note under the chord (D/F#, F4maj7/C2).
+                        if voicing=='STANDARD': raise ValueError(f'{where}{name}: {token} is a slash chord; STANDARD guitar shapes have none (use VOICING.{name}: TRIAD)')
+                        bm=re.fullmatch(r'([A-G])([#b]?)(-?\d+)?',bass)
+                        if not bm: raise ValueError(f'{where}{name}: invalid bass note in {token} (expected e.g. D/F# or D4/F#2)')
+                        bpc=PITCH[bm[1]]+({'#':1,'b':-1,'':0}[bm[2]])
+                        if bm[3] is not None: under=12*(int(bm[3])+1)+bpc
+                        else: under=min(pitches)-1-(min(pitches)-1-bpc)%12  # the nearest below the chord
+                        pitches=[under]+pitches
                     last=list(pitches); base=velocity
                     length=step//2 if short else step  # staccato sounds for half a step
                 if up: pitches.reverse()
@@ -591,6 +646,7 @@ def render(source,play=None):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__); p.add_argument('score',type=Path); p.add_argument('-o','--output',type=Path,default=Path('output.mid'))
-    p.add_argument('--play',metavar='SECTIONS',help='sections to play instead of the PLAY lines, e.g. "VERSE * 2, CHORUS"'); a=p.parse_args()
-    try: a.output.write_bytes(render(a.score.read_text(),a.play)); print(a.output)
+    p.add_argument('--play',metavar='SECTIONS',help='sections to play instead of the PLAY lines, e.g. "VERSE * 2, CHORUS"')
+    p.add_argument('--embed',action='store_true',help='store the score in the MIDI file (midi2ascii.py gives it back)'); a=p.parse_args()
+    try: a.output.write_bytes(render(a.score.read_text(),a.play,a.embed)); print(a.output)
     except (ValueError,OverflowError) as e: p.error(str(e))

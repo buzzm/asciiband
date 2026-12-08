@@ -29,6 +29,7 @@ MIDI renderer: GarageBand, midplay, etc. etc.
 python3 asciiband.py examples/groove.txt                 # writes output.mid
 python3 asciiband.py examples/groove.txt -o groove.mid   # pick the output file
 python3 asciiband.py song.txt --play "CHORUS"            # play just some sections
+python3 asciiband.py song.txt --embed                    # keep the score inside the MIDI file
 ```
 
 It is a single Python 3 file using only the standard library: nothing to
@@ -194,12 +195,28 @@ Melodic tracks
 - `E1` is E in octave 1; a bare `G#` or `Bb` uses the track's current octave,
   which carries forward until the next octave number.  Middle C is `C4`.
   The octave resets at the start of every section.
-- On chord tracks, a bare `E` is E major.  Suffixes: `m`, `7`, `m7`, `maj7`,
-  `sus2`, `sus4`, `dim`, `aug`, `pow` (power chord).  A digit after the
-  letter is always an octave: `E5` is E in octave 5, `Epow` is the power chord.
+- On chord tracks, a bare `E` is E major.  Suffixes: `m`, `dom7` (seventh),
+  `m7`, `maj7`, `sus2`, `sus4`, `dim`, `aug`, `pow` (power chord).  A digit
+  after the letter is always an octave: `E5` is E in octave 5 and `E7` is E in
+  octave 7, so a seventh chord is `Edom7` (`E2dom7` with an octave), and the
+  power chord is `Epow`.
+- More chords: `maj6`, `m6`, `add9`, `madd9`, `m9`, `maj9`, `m11`, `m7b5`,
+  `dim7`, `maj7#11`, and the dominants, written after `dom` like `dom7`
+  because they start with a digit: `dom9`, `dom11`, `dom13`, `dom7b9`,
+  `dom7#9`, `dom7sus4` (`Edom9`, `A2dom7#9`).  Chords are in root position.
+- Slash chords put a bass note under the chord: `D/F#` (the nearest F# below
+  the chord), or `F4maj7/C2` with an exact octave.
 - Guitar uses real standard-tuning shapes (open chords, else barre chords) and
   ignores the octave.  `VOICING.GUITAR: TRIAD` stacks chord tones from the
   written octave instead (needed for `dim` and `aug`).
+
+## Repeating a bar
+
+A bar that is just `%` repeats the bar before it in the same row:
+
+```
+HH     | x x x x x x x x | % | % | x x x x x x o . |
+```
 
 ## Marks
 
@@ -270,6 +287,34 @@ use sections.
 
 A file with no sections at all (like the first example) is just played
 through, `REPEAT` times.
+
+Every section leaves a marker with its name in the MIDI file, so a DAW shows
+the song's form on its timeline.
+
+
+Going the other way: midi2ascii
+===============================
+
+`midi2ascii.py` turns a Standard MIDI File into a score:
+
+```
+python3 midi2ascii.py song.mid -o song.txt
+```
+
+It is a transcription, not a copy of the file: it finds the grid, swing and
+strum, names chords (a `#CHORDS` comment row in each section shows the harmony
+beat by beat), follows the file's meter and tempo changes, and cuts the song
+into sections, written once and played again when they repeat.  The header of
+the score lists everything that did not carry over (pitch bend, drums
+asciiband has no track for, and so on).  Sections are cut at the file's
+markers when it has them (asciiband's own files do, so you get your section
+names back), else into phrases of 4 bars (`--bars` to change).
+
+A file made with `asciiband.py --embed` holds its score, and midi2ascii gives
+that back exactly, after checking it still matches the notes
+(`--transcribe` to transcribe it anyway).  Anyone you send such a file to can
+read the score, comments and all.  The full reference is the comment block at
+the top of `midi2ascii.py`.
 
 
 Samples
