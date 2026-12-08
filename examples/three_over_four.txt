@@ -1,0 +1,55 @@
+# THREE OVER FOUR -- 3/8 against 4/4, with PLAY A & B.
+#
+# The band (drums, bass) plays in 4/4. Guitar and organ play a riff in 3/8:
+# three eighth notes to the bar, accented on its first note. Both run at
+# the same eighth-note pulse, so the riff's downbeat moves against the
+# band's bar line, landing on 1, the & of 2, then 4 of the band's bar, and
+# lines up again every 3 bars of 4/4 (8 bars of 3/8, 24 eighths).
+#
+# & plays sections at the same time; the first (the band) leads: its tempo,
+# time signature and section names are what a sequencer shows.
+#
+#   PLAY !GROOVE * 6 & RIFF * 8     12 bars of 4/4 against 32 of 3/8
+#
+# Tracks: BASS, drums (4/4)    GUITAR, ORGAN (3/8)
+
+BPM: 116
+GRID: 1/16
+
+PROGRAM.GUITAR: 27
+VOICING.GUITAR: NOTE
+VELOCITY.GUITAR: 82
+VELOCITY.ORGAN: 60
+VELOCITY.BASS: 100
+
+# ---------------------------------------------------------------------------
+# The band, in 4/4.
+SECTION GROOVE
+         | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  |
+BASS     | E1 -  .  E2 .  .  D2 .  E1 -  .  .  G1 .  A1 B1 | E1 -  .  E2 .  .  D2 .  E1 -  .  .  B1 .  D2 .  |
+HH       | x  .  x  .  x  .  x  .  x  .  x  .  x  .  x  .  | x  .  x  .  x  .  x  .  x  .  x  .  x  .  o  .  |
+SNARE    | .  .  .  .  X  .  .  g  .  .  .  .  X  .  .  .  | .  .  .  .  X  .  .  g  .  g  .  .  X  .  .  g  |
+KICK     | x  .  .  .  .  .  x  .  .  .  x  .  .  .  .  .  | x  .  .  .  .  .  x  .  .  x  .  .  .  .  .  .  |
+END SECTION
+
+# ---------------------------------------------------------------------------
+# The riff, in 3/8: four bars, Em Em D C.
+SECTION RIFF
+TIME: 3/8
+         | 1  e  &  a  2  e  | 1  e  &  a  2  e  | 1  e  &  a  2  e  | 1  e  &  a  2  e  |
+#GUITAR   | E4! B4 D5 B4 G4 B4 | %                 | D4! A4 C5 A4 F#4 A4 | C4! G4 B4 G4 E4 G4 |
+GUITAR   | E4! - D5 - G4 - | %                 | D4! A4 C5 A4 F#4 A4 | C4! G4 B4 G4 E4 G4 |
+ORGAN    | E3m - - - - -      | -  -  -  -  -  .  | D3 - - - - .       | C3 - - - - .       |
+END SECTION
+
+# ---------------------------------------------------------------------------
+SECTION END
+         | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  |
+GUITAR   | E4! - - - - - - - - - - - - - - .               |
+ORGAN    | E3m - - - - - - - - - - - - - - .               |
+BASS     | E1! - - - - - - - - - - - - - - .               |
+KICK     | x  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  |
+END SECTION
+
+# Two bars of the band alone, then the riff over it, then the end.
+PLAY !GROOVE, !GROOVE * 6 & RIFF * 8, !END

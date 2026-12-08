@@ -82,6 +82,15 @@
 #   crashes at the start of the first section inside it. If the CRASH row
 #   already has a hit on that beat, nothing is added. Uses the section's
 #   CRASH velocity.
+# - & plays sections at the same time, for polymeter and polytempo:
+#     PLAY !GROOVE * 6 & RIFF * 8, END     (GROOVE in 4/4, RIFF in 3/8)
+#   Each side of & is one item ([!]NAME [* n], NAME may be a composite) and
+#   keeps its own TIME, GRID, SWING and BPM. The first item leads: the
+#   tempo, time signature and section markers in the file are its own. The
+#   others are placed in real time against it, so a different BPM gives a
+#   true second tempo. The group lasts as long as its longest item; the next
+#   item starts after it. A track may play in only one item of a group (this
+#   includes the CRASH a ! adds), and a group cannot contain another group.
 # - Track rows outside SECTION blocks are an error once sections exist, and a
 #   file with sections needs a PLAY line (or --play).
 # - --play "CHORUS" or --play "VERSE * 2, CHORUS" on the command line plays
@@ -403,12 +412,17 @@ def apply(s,d):
 
 def parse_items(text):
     """Parse '!VERSE * 2, CHORUS' into [('VERSE',2,True),('CHORUS',1,False)].
-    The third field is the crash-on-1 decoration."""
+    The third field is the crash-on-1 decoration. Items joined by & play at
+    the same time and become a list: 'A & B * 3' gives
+    [[('A',1,False),('B',3,False)]]."""
     items=[]
     for part in text.split(','):
-        m=re.fullmatch(r'\s*(!?)\s*(\w+)\s*(?:\*\s*(\d+))?\s*',part)
-        if not m or (m[3] and int(m[3])<1): raise ValueError(f'Invalid section list: {text.strip()} (expected e.g. !VERSE * 2, CHORUS)')
-        items.append((m[2].upper(),int(m[3] or 1),bool(m[1])))
+        group=[]
+        for one in part.split('&'):
+            m=re.fullmatch(r'\s*(!?)\s*(\w+)\s*(?:\*\s*(\d+))?\s*',one)
+            if not m or (m[3] and int(m[3])<1): raise ValueError(f'Invalid section list: {text.strip()} (expected e.g. !VERSE * 2, CHORUS or A * 2 & B * 3)')
+            group.append((m[2].upper(),int(m[3] or 1),bool(m[1])))
+        items.append(group[0] if len(group)==1 else group)
     return items
 
 def parse(source):
@@ -488,18 +502,52 @@ def parse_line(line,sections,script,loose,current):
         rows[name].append(tokens)
     return current
 
-def expand(sections,items,stack=()):
+def expand(sections,items,stack=(),inside=None):
     """Flatten a section list into (block section, crash) pairs, in play
-    order. A ! item crashes on the first beat of each of its repetitions."""
+    order. A ! item crashes on the first beat of each of its repetitions.
+    Items joined by & become one entry: a list holding each item's own
+    list of pairs (the first item leads). inside names the & group being
+    expanded, since a group cannot contain another."""
     out=[]
-    for name,n,crash in items:
+    for item in items:
+        if isinstance(item,list):
+            if inside: raise ValueError(f'{inside} is joined by & and cannot contain sections joined by &')
+            out.append([expand(sections,[x],stack,x[0]) for x in item]); continue
+        name,n,crash=item
         if name not in sections: raise ValueError(f'Unknown section {name}')
         if name in stack: raise ValueError(f'Section {name} contains itself')
         sec=sections[name]
-        part=expand(sections,sec['items'],stack+(name,)) if 'items' in sec else [(sec,False)]
-        if crash: part=[(part[0][0],True)]+part[1:]
+        part=expand(sections,sec['items'],stack+(name,),inside) if 'items' in sec else [(sec,False)]
+        if crash: part=crashed(part)
         out+=part*n
     return out
+
+def crashed(part):
+    """part with its first instance marked to crash (for an & group, the
+    first instance of the leading item)."""
+    first=part[0]
+    first=[crashed(first[0])]+first[1:] if isinstance(first,list) else (first[0],True)
+    return [first]+part[1:]
+
+def snapshot(part,g):
+    """Give each (section, crash) pair in part its own copy of settings g."""
+    return [[snapshot(x,g) for x in entry] if isinstance(entry,list) else (entry[0],copy_settings(g),entry[1]) for entry in part]
+
+def at_us(segments,tick):
+    """Microseconds from the first segment's start to tick, through
+    segments [(start, end, tempo)] laid end to end; the last tempo goes on."""
+    total=0
+    for i,(a,b,tempo) in enumerate(segments):
+        if tick<=b or i==len(segments)-1: return total+Fraction((tick-a)*tempo,PPQ)
+        total+=Fraction((b-a)*tempo,PPQ)
+
+def at_tick(segments,us):
+    """The inverse of at_us: the tick us microseconds after the start."""
+    total=0
+    for i,(a,b,tempo) in enumerate(segments):
+        span=Fraction((b-a)*tempo,PPQ)
+        if us<=total+span or i==len(segments)-1: return a+(us-total)*PPQ/tempo
+        total+=span
 
 def render(source,play=None,embed=False):
     sections,script,loose=parse(source)
@@ -518,13 +566,17 @@ def render(source,play=None,embed=False):
                 apply(g,x)
             else:
                 if before is None: before=copy_settings(g)
-                instances+=[(sec,copy_settings(g),crash) for sec,crash in expand(sections,x)]
-        if play: instances=[(sec,copy_settings(before or g),crash) for sec,crash in expand(sections,parse_items(play))]
+                instances+=snapshot(expand(sections,x),g)
+        if play: instances=snapshot(expand(sections,parse_items(play)),before or g)
         if not instances: raise ValueError('Nothing to play: add a PLAY line (or use --play)')
 
-    conductor=[]; tracks={}; offset=0; last_tempo=last_sig=None
+    conductor=[]; tracks={}; sent={'tempo':None,'sig':None}
     if embed: conductor.append((0,-3,meta(0x7F,EMBED+json.dumps({'play':play,'score':source}).encode())))
-    for sec,s,crash in instances:
+    def lead_out(name): return tracks[name]['events']
+    def emit(sec,s,crash,offset,out,lead):
+        """Emit one section instance from tick offset. Track events go to
+        out(name); a leading instance also writes the conductor (tempo, time
+        signature, marker). Returns (end tick, tempo, track names)."""
         where=f'Section {sec["name"]}: ' if sec['name'] else ''
         for d in sec['directives']:
             try: apply(s,d)
@@ -541,9 +593,10 @@ def render(source,play=None,embed=False):
             if len(seq)!=bars or any(len(b)!=steps for b in seq): raise ValueError(f'{where}{name}: expected {plural(bars,"bar")} of {steps} tokens each')
         end=offset+bars*steps*ticks*repeat
         tempo=round(60_000_000/s['BPM'])
-        if tempo!=last_tempo: conductor.append((offset,0,meta(81,tempo.to_bytes(3,'big')))); last_tempo=tempo
-        if (num,den)!=last_sig: conductor.append((offset,1,meta(88,bytes([num,den.bit_length()-1,24,8])))); last_sig=(num,den)
-        if sec['name']: conductor.append((offset,2,meta(6,sec['name'].encode())))
+        if lead:
+            if tempo!=sent['tempo']: conductor.append((offset,0,meta(81,tempo.to_bytes(3,'big')))); sent['tempo']=tempo
+            if (num,den)!=sent['sig']: conductor.append((offset,1,meta(88,bytes([num,den.bit_length()-1,24,8])))); sent['sig']=(num,den)
+            if sec['name']: conductor.append((offset,2,meta(6,sec['name'].encode())))
         for name,b in rows.items():
             drum=name in DRUMS; kind=melodic(name); velocity=setting(s,'VELOCITY',name)
             if name not in tracks:
@@ -555,7 +608,7 @@ def render(source,play=None,embed=False):
                     if not free: raise ValueError(f'{where}{name}: no MIDI channel left (at most {len(SPARE_CHANNELS)} numbered tracks)')
                     ch=free[0]
                 tracks[name]={'events':[(0,-2,meta(3,name.encode()))],'program':None,'channel':ch}
-            tr=tracks[name]; events=tr['events']; ch=tr['channel']
+            tr=tracks[name]; events=out(name); ch=tr['channel']
             if not drum:
                 program,voicing=setting(s,'PROGRAM',name),setting(s,'VOICING',name)
                 strum=setting(s,'STRUM',name) if kind=='GUITAR' else 0
@@ -640,7 +693,29 @@ def render(source,play=None,embed=False):
                     events.append((t+j*delay,1,bytes([0x90|ch,p,v])))
                 if short: off(t+length)
             off(end)
-        offset=end
+        return end,tempo,list(rows)
+
+    offset=0
+    for entry in instances:
+        if not isinstance(entry,list):
+            offset=emit(*entry,offset,lead_out,True)[0]; continue
+        # Sections joined by &: the first item leads (conductor, markers);
+        # the others are placed in real time against its tempo map.
+        segments=[]; owner={}; group_end=offset
+        for k,part in enumerate(entry):
+            t=offset; mine=[]; temp={}
+            out=lead_out if k==0 else (lambda name,temp=temp: temp.setdefault(name,[]))
+            for sec,s,crash in part:
+                end,tempo,names=emit(sec,s,crash,t,out,k==0)
+                mine.append((t,end,tempo)); t=end
+                for name in names:
+                    if owner.setdefault(name,(k,sec['name']))[0]!=k:
+                        raise ValueError(f'{name} plays in both {owner[name][1]} and {sec["name"]}, which are joined by &')
+            if k==0: segments=mine; group_end=t; continue
+            def place(tick): return round(at_tick(segments,at_us(mine,tick)))
+            for name,events in temp.items(): tracks[name]['events'].extend((place(tick),order,data) for tick,order,data in events)
+            group_end=max(group_end,place(t))
+        offset=group_end
     out=[track(conductor,offset)]+[track(tr['events'],offset) for tr in tracks.values()]
     return b'MThd'+struct.pack('>IHHH',6,1,len(out),PPQ)+b''.join(out)
 

@@ -282,6 +282,11 @@ use sections.
   crashes at the start of both choruses.
 - Each section can have its own `TIME` and `GRID`: odd-meter bars, a
   1/16 drum fill (`FILL` above), a triplet passage.
+- `&` plays sections at the same time, each in its own meter (and even its
+  own tempo): `PLAY !GROOVE * 6 & RIFF * 8` puts a 3/8 riff over a 4/4 band
+  (see `examples/three_over_four.txt`).  The first section leads: the MIDI
+  file's tempo, time signature and markers are its.  The group lasts as long
+  as its longest part.  A track can play in only one part of a group.
 - `--play "CHORUS"` on the command line plays just those sections, handy for
   working on one part.
 
