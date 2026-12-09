@@ -32,6 +32,19 @@ python3 asciiband.py song.txt --play "CHORUS"            # play just some sectio
 python3 asciiband.py song.txt --embed                    # keep the score inside the MIDI file
 ```
 
+`asciiband` scoring is optimized for creating repeating sections of music and then
+assembling them e.g. `PLAY INTRO * 2, !GROOVE * 2, !GROOVE * 6 & RIFF * 8, !END`.
+Basic drum, bass, and piano patterns can be created in moments in a plain
+text editor and the "A part / B part / C part" put together to form a complete song.
+
+There are many additional features and capabilities; explore the `examples`
+in particular `upper_structure.md`
+
+Not to be underestimated:  Lines starting with `#` are comments.  You can describe
+things, add lyrics, and -- perhaps most usefully -- comment out an instrument line
+while you copy and modify it, making it super easy to switch back and forth between
+two ideas.
+
 It is a single Python 3 file using only the standard library: nothing to
 install.  The complete language reference is the comment block at the top of
 `asciiband.py`; this README is the guided tour.
@@ -124,8 +137,10 @@ Reading a score
 Settings
 ========
 
-Settings are `NAME: value` lines.  At the top of the file they are the
-defaults for the whole song; inside a section they apply to that section only.
+Settings are `NAME: value` lines.
+They can appear at the top of the file to establish defaults for the whole song,
+inside a section to "locally override" values for that section only, and later
+in the `PLAY` section of the score.
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -144,7 +159,7 @@ defaults for the whole song; inside a section they apply to that section only.
 
 `BPM`, `SWING`, `GHOST`, `FLAM`, `VELOCITY`, `STRUM` and `MUTE` also take
 **relative** values: `BPM: +4` inside a section means 4 faster than the song's
-default; at the top level it raises the default for everything played after it.
+default; outside of a section it raises the default for everything `PLAY` after it.
 
 **Triplets** are just a grid: `GRID: 1/12` gives three tokens per quarter note
 (12 per 4/4 bar), `GRID: 1/6` gives quarter-note triplets.  Set `SWING: 50` in
@@ -217,6 +232,16 @@ A bar that is just `%` repeats the bar before it in the same row:
 ```
 HH     | x x x x x x x x | % | % | x x x x x x o . |
 ```
+
+A bar that is just `.` rests for the whole bar, and a bar that is just `-`
+holds whatever is sounding through the whole bar, however long the bar is:
+
+```
+HITOM  | . | . | . | . . . . . . x x |
+ORGAN  | A3sus2 - - - - - - - | - | - | - - - - - - - . |
+```
+
+`%` can't be the first bar of a row, since there is no bar before it to repeat.
 
 ## Marks
 

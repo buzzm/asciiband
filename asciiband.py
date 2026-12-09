@@ -30,6 +30,11 @@
 # Use | to separate bars; whitespace separates tokens. A beat ruler is optional.
 # A bar that is just % repeats the bar before it in that row:
 #   HH     | x x x x x x x x | % | % | x x x x x x o . |
+# A bar that is just . rests for the whole bar; a bar that is just - holds
+# what is sounding through the whole bar (whatever its TIME and GRID):
+#   HITOM  | . | . | . | . . . . . . x x |
+#   ORGAN  | A3sus2 - - - - - - - | - | - | - - - - - - - . |
+# % cannot be the first bar (there is no bar before it to repeat).
 #
 # SONG STRUCTURE (optional)
 # A file of just settings and track rows is one segment, played REPEAT times.
@@ -452,12 +457,23 @@ def inherit(sections,sec,stack=()):
     base=sections[parent]
     if 'rows' not in base: raise ValueError(f'Section {name} cannot extend {parent}: it is a list of sections')
     inherit(sections,base,stack+(name,))
-    shape=[len(bar) for bar in next(iter(base['rows'].values()))]
+    # Bar widths, from any parent row whose bar is not a whole-bar . or -
+    # (those fit any width); None where no row says.
+    rows=list(base['rows'].values()); widths=[]
+    for i in range(len(rows[0])):
+        known=[len(r[i]) for r in rows if i<len(r) and not whole(r[i])]
+        widths.append(known[0] if known else None)
     for track,bars in sec['rows'].items():
-        if [len(bar) for bar in bars]!=shape:
-            raise ValueError(f'Section {name}: {track} must match {parent} ({plural(len(shape),"bar")} of {shape[0]} tokens)')
+        if len(bars)!=len(widths) or any(w is not None and not whole(b) and len(b)!=w for b,w in zip(bars,widths)):
+            shape=next((w for w in widths if w),None)
+            raise ValueError(f'Section {name}: {track} must match {parent} ({plural(len(widths),"bar")}'+(f' of {shape} tokens)' if shape else ')'))
     sec['directives']=base['directives']+sec['directives']
     sec['rows']={**base['rows'],**sec['rows']}; sec['extends']=None
+
+def whole(bar):
+    """True for a bar written as one . or - : a rest or a hold for the whole
+    bar, filled out to the bar's length in render()."""
+    return bar in (['.'],['-'])
 
 def parse_line(line,sections,script,loose,current):
     """Parse one non-blank, non-comment line; return the open section."""
@@ -584,7 +600,9 @@ def render(source,play=None,embed=False):
         (num,den),grid,repeat=s['TIME'],s['GRID'],s['REPEAT']
         steps=Fraction(num,den)/grid; ticks=grid*4*PPQ
         if steps.denominator!=1 or ticks.denominator!=1: raise ValueError(where+'Grid must divide bar and MIDI ticks exactly')
-        steps,ticks=int(steps),int(ticks); rows=dict(sec['rows']); bars=len(next(iter(rows.values())))
+        steps,ticks=int(steps),int(ticks)
+        rows={name:[bar*steps if whole(bar) else bar for bar in b] for name,b in sec['rows'].items()}  # | . | and | - | fill the bar
+        bars=len(next(iter(rows.values())))
         if crash and 'CRASH' not in rows: rows['CRASH']=[['.']*steps for _ in range(bars)]
         swung=round(2*ticks*s['SWING']/100)  # start of each pair's second step
         if swung!=ticks and steps%2: raise ValueError(f'{where}SWING needs an even number of grid steps per bar (this bar has {steps})')

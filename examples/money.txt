@@ -96,11 +96,11 @@ GRID: 1/12
 SWING: 50
 
 SNARE  | x x x  x x x  . . .  . . . | . . .   . . .  . . .  f . . |
-HITOM  | . . .  . . .  x x x  x x x | . . .   . . .  . . .  . . . |
+HITOM  | . . .  . . .  x x x  x x x | . |
 
-MIDTOM | . . .  . . .  . . .  . . . | x x x  x x x  . . .  . . . |
-FLRTOM | . . .  . . .  . . .  . . . | . . .  . . .  x x .  . . . |
-KICK   | . . .  . . .  . . .  . . . | . . .  . . .  . . x  . . . |
+MIDTOM | . | x x x  x x x  . . .  . . . |
+FLRTOM | . | . . .  . . .  x x .  . . . |
+KICK   | . | . . .  . . .  . . x  . . . |
 
 GUITAR | Bpow Bpow Bpow  Bpow Bpow Bpow Bpow Bpow Bpow  Bpow Bpow Bpow | Bpow Bpow Bpow  Bpow Bpow Bpow Bpow Bpow Bpow  . . . |
 BASS   | B' B' B'   B' B' B'   B' B' B'   B' B' B' | B' B' B'   B' B' B'  B' B' B'  B' . - |
@@ -130,11 +130,11 @@ END SECTION
 SECTION SOLO4
 TIME: 4/4
 GRID: 1/8
-RIDE   | x . x . x . x . | . . . . . . . . | 
-SNARE  | . . x . . . x x | . . . . . . . . |
-MIDTOM | . . . . . . . . | x x . . . . . . |
-FLRTOM | . . . . . . . . | . . . x x x x x |
-KICK   | x . . . x . . . | . . . . . . . . | 
+RIDE   | x . x . x . x . | . | 
+SNARE  | . . x . . . x x | . |
+MIDTOM | . | x x . . . . . . |
+FLRTOM | . | . . . x x x x x |
+KICK   | x . . . x . . . | . | 
 BASS   | B2 - A - G - F# - | E - D - C# - C - |
 END SECTION
 

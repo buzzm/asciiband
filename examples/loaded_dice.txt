@@ -48,7 +48,7 @@ HH      | x  x  x  x  x  x  x  x  | x  x  x  x  x      x  x  x  | x  x  x  x  x 
 SNARE   | .  .  x  .  .  .  x  .  | .  .  x  .  .      .  x  .  | .  .  x  .  .  .  x  .  | .  .  x  .  .  .  x  x  |
 KICK    | x  .  .  x  x  .  .  .  | x  .  .  x  x      .  .  .  | x  .  .  x  x  .  .  .  | x  .  .  x  x  .  x  .  |
 GUITAR  | G> -  x< G< .  G< x< G< | G> -  x< G< Gsus4> -  G< .  | C> -  x< C< .  C< x< C< | D> -  x< D< C> -  x< C< |
-GUITAR2 | .  .  .  .  .  .  .  .  | .  .  .  .  Bb3    B3 D4 .  | .  .  .  .  .  .  .  .  | .  .  .  .  G4 F4 D4 .  |
+GUITAR2 | . | .  .  .  .  Bb3    B3 D4 .  | . | .  .  .  .  G4 F4 D4 .  |
 BASS    | G1 -  .  G1 G1 -  B1 .  | G1 -  .  G1 G1     -  D2 .  | C2 -  .  C2 C2 -  E2 .  | D2 -  .  D2 C2 -  B1 .  |
 END SECTION
 
@@ -79,14 +79,14 @@ END SECTION
 
 # One last riff, then the band hits G and holds it
 SECTION ENDING
-CRASH   | .  .  .  .  .      .  .  .  | x   .  .  .  .  .  .  .  |
-HH      | x  x  x  x  x      x  x  x  | .   .  .  .  .  .  .  .  |
+CRASH   | . | x   .  .  .  .  .  .  .  |
+HH      | x  x  x  x  x      x  x  x  | . |
 SNARE   | .  .  x  .  x      x  X  X  | X   .  .  .  .  .  .  .  |
 KICK    | x  .  .  x  x      .  .  .  | x   .  .  .  .  .  .  .  |
 GUITAR  | G> -  x< G< Gsus4> -  G< x< | G>! -  -  -  -  -  -  .  |
 PIANO   | G3' G' G' G' G'    G' G' G' | G3  -  -  -  -  -  -  .  |
-ORGAN   | .  .  .  .  .      .  .  .  | G3  -  -  -  -  -  -  .  |
-ORGAN2  | .  .  .  .  .      .  .  .  | G4  -  -  -  -  -  -  .  |
+ORGAN   | . | G3  -  -  -  -  -  -  .  |
+ORGAN2  | . | G4  -  -  -  -  -  -  .  |
 BASS    | G1 -  .  G1 G1     -  G1 .  | G1  -  -  -  -  -  -  .  |
 END SECTION
 

@@ -91,8 +91,8 @@ END SECTION
 # The harmony again, now over a quiet organ drone, with ride instead of hi-hat.
 # Asus2 (A B E) fits every bar of the floor: A, G (6 9), D (5 6 9), E (sus4).
 SECTION DRONE EXTENDS HARMONY
-ORGAN2   | A3sus2 - - - - - - - - - - - - - - -          | -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  | -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  | -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  |
-HH       | .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  | %                                               | %                                               | %                                               |
+ORGAN2   | A3sus2 - - - - - - - - - - - - - - -          | - | - | - |
+HH       | . | %                                               | %                                               | %                                               |
 RIDE     | x  .  x  .  x  .  x  x  x  .  x  .  x  .  x  .  | %                                               | %                                               | %                                               |
 END SECTION
 
@@ -110,9 +110,9 @@ GUITAR   | F#4 - A4 C#5 F#5 - E5 F#5 G#5 - F#5 E5 C#5 - A4 C#5 | G4 - B4 E5 G5 -
 BASS     | A1 -  A2 A1 .  E2 G2 A2 .  A1 A2 .  G2 E2 D2 C#2 | G1 -  G2 G1 .  D2 F2 G2 .  G1 G2 .  F2 D2 C2 B1  | D2 -  D3 D2 .  A2 C3 D3 .  D2 D3 .  C3 A2 G2 F#2 | E2 -  E3 E2 .  B2 D3 E3 E2! . . E2!' . .  E1! -  |
 RIDE     | X  .  x  x  X  .  x  .  X  .  x  x  X  .  x  .  | %                                               | %                                               | X  .  x  x  X  .  x  .  .  .  .  .  .  .  .  .  |
 SNARE    | .  g  .  g  X  .  g  .  .  g  .  g  X  .  g  g  | .  g  .  g  X  .  g  .  .  g  .  g  X  .  .  .  | .  g  .  g  X  .  g  .  .  g  .  g  X  .  g  g  | .  g  .  g  X  .  g  .  F  g  .  D  .  .  X  .  |
-HITOM    | .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  | .  .  .  .  .  .  .  .  .  .  .  .  .  .  X  x  | .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  | .  .  .  .  .  .  .  .  .  .  X  .  .  .  .  .  |
-MIDTOM   | .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  | .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  | .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  | .  .  .  .  .  .  .  .  .  .  .  .  X  x  .  .  |
-FLRTOM   | .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  | .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  | .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  | .  .  .  .  .  .  .  .  .  .  .  .  .  .  X  X  |
+HITOM    | . | .  .  .  .  .  .  .  .  .  .  .  .  .  .  X  x  | . | .  .  .  .  .  .  .  .  .  .  X  .  .  .  .  .  |
+MIDTOM   | . | . | . | .  .  .  .  .  .  .  .  .  .  .  .  X  x  .  .  |
+FLRTOM   | . | . | . | .  .  .  .  .  .  .  .  .  .  .  .  .  .  X  X  |
 KICK     | x  .  .  x  .  .  x  .  .  x  x  .  .  x  .  .  | %                                               | %                                               | x  .  .  x  .  .  x  .  x  .  .  x  .  .  x  x  |
 END SECTION
 
@@ -122,7 +122,7 @@ SECTION END
 ORGAN    | A3 - - - - - - -          | -  -  -  -  -  -  -  .    |
 GUITAR   | A4>! - - - - - - -        | -  -  -  -  -  -  -  .    |
 BASS     | A1! - - - - - - -         | -  -  -  -  -  -  -  .    |
-KICK     | x  .  .  .  .  .  .  .    | .  .  .  .  .  .  .  .    |
+KICK     | x  .  .  .  .  .  .  .    | . |
 END SECTION
 
 SECTION CYCLE = !ROOTS, !SONG, !UNISON, HARMONY, !DRONE, FLASH
