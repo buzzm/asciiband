@@ -22,7 +22,7 @@
 #             ORGAN2  sawtooth lead
 
 BPM: 100
- q qGRID: 1/16
+GRID: 1/16
 SWING: 54
 
 BASS.PROGRAM: 35

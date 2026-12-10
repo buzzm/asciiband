@@ -42,6 +42,7 @@ END SECTION
 #  a touch of texture and mix it up:
 #
 SECTION BAR1A EXTENDS BAR1
+GUITAR.PROGRAM: 27
 PIANO  | . . D4 - D4 . . . . . . . . . |
 GUITAR | Bm7 - - - - - - - - - - - - - |
 END SECTION
