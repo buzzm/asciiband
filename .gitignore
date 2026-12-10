@@ -1,3 +1,5 @@
 *~
 output.mid
 scratch/
+.DS_Store
+__pycache__/

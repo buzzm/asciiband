@@ -392,6 +392,7 @@ balance with the one you publish with.
 export SOUNDFONT=~/sf/GeneralUser-GS.sf2                # or name the SoundFont once
 ./mkmp3.sh examples/money.txt
 ./mkmp3.sh song.mid                                     # any MIDI file: just the MP3
+./mkmp3.sh -o out examples/*.txt                        # several at once, into the folder out
 ```
 
 If you would rather run the tools yourself, there are two traps:
@@ -446,16 +447,18 @@ the top of `midi2ascii.py`.
 Samples
 =======
 
-The `examples/` folder has some scores to try:
+The `examples/` folder has some scores to try.  Each one is also rendered
+in `examples/audio/` as MIDI and MP3 (see the note there), so you can hear
+it before you read it:
 
-- `groove.txt`: the basics: one groove, no sections.
-- `ghost.txt`: ghost notes on snare and kick, in 12/8.
-- `night_moves.txt`: strummed acoustic guitar with muted "chk" hits.
-- `money.txt`: 7/4, swing, sections, `!` crashes and tom fills.
-- `saints.txt`: a Dixieland band: swung trumpet melody, two-feel bass.
-- `loaded_dice.txt`: a full rock arrangement with two guitars and horns.
-- `drum_fill.txt`: a rock beat, then a 1/16 fill with flams, drags and toms.
-- `upper_structure.txt`: fusion keyboard voicings: triads over seventh chords.
-- `mu_major.txt`: extended and slash chords, horns, and systems (blocks).
-- `perpetual_motion.txt`: prog: pedal bass, unison and harmony lines, `EXTENDS`.
-- `three_over_four.txt`: a 3/8 riff over a 4/4 band, with `&`.
+- `groove.txt` ([listen](examples/audio/groove.mp3)): the basics: one groove, no sections.
+- `ghost.txt` ([listen](examples/audio/ghost.mp3)): ghost notes on snare and kick, in 12/8.
+- `night_moves.txt` ([listen](examples/audio/night_moves.mp3)): strummed acoustic guitar with muted "chk" hits.
+- `money.txt` ([listen](examples/audio/money.mp3)): 7/4, swing, sections, `!` crashes and tom fills.
+- `saints.txt` ([listen](examples/audio/saints.mp3)): a Dixieland band: swung trumpet melody, two-feel bass.
+- `loaded_dice.txt` ([listen](examples/audio/loaded_dice.mp3)): a full rock arrangement with two guitars and horns.
+- `drum_fill.txt` ([listen](examples/audio/drum_fill.mp3)): a rock beat, then a 1/16 fill with flams, drags and toms.
+- `upper_structure.txt` ([listen](examples/audio/upper_structure.mp3)): fusion keyboard voicings: triads over seventh chords.
+- `mu_major.txt` ([listen](examples/audio/mu_major.mp3)): extended and slash chords, horns, and systems (blocks).
+- `perpetual_motion.txt` ([listen](examples/audio/perpetual_motion.mp3)): prog: pedal bass, unison and harmony lines, `EXTENDS`.
+- `three_over_four.txt` ([listen](examples/audio/three_over_four.mp3)): a 3/8 riff over a 4/4 band, with `&`.

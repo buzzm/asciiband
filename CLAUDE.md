@@ -15,7 +15,10 @@ python3 asciiband.py song.txt --play "CHORUS"          # play these sections ins
 python3 midi2ascii.py examples/night_fever.mid -o nf.txt   # MIDI -> score (transcription, not a round trip)
 python3 verify.py examples/*.txt -q                  # check midi2ascii: transcribe, re-render, compare
 ./mkmp3.sh examples/money.txt song.sf2             # score -> MIDI -> MP3 (needs fluidsynth, ffmpeg; trims the silent tail)
+./mkmp3.sh -o examples/audio $(git ls-files 'examples/*.txt') song.sf2   # re-render the committed sample audio
 ```
+
+`examples/audio/` holds generated, committed renders of every example (`.mid` and `.mp3`, GeneralUser GS). Re-render them only when the user asks, since each re-render adds megabytes to git history for good.
 
 There are no tests. To check a change, run all the sample scores (`examples/*.txt`) and confirm they still render without error (for refactors, confirm the MIDI bytes are unchanged); for behavioral changes, inspect the MIDI output (e.g. with a MIDI player or by parsing the bytes). Errors are raised as `ValueError` inside `render()` and turned into argparse errors (exit code 2) in `__main__`.
 
