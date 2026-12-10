@@ -303,7 +303,7 @@ That is a 4-bar section.  The rules:
 
 | Mark | Meaning |
 |---|---|
-| `-` | Keep the previous note or chord sounding (also across bars) |
+| `-` | Keep the previous note or chord sounding (also across bars, and first in a section, across sections: see *Ties across sections*) |
 | `.` | Stop / rest |
 | `E!` | Accent: 15 louder |
 | `E'` | Staccato: sounds for half a step, then stops |
@@ -355,7 +355,30 @@ use sections.
 
 - `SECTION NAME` ... `END SECTION` holds settings and track rows.  A track
   the section doesn't list is silent during it.  Every section starts fresh
-  (notes stop, octaves reset), so it sounds the same wherever it plays.
+  (notes stop, octaves reset), so it sounds the same wherever it plays,
+  except for a **tie** (below).
+- **Ties across sections.**  Rock is full of chords that jump the beat: hit
+  on the last eighth of one section and ringing into the next.  End the
+  first section on the chord and start the next one with `-` on that track:
+  the chord keeps sounding across the boundary.
+
+  ```
+  SECTION CHUG
+  GUITAR | Gpow' Gpow' Gpow' Gpow' Gpow' Gpow' Gpow' Fpow |
+  END SECTION
+
+  SECTION RIFF
+  GUITAR | - | Cpow - - - - - - - |
+  END SECTION
+
+  PLAY CHUG, RIFF
+  ```
+
+  The `-` holds whatever the track was sounding when the section before it
+  ended.  If it wasn't sounding (the section before ended on a rest, a
+  staccato note or `x`, or the track sat it out), or there is no section
+  before, it's an error.  So a section that starts with `-` belongs after
+  one that ends ringing.  The octave still resets at the section start.
 - `SECTION NAME EXTENDS OTHER` starts from `OTHER` and changes it: its own
   settings come after `OTHER`'s, and each row it lists replaces `OTHER`'s row
   for that track (or adds the track).  Above, `VERSE2` is `VERSE` plus piano

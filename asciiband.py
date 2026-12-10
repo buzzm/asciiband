@@ -105,8 +105,15 @@
 # - A track a section does not list rests during it. Within a section all
 #   tracks need the same bars and tokens per bar; sections may differ.
 # - All notes stop at the end of a section and octaves reset at its start, so
-#   a section sounds the same wherever it plays. A melodic track cannot begin
-#   a section (or a plain file) with -.
+#   a section sounds the same wherever it plays. The one exception is a tie:
+#   a melodic track that begins a section with - keeps holding what it was
+#   sounding when the section just before ended (a chord hit on the last
+#   eighth that rings into the next section: end VERSE with Fpow, begin
+#   CHORUS with - or | - |). That section must follow one where the track
+#   was still sounding (not a rest, a staccato note or x, or sitting the
+#   section out); anywhere else, such as the first section or a plain
+#   file, a leading - is an error. In an & group only the first section
+#   of each part can be tied into, from the section before the group.
 # - SECTION X EXTENDS Y ... END SECTION starts from block section Y: its
 #   settings, then X's own; its track rows, with each row X lists replacing
 #   Y's row for that track. Write a row of rests to drop a track. X's rows
@@ -252,7 +259,8 @@
 #   the chord's lowest note; with an octave it is exact (F4maj7/C2). It does
 #   not change the track's octave. Chord tracks only, and not in guitar
 #   STANDARD voicing (use TRIAD).
-#   . = stop/rest; - = sustain previous note/chord (including across bars).
+#   . = stop/rest; - = sustain previous note/chord (including across bars,
+#   and, first in a section, across sections: see SONG STRUCTURE).
 #   ! = accent (+15 velocity); all accents capped at 127.
 #   ' = staccato: the note or chord sounds for half a grid step, then stops
 #   (B1', G#m', E>!'). A - cannot follow a staccato note. Suffixes (! ' and,
@@ -730,7 +738,14 @@ def render(source,play=None,embed=False):
                 active.clear()
             seq=[x for bar in b for x in bar]*repeat
             if crash and name=='CRASH' and seq[0]=='.': seq[0]='x'  # ! decoration
-            if not drum and seq[0]=='-': raise ValueError(f'{where}{name}: cannot begin with - (nothing is sounding)')
+            hang=tr.pop('hang',None)  # notes left ringing at this track's last section end
+            if not drum and seq[0]=='-':
+                # A tie: hold what this track was sounding when the section
+                # just before ended, by taking back its note-offs.
+                if not sec['name']: raise ValueError(f'{name}: cannot begin with - (nothing is sounding)')
+                if not hang or hang['end']!=offset: raise ValueError(f'{where}{name}: begins with -, but {name} was not sounding at the end of the section before')
+                for e in hang['offs']: hang['events'].remove(e)
+                active[:]=hang['pitches']; last=list(active)
             for i,token in enumerate(seq):
                 t=at(i); step=at(i+1)-t
                 if drum:
@@ -802,7 +817,8 @@ def render(source,play=None,embed=False):
                     if kind=='GUITAR': v=max(1,v-2*j)
                     events.append((t+j*delay,1,bytes([0x90|ch,p,v])))
                 if short: off(t+length)
-            off(end)
+            ringing=list(active); n=len(events); off(end)
+            if ringing: tr['hang']={'end':end,'pitches':ringing,'events':events,'offs':events[n:]}
         return end,tempo,list(rows)
 
     offset=0
@@ -823,7 +839,9 @@ def render(source,play=None,embed=False):
                         raise ValueError(f'{name} plays in both {owner[name][1]} and {sec["name"]}, which are joined by &')
             if k==0: segments=mine; group_end=t; continue
             def place(tick): return round(at_tick(segments,at_us(mine,tick)))
-            for name,events in temp.items(): tracks[name]['events'].extend((place(tick),order,data) for tick,order,data in events)
+            for name,events in temp.items():
+                tracks[name]['events'].extend((place(tick),order,data) for tick,order,data in events)
+                tracks[name].pop('hang',None)  # its own timeline: no tie out of a following part
             group_end=max(group_end,place(t))
         offset=group_end
     out=[track(conductor,offset)]+[track(tr['events'],offset) for tr in tracks.values()]

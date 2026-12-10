@@ -90,7 +90,9 @@
 # - Spelling: sharps or flats by the major key whose scale holds the most
 #   note time (named in the header). C major spells C# Eb F# Ab Bb.
 # - Durations: a note held into later steps writes -, a note shorter than
-#   half a step gets ' (staccato), and silence is a rest.
+#   half a step gets ' (staccato), and silence is a rest. A note held across
+#   a section boundary starts the next section with - (a tie), which
+#   asciiband holds over from the section before.
 # - Velocity: <TRACK>.VELOCITY is the track's median. A note 12 or more above
 #   it gets ! (drums: X at 14 or more above); a drum hit at 60% of it or less
 #   is a ghost note, g.
@@ -106,8 +108,8 @@
 # WHAT IS LOST (counted in the header of the score, never silently)
 # Drum notes with no asciiband track, pitch bend, controllers (mod wheel,
 # volume, pan), program changes after the first, meter and tempo changes
-# inside a bar (moved to the bar line), notes off the grid (snapped), notes held across a section boundary (struck
-# again), extra notes on NOTE tracks, and the exact chord voicing (asciiband
+# inside a bar (moved to the bar line), notes off the grid (snapped), extra
+# notes on NOTE tracks, and the exact chord voicing (asciiband
 # chords are root position, so chords that are not an exact CHORDS match are
 # counted as approximated). STRUM is one value per track for the song.
 # ============================================================================
@@ -651,8 +653,11 @@ class Score:
         up={self.q(tick) for tick in t['up']} if t['kind']=='GUITAR' and t['voicing']!='NOTE' else set()
         init=OCTAVES[t['kind']]
         for i in range(self.total):
-            if i in self.starts: octave=init; prev=None
             new=start[i]
+            if i in self.starts:
+                # A note still sounding from the section before is tied (-).
+                octave=init
+                if new or not sound[i]: prev=None
             if not new and sound[i] and prev is None and i in self.starts:
                 new=[(p,t['velocity'],False) for p in sound[i]]
                 self.lost['notes held into a new section (struck again)']+=1
