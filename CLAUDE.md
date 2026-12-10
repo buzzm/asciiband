@@ -14,6 +14,7 @@ python3 asciiband.py examples/money.txt -o money.mid   # custom output path
 python3 asciiband.py song.txt --play "CHORUS"          # play these sections instead of the PLAY lines
 python3 midi2ascii.py examples/night_fever.mid -o nf.txt   # MIDI -> score (transcription, not a round trip)
 python3 verify.py examples/*.txt -q                  # check midi2ascii: transcribe, re-render, compare
+./mkmp3.sh examples/money.txt song.sf2             # score -> MIDI -> MP3 (needs fluidsynth, ffmpeg; trims the silent tail)
 ```
 
 There are no tests. To check a change, run all the sample scores (`examples/*.txt`) and confirm they still render without error (for refactors, confirm the MIDI bytes are unchanged); for behavioral changes, inspect the MIDI output (e.g. with a MIDI player or by parsing the bytes). Errors are raised as `ValueError` inside `render()` and turned into argparse errors (exit code 2) in `__main__`.

@@ -374,6 +374,50 @@ Every section leaves a marker with its name in the MIDI file, so a DAW shows
 the song's form on its timeline.
 
 
+Making audio (MP3)
+==================
+
+asciiband writes MIDI, which is notes, not sound.  To hear it anywhere (or
+post it), render it through a synthesizer and a SoundFont, a bank of
+instrument recordings.  Any General MIDI SoundFont works; GeneralUser GS and
+FluidR3_GM are free and popular.  Each one sounds different, so check the
+balance with the one you publish with.
+
+`mkmp3.sh` does score to MIDI to MP3 in one step, with
+[FluidSynth](https://www.fluidsynth.org) and [ffmpeg](https://ffmpeg.org)
+(`brew install fluid-synth ffmpeg`, or `apt install fluidsynth ffmpeg`):
+
+```
+./mkmp3.sh examples/money.txt ~/sf/GeneralUser-GS.sf2   # writes examples/money.mid and examples/money.mp3
+export SOUNDFONT=~/sf/GeneralUser-GS.sf2                # or name the SoundFont once
+./mkmp3.sh examples/money.txt
+./mkmp3.sh song.mid                                     # any MIDI file: just the MP3
+```
+
+If you would rather run the tools yourself, there are two traps:
+
+- **A long silent tail.**  FluidSynth keeps rendering until every note has
+  died away completely, and in some SoundFonts drums such as toms fade below
+  hearing but go on "sounding" for many seconds.  A 5-second drum fill can
+  come out as a 45-second file.  Trim silence from the end only (reverse,
+  trim the start, reverse back), so rests elsewhere in the song stay:
+
+  ```
+  fluidsynth -ni -F song.wav -r 44100 GeneralUser-GS.sf2 song.mid </dev/null
+  ffmpeg -i song.wav -af "areverse,silenceremove=start_periods=1:start_threshold=-60dB,areverse" \
+         -codec:a libmp3lame -q:a 2 song.mp3
+  ```
+
+- **FluidSynth waiting at the end.**  `-n` (no MIDI input) and `-i` (no
+  interactive shell) make it render and exit; the `</dev/null` makes sure it
+  never sits waiting for keyboard input.
+
+A sound can also behave differently from one synthesizer to the next.  For
+example GM program 28, muted guitar, is a palm-muted "thunk" that dies at
+once in GeneralUser GS whatever the note length, while Apple's built-in synth
+lets it ring.  For a chord that should sustain, use 27 (clean) or 29
+(overdriven).
+
 Going the other way: midi2ascii
 ===============================
 
@@ -404,8 +448,14 @@ Samples
 
 The `examples/` folder has some scores to try:
 
-- `groove.txt`: a simple groove, no sections.
-- `money.txt`: a 7/4 song with sections, swing, piano stabs and tom fills.
-- `ghost.txt`: drum ghost notes.
-- `night_moves.txt`: strummed guitar with muted hits, a second guitar and an
-  organ pad.
+- `groove.txt`: the basics: one groove, no sections.
+- `ghost.txt`: ghost notes on snare and kick, in 12/8.
+- `night_moves.txt`: strummed acoustic guitar with muted "chk" hits.
+- `money.txt`: 7/4, swing, sections, `!` crashes and tom fills.
+- `saints.txt`: a Dixieland band: swung trumpet melody, two-feel bass.
+- `loaded_dice.txt`: a full rock arrangement with two guitars and horns.
+- `drum_fill.txt`: a rock beat, then a 1/16 fill with flams, drags and toms.
+- `upper_structure.txt`: fusion keyboard voicings: triads over seventh chords.
+- `mu_major.txt`: extended and slash chords, horns, and systems (blocks).
+- `perpetual_motion.txt`: prog: pedal bass, unison and harmony lines, `EXTENDS`.
+- `three_over_four.txt`: a 3/8 riff over a 4/4 band, with `&`.
