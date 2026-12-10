@@ -133,6 +133,14 @@ Reading a score
   mute a track.  Comments must be on their own line.
 - Anything else that isn't a setting, keyword or track row is an error, with
   its line number.  Nothing is silently ignored.
+- **Case.**  Everything outside the bars is case-insensitive and is read as
+  UPPER case: keywords (`SECTION`, `PLAY`), settings and their values
+  (`bpm: 100`, `Guitar.Voicing: triad`), and track and section names
+  (`section Verse` and `play verse` are both `VERSE`).  The section markers
+  in the MIDI file come out in UPPER case too, so it is a good idea to just
+  write UPPER case everywhere.  What's *inside* the bars is case sensitive:
+  notes and chords (`E`, `Em`, `Edom7`; `e` and `EM` are errors) and marks
+  (`x` is a hit, `X` an accented hit).
 
 
 Settings

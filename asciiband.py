@@ -8,6 +8,12 @@
 #        python3 asciiband.py groove.txt && midplay output.mid
 # Blank lines and lines beginning with # are ignored (including entire tracks).
 # Any other line that is not a setting, keyword or track row is an error.
+# Case: everything outside the bars (keywords, settings and their values,
+# track and section names, PLAY lists, --play) is case-insensitive and read
+# as UPPER case, so section markers in the MIDI file come out upper case:
+# writing UPPER case everywhere is a good habit. What is inside the bars is
+# case sensitive: notes and chords (E, Em, Edom7, not e or EM) and marks
+# (x is a hit, X an accented hit).
 #
 # SCORE SETTINGS (optional; defaults shown)
 #   BPM: 110                  Quarter-note beats per minute
