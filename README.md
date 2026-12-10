@@ -35,10 +35,11 @@ python3 asciiband.py song.txt --embed                    # keep the score inside
 `asciiband` scoring is optimized for creating repeating sections of music and then
 assembling them e.g. `PLAY INTRO * 2, !GROOVE * 2, !GROOVE * 6 & RIFF * 8, !END`.
 Basic drum, bass, and piano patterns can be created in moments in a plain
-text editor and the "A part / B part / C part" put together to form a complete song.
+text editor, rapidly enhanced/extended using copy-and-paste,
+and the "A / B / C" parts put together to form a complete song.
 
 There are many additional features and capabilities; explore the `examples`
-in particular `upper_structure.md`
+in particular `upper_structure.txt`
 
 Not to be underestimated:  Lines starting with `#` are comments.  You can describe
 things, add lyrics, and -- perhaps most usefully -- comment out an instrument line
@@ -62,17 +63,17 @@ BPM: 104
 SWING: 58
 
 # Overdriven rhythm guitar, strummed a little loose
-PROGRAM.GUITAR: 29
-STRUM.GUITAR: 8
+GUITAR.PROGRAM: 29
+GUITAR.STRUM: 8
 
 # Clean lead guitar playing a melody, single notes
-PROGRAM.GUITAR2: 27
-VOICING.GUITAR2: NOTE
-VELOCITY.GUITAR2: 80
+GUITAR2.PROGRAM: 27
+GUITAR2.VOICING: NOTE
+GUITAR2.VELOCITY: 80
 
 # Rhodes piano; soft organ pad
-PROGRAM.PIANO: 4
-VELOCITY.ORGAN: 50
+PIANO.PROGRAM: 4
+ORGAN.VELOCITY: 50
 
 SECTION VERSE
        | 1  &  2  &  3  &  4  &  | 1  &  2  &  3  &  4  &     |
@@ -101,7 +102,7 @@ END SECTION
 
 SECTION CHORUS
 BPM: +4
-VELOCITY.GUITAR: +10
+GUITAR.VELOCITY: +10
 RIDE    | x  x  x  x  x  x  x  x  | x  x  x  x  x  x  x  x      |
 SNARE   | .  .  X  .  .  .  X  .  | .  .  X  .  .  .  X  .      |
 KICK    | x  .  x  .  x  .  x  .  | x  .  x  .  x  .  x  .      |
@@ -137,7 +138,8 @@ Reading a score
 Settings
 ========
 
-Settings are `NAME: value` lines.
+Settings are `NAME: value` lines.  Track settings name the track first:
+`GUITAR.PROGRAM: 29`.
 They can appear at the top of the file to establish defaults for the whole song,
 inside a section to "locally override" values for that section only, and later
 in the `PLAY` section of the score.
@@ -151,11 +153,11 @@ in the `PLAY` section of the score.
 | `REPEAT` | 1 | Play the rows n times (a section, or a file without sections) |
 | `GHOST` | 40 | Drum ghost and grace note loudness, % of the track's velocity |
 | `FLAM` | 20 | Milliseconds between a flam or drag's grace notes and the hit |
-| `PROGRAM.<TRACK>` | | GM instrument, 0..127 (see below) |
-| `VELOCITY.<TRACK>` | | How hard the track plays, 1..127 |
-| `STRUM.<GUITAR>` | 6 | Milliseconds between strings; 0 = all at once, 12 = relaxed |
-| `VOICING.<TRACK>` | | Chords or single notes (see below) |
-| `MUTE.<BASS or GUITAR>` | 85 | Loudness of a muted hit `x`, % of the track's velocity |
+| `<TRACK>.PROGRAM` | | GM instrument, 0..127 (see below) |
+| `<TRACK>.VELOCITY` | | How hard the track plays, 1..127 |
+| `<GUITAR>.STRUM` | 6 | Milliseconds between strings; 0 = all at once, 12 = relaxed |
+| `<TRACK>.VOICING` | | Chords or single notes (see below) |
+| `<BASS or GUITAR>.MUTE` | 85 | Loudness of a muted hit `x`, % of the track's velocity |
 
 `BPM`, `SWING`, `GHOST`, `FLAM`, `VELOCITY`, `STRUM` and `MUTE` also take
 **relative** values: `BPM: +4` inside a section means 4 faster than the song's
@@ -204,6 +206,21 @@ Melodic tracks
 | `GUITAR` | Guitar chord shapes, strummed | 27 Clean electric | 4 |
 | `PIANO` | Chords | 0 Acoustic grand | 4 |
 | `ORGAN` | Chords | 16 Drawbar (Hammond) | 4 |
+| `SAX` | Single notes | 65 Alto sax | 4 |
+| `TRUMPET` | Single notes | 56 Trumpet | 4 |
+| `TROMBONE` | Single notes | 57 Trombone | 3 |
+| `FLUTE` | Single notes | 73 Flute | 5 |
+| `BRASS` | Chords | 61 Brass section | 4 |
+| `STRINGS` | Chords | 48 String ensemble | 4 |
+
+`BRASS` and `STRINGS` are ensembles: a chord is the whole section, so `Epow'`
+or `E4dom9!'` on `BRASS` is a horn-section hit.  A real horn section is
+`SAX`, `SAX2`, `TRUMPET`, `TROMBONE`..., each with its own line.
+
+MIDI has 16 channels and the drums use one.  `BASS`, `GUITAR`, `PIANO` and
+`ORGAN` have their own; every other melodic track (the horns, `FLUTE`,
+`BRASS`, `STRINGS`, `GUITAR2`...) takes one of the 11 left as it first
+plays, so a song can have at most 11 of those.
 
 ## Notes and chords
 
@@ -222,7 +239,7 @@ Melodic tracks
 - Slash chords put a bass note under the chord: `D/F#` (the nearest F# below
   the chord), or `F4maj7/C2` with an exact octave.
 - Guitar uses real standard-tuning shapes (open chords, else barre chords) and
-  ignores the octave.  `VOICING.GUITAR: TRIAD` stacks chord tones from the
+  ignores the octave.  `GUITAR.VOICING: TRIAD` stacks chord tones from the
   written octave instead (needed for `dim` and `aug`).
 
 ## Repeating a bar
@@ -242,6 +259,37 @@ ORGAN  | A3sus2 - - - - - - - | - | - | - - - - - - - . |
 ```
 
 `%` can't be the first bar of a row, since there is no bar before it to repeat.
+
+## Long rows: systems
+
+With extended chords and a 1/16 grid, rows get wide fast.  Write the section
+in blocks of a few bars instead, the way a printed score is laid out in
+systems: name a track again and its bars carry on from where it left off.
+
+```
+SECTION VERSE
+PIANO  | Dm7 - - - - - - - | G - - - - - - - |
+BASS   | D2 - . D A1 - C2 - | G1 - . G D2 - B1 - |
+KICK   | x . . . x . . . | % |
+
+PIANO  | Cmaj7 - - - - - - - | - |
+BASS   | C2 - . C G1 - B1 - | C2 - - - - - - . |
+KICK   | % | x . . . x x x x |
+END SECTION
+```
+
+That is a 4-bar section.  The rules:
+
+- A track named a second time starts a new block.  The blank line between
+  blocks is just for looks.
+- Every block lists the same tracks.  A track that sits out a block still
+  needs a row (`| . | . |`): leaving it out is an error, not silence.
+- Within a block every row has the same number of bars; one block can be 2
+  bars and the next 4.
+- Notes run on across blocks like across any bar line: a `-` keeps the chord
+  from the block before ringing, and `%` repeats the last bar before it.
+- A section that `EXTENDS` another can be blocked differently; only the
+  total bars have to match.
 
 ## Marks
 
@@ -263,7 +311,7 @@ velocity plus the accent).  On guitar, `x>` and `x<` strum it.
 
 ## Single notes on chord tracks
 
-`VOICING.<TRACK>: NOTE` makes a chord track play single notes, so a guitar,
+`<TRACK>.VOICING: NOTE` makes a chord track play single notes, so a guitar,
 piano or organ can carry a melody.  `CHORD` goes back to chords (on bass,
 `Epow` then plays a root-and-fifth double stop).
 
@@ -271,7 +319,7 @@ piano or organ can carry a melody.  `CHORD` goes back to chords (on bass,
 
 Add a number to the name for another track of the same kind: `GUITAR2`,
 `PIANO2`, `BASS2`...  It plays like its kind but has its own settings
-(`PROGRAM.GUITAR2`, `VELOCITY.GUITAR2`, `VOICING.GUITAR2`...) and its own MIDI
+(`GUITAR2.PROGRAM`, `GUITAR2.VELOCITY`, `GUITAR2.VOICING`...) and its own MIDI
 channel.  Two guitars in `NOTE` voicing make a harmony; in the tour above,
 `GUITAR2` plays a clean lead over the crunchy rhythm `GUITAR`.
 
@@ -285,6 +333,10 @@ Program numbers are zero-based; printed GM lists often start at 1.
 | Bass | 32 Acoustic, 33 Fingered, 34 Picked, 35 Fretless, 36/37 Slap, 38/39 Synth |
 | Keys | 0 Grand, 2 Electric grand, 4 Rhodes-style, 5 DX7-style, 6 Harpsichord, 7 Clavinet |
 | Organ | 16 Drawbar (Hammond), 17 Percussive, 18 Rock, 19 Church |
+| Strings | 40 Violin, 42 Cello, 44 Tremolo, 45 Pizzicato, 46 Harp, 48/49 Ensemble, 50 Synth |
+| Brass | 56 Trumpet, 57 Trombone, 58 Tuba, 59 Muted trumpet, 60 French horn, 61 Section, 62 Synth |
+| Reeds | 64 Soprano sax, 65 Alto, 66 Tenor, 67 Baritone, 68 Oboe, 70 Bassoon, 71 Clarinet |
+| Pipes | 72 Piccolo, 73 Flute, 74 Recorder, 75 Pan flute |
 
 
 Sections

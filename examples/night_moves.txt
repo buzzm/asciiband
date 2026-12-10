@@ -1,31 +1,29 @@
 #  Night Moves
+#  Well, at least the "essence" of it.  Not the full song.
+#  Here to show off acoustic steel string guitar strumming.
 
-PROGRAM.GUITAR: 25
-STRUM.GUITAR: 14
+GUITAR.PROGRAM: 25
+GUITAR.STRUM: 14
 
 # Second guitar: clean electric, softer
-PROGRAM.GUITAR2: 27
-VELOCITY.GUITAR2: 30
+GUITAR2.PROGRAM: 27
+GUITAR2.VELOCITY: 30
 
 # Hammond drone under MAIN: drawbar organ, soft
-PROGRAM.ORGAN: 16
-VELOCITY.ORGAN: 50
+ORGAN.PROGRAM: 16
+ORGAN.VELOCITY: 50
 
-VELOCITY.BASS:  70
+BASS.VELOCITY:  80
 
 TIME: 4/4
 GRID: 1/8
 
 
 SECTION AC_GUITAR
-# This shows off strumming and percussive chunkies:
 
+# This shows off strumming and percussive chunkies:
 GUITAR | G - x G< G> - x G< | G - x G< G> F< x F< | C - x C< C> - x C< | C - x C< C> F< - F< |
 
-END SECTION
-
-SECTION OTHER_GUITAR
-GUITAR2 | G> G<  G> G<  G> G<  G> G< | G> G<  G> G<  G> F< - F< | C> C<  C> C<  C> C<  C> C< | C> C<  C> C<  C> F< - F< |
 END SECTION
 
 
@@ -34,24 +32,33 @@ HH     | x x  x x  x x  x x | x x  x x  x x  x x | x x  x x  x x  x x | x x  x x
 SNARE  | . .  x .  . .  x . | . .  x .  . .  x . | . .  x .  . .  x . | . .  x .  . .  x . |
 KICK   | x .  . .  x .  . . | x .  . x  . x  . . | x .  . .  x .  . . | x .  . x  . x  . . |
 BASS   | G2 - . G  G -  . G | G2 - . G  G F  - - | C2 - . C  C -  . C | C2 - . C  C F  - F |
+
+# Second guitar strumming along....
 GUITAR2 | G> G<  G> G<  G> G<  G> G< | G> G<  G> G<  G> F< - F< | C> C<  C> C<  C> C<  C> C< | C> C<  C> C<  C> F< - F< |
+
 ORGAN   | G3 - - -  - - - - | -  - - -  - F - - | C  - - -  - - - - | -  - - -  - F - - |
 END SECTION
 
 
-SECTION INTRO
+#  Just 3 bars to leave room for fill on bar 4...
+SECTION SHORT_AC
 GUITAR | G - x G< G> - x G< | G - x G< G> F< x F< | C - x C< C> - x C< |
 END SECTION
 
 SECTION FILL
+#  Most of the song is fine grid-ed to 1/8 but to get the 1/16 on the snare
+#  we go to 1/16 for one bar:
 GRID: 1/16
-GUITAR | C - - - x . C< -  C> - F - - - F - |
+GUITAR | C - - - x . C< -  C> - F< - x . F< - |
 SNARE  | g g g g x x x x  x x x x X X X X |
 KICK   | x . . . . . . .  x . . . . . . . |
 END SECTION
 
+SECTION STRUM_AND_FILL = SHORT_AC, FILL
+
 BPM: 115
-PLAY INTRO, FILL, !MAIN, MAIN * 3
+
+PLAY AC_GUITAR, STRUM_AND_FILL, !MAIN, MAIN * 3
 
 
 

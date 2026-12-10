@@ -22,27 +22,27 @@
 #             ORGAN2  sawtooth lead
 
 BPM: 100
-GRID: 1/16
+ q qGRID: 1/16
 SWING: 54
 
-PROGRAM.BASS: 35
-PROGRAM.PIANO: 4
-PROGRAM.PIANO2: 4
-PROGRAM.ORGAN: 89
-PROGRAM.ORGAN2: 81
-VOICING.ORGAN2: NOTE
+BASS.PROGRAM: 35
+PIANO.PROGRAM: 4
+PIANO2.PROGRAM: 4
+ORGAN.PROGRAM: 89
+ORGAN2.PROGRAM: 81
+ORGAN2.VOICING: NOTE
 
-VELOCITY.PIANO: 82
-VELOCITY.PIANO2: 60
-VELOCITY.ORGAN: 64
-VELOCITY.ORGAN2: 90
-VELOCITY.HH: 58
+PIANO.VELOCITY: 82
+PIANO2.VELOCITY: 60
+ORGAN.VELOCITY: 64
+ORGAN2.VELOCITY: 90
+HH.VELOCITY: 58
 
 # ---------------------------------------------------------------------------
 SECTION INTRO
 GRID: 1/8
-VOICING.PIANO: NOTE
-VELOCITY.PIANO: -12
+PIANO.VOICING: NOTE
+PIANO.VELOCITY: -12
 #        Ebmaj7#11                 Dm9                       Bbmaj7#11                 A7alt
          | 1  &  2  &  3  &  4  & | 1  &  2  &  3  &  4  & | 1  &  2  &  3  &  4  & | 1  &  2  &  3  &  4  & |
 ORGAN    | Eb3maj7 - - - - - - -  | D3m7 - - - - - - -     | Bb2maj7 - - - - - - -  | A2dom7 - - - - - - .   |
@@ -84,10 +84,10 @@ SECTION HEAD = !A1, A2
 # The right hand switches to single notes for runs; synth brass takes the chords.
 SECTION B
 TIME: 7/8
-PROGRAM.ORGAN: 62
-VELOCITY.ORGAN: 92
-VOICING.PIANO: NOTE
-VELOCITY.PIANO: -18
+ORGAN.PROGRAM: 62
+ORGAN.VELOCITY: 92
+PIANO.VOICING: NOTE
+PIANO.VELOCITY: -18
 #        Gm9 (Bbmaj7 over G)                       Gm9                                          Ebmaj7#11 (F over Eb)                          Fmaj9 (C over F) -> A7b13
          | 1  e  &  a  2  e  &  a  3  e  &  a  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  &  a  |
 ORGAN    | Bb4maj7' . . . Bb4maj7' . . . Bb4maj7! - - . . . | Bb4maj7' . . . Bb4maj7' . . . Bb4maj7 . C5' . D4m7! . | F4! . . . F4' . . . F4! - - . . . | C4' . . . C4' . . . F4aug! - - - - . |
@@ -105,9 +105,9 @@ END SECTION
 # Breakdown on Dm: slap bass with dead notes, clavinet upper structures
 # (Fmaj7 and Cmaj7 over D = Dm9 and D13sus).
 SECTION BREAK
-PROGRAM.BASS: 36
-PROGRAM.PIANO2: 7
-VELOCITY.PIANO2: 78
+BASS.PROGRAM: 36
+PIANO2.PROGRAM: 7
+PIANO2.VELOCITY: 78
          | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  |
 PIANO2   | .  F4maj7' . F4maj7' . . F4maj7' . . F4maj7' . . C4maj7' . F4maj7' . | . F4maj7' . F4maj7' . . F4maj7' . . F4maj7' . . C4maj7' . C4maj7' . |
 BASS     | D2! x  D3' x  .  x  D2 x  C3' .  D2! x  F2 G2 x  A2 | D2! x  D3' x  .  x  D2 x  C3' .  D2! x  A1 C2 D2 x  |
@@ -120,14 +120,14 @@ END SECTION
 # Solo: sawtooth lead over the head changes. Rhodes comps softer, the drummer
 # moves to the ride with the hi-hat foot on 2 and 4.
 SECTION SOLO1 EXTENDS A1
-VELOCITY.PIANO: -12
+PIANO.VELOCITY: -12
 ORGAN2   | A4 -  -  -  C5 -  D5 -  .  .  F5 E5 D5 -  C5 A4 | D5 -  -  -  -  -  -  -  .  .  A5 -  G5 F5 E5 D5 | E5 -  -  -  D5 -  C5 -  E5 -  G5 -  A5 -  -  -  | G5 F5 Eb5 C#5 C5 Bb4 A4 G4 F4 - - - E4 - - . |
 HH       | .  .  .  .  x  .  .  .  .  .  .  .  x  .  .  .  | %                                               | %                                               | .  .  .  .  x  .  .  .  .  .  .  .  .  .  .  .  |
 RIDE     | X  .  x  x  X  .  x  x  X  .  x  x  X  .  x  x  | %                                               | %                                               | X  .  x  x  X  .  x  x  X  .  .  .  .  .  .  .  |
 END SECTION
 
 SECTION SOLO2 EXTENDS A2
-VELOCITY.PIANO: -12
+PIANO.VELOCITY: -12
 ORGAN2   | D5 -  F5 -  A5 -  C6 -  .  A5 C6 D6 -  -  C6 A5 | G5 -  -  F5 -  -  E5 -  D5 -  C5 -  A4 -  -  -  | G5 -  A5 -  Bb5 - D6 -  C6 -  A5 -  G5 -  F5 -  | Eb5 - - - C#5 - - - Bb4 - G4 - A4 - - - |
 HH       | .  .  .  .  x  .  .  .  .  .  .  .  x  .  .  .  | %                                               | %                                               | .  .  .  .  x  .  .  .  .  .  .  .  .  .  .  .  |
 RIDE     | X  .  x  x  X  .  x  x  X  .  x  x  X  .  x  x  | %                                               | %                                               | X  .  x  x  X  .  x  x  X  .  .  .  .  .  .  .  |

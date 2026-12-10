@@ -11,10 +11,10 @@ GRID: 1/8
 SWING: 68
 
 # Fender Rhodes:
-PROGRAM.PIANO: 4
+PIANO.PROGRAM: 4
 
 # Some kind of guitar:
-PROGRAM.GUITAR: 28
+GUITAR.PROGRAM: 28
 
 
 # Famous 7/4/ bass intro:
@@ -98,9 +98,9 @@ SWING: 50
 SNARE  | x x x  x x x  . . .  . . . | . . .   . . .  . . .  f . . |
 HITOM  | . . .  . . .  x x x  x x x | . |
 
-MIDTOM | . | x x x  x x x  . . .  . . . |
-FLRTOM | . | . . .  . . .  x x .  . . . |
-KICK   | . | . . .  . . .  . . x  . . . |
+MIDTOM | .                          | x x x  x x x  . . .  . . . |
+FLRTOM | .                          | . . .  . . .  x x .  . . . |
+KICK   | .                          | . . .  . . .  . . x  . . . |
 
 GUITAR | Bpow Bpow Bpow  Bpow Bpow Bpow Bpow Bpow Bpow  Bpow Bpow Bpow | Bpow Bpow Bpow  Bpow Bpow Bpow Bpow Bpow Bpow  . . . |
 BASS   | B' B' B'   B' B' B'   B' B' B'   B' B' B' | B' B' B'   B' B' B'  B' B' B'  B' . - |

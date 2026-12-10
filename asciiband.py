@@ -27,6 +27,7 @@
 #   GHOST: 40                 Ghost and grace note velocity, as a percent
 #                             (1..100) of the drum track's velocity.
 # Each track must have the same number of bars and tokens per bar.
+# Track settings are written track first: GUITAR.PROGRAM: 29.
 # Use | to separate bars; whitespace separates tokens. A beat ruler is optional.
 # A bar that is just % repeats the bar before it in that row:
 #   HH     | x x x x x x x x | % | % | x x x x x x o . |
@@ -35,6 +36,31 @@
 #   HITOM  | . | . | . | . . . . . . x x |
 #   ORGAN  | A3sus2 - - - - - - - | - | - | - - - - - - - . |
 # % cannot be the first bar (there is no bar before it to repeat).
+#
+# SYSTEMS: LONG ROWS IN BLOCKS
+# Like the systems of a printed score, a section (or a file without
+# sections) can be written as blocks of rows, a few bars at a time, so rows
+# stay short and every track stays lined up under the others:
+#   SECTION VERSE
+#   PIANO  | Dm7 - - - - - - - | G - - - - - - - |      block 1: bars 1-2
+#   BASS   | D2 - . D A1 - C2 - | G1 - . G D2 - B1 - |
+#   KICK   | x . . . x . . . | % |
+#
+#   PIANO  | Cmaj7 - - - - - - - | - |                block 2: bars 3-4
+#   BASS   | C2 - . C G1 - B1 - | C2 - - - - - - . |
+#   KICK   | % | x . . . x x x x |
+#   END SECTION
+# - A track named a second time starts a new block, and its bars append to
+#   the bars before. Blank lines and comments between blocks are only for
+#   looks; the order of rows in a block does not matter.
+# - Every block lists the same tracks (write | . | for a track that sits a
+#   block out; a missing row is an error, never silence). Within a block all
+#   rows have the same number of bars, but one block can be wider than
+#   another: block 1 can hold 2 bars and block 2 hold 4.
+# - Bars run on across blocks as across any bar line: - holds a note from
+#   the block before, % repeats the last bar of the block before.
+# - In SECTION X EXTENDS Y, X's blocks are joined first, then each row
+#   replaces Y's; X can be blocked differently from Y.
 #
 # SONG STRUCTURE (optional)
 # A file of just settings and track rows is one segment, played REPEAT times.
@@ -63,7 +89,7 @@
 # - The top level runs top to bottom: a setting between two PLAY lines changes
 #   the defaults for every later PLAY. There may be any number of PLAY lines.
 # - Relative values (+n / -n) work for BPM, SWING, FLAM, GHOST,
-#   VELOCITY.<TRACK>, STRUM.<TRACK> and MUTE.<TRACK>. Inside a section they are relative to
+#   <TRACK>.VELOCITY, <TRACK>.STRUM and <TRACK>.MUTE. Inside a section they are relative to
 #   the defaults; at top level, to the current defaults. Results are held to
 #   each setting's range (velocity 1..127, STRUM and FLAM 0..100, GHOST
 #   and MUTE 1..100, SWING 25..75); BPM must stay above 0. TIME, GRID, REPEAT, PROGRAM
@@ -102,21 +128,32 @@
 #   that instead of the PLAY lines, with the defaults set before the first PLAY.
 #
 # MELODIC TRACKS -- GENERAL MIDI DEFAULTS
-# Track    MIDI channel (1-based / wire)   Program (0-based)   Velocity
-# BASS                  1 / 0              33 Fingered bass       96
-# GUITAR                2 / 1              27 Clean electric      70
-# PIANO                 3 / 2               0 Acoustic grand      75
-# ORGAN                 4 / 3              16 Drawbar (B3-style)  75
-# Override with PROGRAM.<TRACK>: 0..127 and VELOCITY.<TRACK>: 1..127.
+# Track     MIDI channel (1-based / wire)  Program (0-based)  Velocity  Octave  Voicing
+# BASS                  1 / 0              33 Fingered bass      96       1    NOTE
+# GUITAR                2 / 1              27 Clean electric     70       4    STANDARD
+# PIANO                 3 / 2               0 Acoustic grand     75       4    CHORD
+# ORGAN                 4 / 3              16 Drawbar (B3-style) 75       4    CHORD
+# SAX                   (spare)            65 Alto sax           90       4    NOTE
+# TRUMPET               (spare)            56 Trumpet            90       4    NOTE
+# TROMBONE              (spare)            57 Trombone           88       3    NOTE
+# FLUTE                 (spare)            73 Flute              80       5    NOTE
+# BRASS                 (spare)            61 Brass section      90       4    CHORD
+# STRINGS               (spare)            48 String ensemble 1  70       4    CHORD
+# Override with <TRACK>.PROGRAM: 0..127 and <TRACK>.VELOCITY: 1..127.
 # Program values here are zero-based; published GM lists often start at 1.
+# The solo horns and FLUTE play single notes like BASS; BRASS and STRINGS
+# play chords like ORGAN, so Epow or E4dom9' on BRASS is a section hit.
+# Tracks other than BASS, GUITAR, PIANO and ORGAN (the horns, FLUTE, BRASS,
+# STRINGS and every numbered track) take MIDI channels 5-9 then 11-16, in
+# the order they first play: at most 11 of them in a song.
 #
 # MORE THAN ONE OF A KIND: add a number to the name (GUITAR2, PIANO2, BASS2,
 # ORGAN3...; not 0, and GUITAR1 is a separate track from GUITAR). It plays
 # like its kind (chord shapes, strum, starting octave, default program and
-# velocity) but is its own track with its own settings: PROGRAM.GUITAR2,
-# VELOCITY.GUITAR2, STRUM.GUITAR2, VOICING.GUITAR2. PROGRAM.GUITAR does not
-# affect GUITAR2. Numbered tracks get MIDI channels 5-9 then 11-16, in the
-# order they first play: at most 11 of them.
+# velocity) but is its own track with its own settings: GUITAR2.PROGRAM,
+# GUITAR2.VELOCITY, GUITAR2.STRUM, GUITAR2.VOICING. GUITAR.PROGRAM does not
+# affect GUITAR2. A horn section is SAX, SAX2, TRUMPET, TROMBONE..., each
+# playing its own line.
 #
 #  Guitar variations:
 #  25	Acoustic steel-string
@@ -137,7 +174,7 @@
 # HITOM     48 Hi-Mid Tom                  85
 # MIDTOM    45 Low Tom                     85
 # FLRTOM    41 Low Floor Tom               85
-# Drum velocities are configurable via VELOCITY.<TRACK>.
+# Drum velocities are configurable via <TRACK>.VELOCITY.
 # Drum note assignments are fixed in DRUMS below; NOTE.* is not implemented.
 # Drum tokens (any drum track; o is HH only):
 #   x = hit           X = accented hit (+20)      . = rest
@@ -159,15 +196,22 @@
 #          6 Harpsichord, 7 Clavinet.
 # Organ:  16 Drawbar (Hammond-style), 17 Percussive, 18 Rock,
 #         19 Church, 20 Reed.
+# Strings: 40 Violin, 42 Cello, 44 Tremolo, 45 Pizzicato, 46 Harp,
+#          48/49 Ensemble, 50 Synth strings.
+# Brass:  56 Trumpet, 57 Trombone, 58 Tuba, 59 Muted trumpet,
+#         60 French horn, 61 Brass section, 62 Synth brass.
+# Reeds:  64 Soprano sax, 65 Alto, 66 Tenor, 67 Baritone, 68 Oboe,
+#         70 Bassoon, 71 Clarinet.
+# Pipes:  72 Piccolo, 73 Flute, 74 Recorder, 75 Pan flute.
 #
-# GUITAR SETTINGS (defaults shown; also STRUM.GUITAR2 etc.)
-#   STRUM.GUITAR: 6           Milliseconds between strings (0..100).
+# GUITAR SETTINGS (defaults shown; also GUITAR2.STRUM etc.)
+#   GUITAR.STRUM: 6           Milliseconds between strings (0..100).
 #                             0 = simultaneous; 3-6 = tight; 12 = relaxed.
 #                             Delay is capped to fit within one grid step.
-#   VOICING.GUITAR: STANDARD  Playable standard-tuning guitar shapes.
+#   GUITAR.VOICING: STANDARD  Playable standard-tuning guitar shapes.
 #                             Ignores absolute root octave in this mode.
-#   VOICING.GUITAR: TRIAD     Octave-based chord intervals instead.
-#   VOICING.GUITAR: NOTE      Single notes (see VOICING below).
+#   GUITAR.VOICING: TRIAD     Octave-based chord intervals instead.
+#   GUITAR.VOICING: NOTE      Single notes (see VOICING below).
 #   E> = downstroke (default), E< = upstroke, E>! = accented downstroke.
 #   Each successive string loses 2 velocity units (minimum 1).
 #   STANDARD supports major, minor, dom7, m7, maj7, sus2, sus4, pow;
@@ -177,12 +221,14 @@
 #   E1 = E in octave 1; G# or Bb = note in current octave.
 #   Octave persists independently per track, across bars and repeats;
 #   it resets to the initial octave at the start of each section.
-#   Initial octave: BASS = 1; GUITAR, PIANO, ORGAN = 4 (numbered tracks
-#   too: BASS2 = 1). Middle C = C4.
-#   BASS plays single notes; GUITAR, PIANO and ORGAN play chords.
-#   VOICING.<TRACK> switches this: NOTE = single notes (melodies; with a
+#   Initial octave: BASS = 1; TROMBONE = 3; FLUTE = 5; the others = 4
+#   (numbered tracks too: BASS2 = 1). Middle C = C4.
+#   BASS, SAX, TRUMPET, TROMBONE and FLUTE play single notes; GUITAR, PIANO,
+#   ORGAN, BRASS and STRINGS play chords.
+#   <TRACK>.VOICING switches this: NOTE = single notes (melodies; with a
 #   numbered track, harmonies), CHORD = chords from the intervals below.
-#   BASS: NOTE (default) or CHORD. PIANO, ORGAN: CHORD (default) or NOTE.
+#   BASS, SAX, TRUMPET, TROMBONE, FLUTE: NOTE (default) or CHORD.
+#   PIANO, ORGAN, BRASS, STRINGS: CHORD (default) or NOTE.
 #   GUITAR: STANDARD (default), TRIAD or NOTE. In NOTE mode a chord suffix
 #   (Em) or a strum direction (> <) is an error. Like other settings it can
 #   change per section.
@@ -213,16 +259,16 @@
 #   the track velocity +15, like an accented note. On guitar x> x< set the
 #   strum direction, and the strum is squeezed into the first half of the
 #   hit. A - cannot follow x.
-#   MUTE.<TRACK>: 85          Velocity of x, as a percent (1..100) of the
-#                             track's velocity (e.g. MUTE.GUITAR: 50). x!
+#   <TRACK>.MUTE: 85          Velocity of x, as a percent (1..100) of the
+#                             track's velocity (e.g. GUITAR.MUTE: 50). x!
 #                             ignores it.
 #   Piano and organ notes sound simultaneously; no guitar-style strumming.
 #
 # EXAMPLE (one bar)
 #   BPM: 110
-#   PROGRAM.GUITAR: 29
-#   VELOCITY.GUITAR: 70
-#   STRUM.GUITAR: 6
+#   GUITAR.PROGRAM: 29
+#   GUITAR.VELOCITY: 70
+#   GUITAR.STRUM: 6
 #          | 1  &  2  &  3  &  4  & |
 #   HH     | x  x  x  x  x  x  x  x |
 #   SNARE  | .  .  x  .  .  .  x  . |
@@ -250,14 +296,22 @@ from pathlib import Path
 
 PPQ = 480
 DRUMS = {'KICK':36,'SNARE':38,'HH':42,'RIDE':51,'CRASH':49,'HITOM':48,'MIDTOM':45,'FLRTOM':41}
-PROGRAMS = {'BASS': 33, 'GUITAR': 27, 'PIANO': 0, 'ORGAN': 16}
+PROGRAMS = {'BASS': 33, 'GUITAR': 27, 'PIANO': 0, 'ORGAN': 16,
+            'SAX': 65, 'TRUMPET': 56, 'TROMBONE': 57, 'FLUTE': 73, 'BRASS': 61, 'STRINGS': 48}
+# Fixed channels; every other melodic track (SAX, GUITAR2...) takes one from
+# SPARE_CHANNELS when it first plays.
 CHANNELS = {'BASS': 0, 'GUITAR': 1, 'PIANO': 2, 'ORGAN': 3}
-VELOCITIES = {'BASS': 96, 'GUITAR': 70, 'PIANO': 75, 'ORGAN': 75, 'KICK': 110, 'SNARE': 92, 'HH': 65, 'RIDE': 85, 'CRASH': 85, 'HITOM': 85, 'MIDTOM': 85, 'FLRTOM': 85}
-# Channels for numbered tracks (GUITAR2, PIANO3, ...), taken in the order the
-# tracks first play. Channel 9 (MIDI 10) is drums.
+OCTAVES = {'BASS': 1, 'GUITAR': 4, 'PIANO': 4, 'ORGAN': 4,
+           'SAX': 4, 'TRUMPET': 4, 'TROMBONE': 3, 'FLUTE': 5, 'BRASS': 4, 'STRINGS': 4}
+VELOCITIES = {'BASS': 96, 'GUITAR': 70, 'PIANO': 75, 'ORGAN': 75,
+              'SAX': 90, 'TRUMPET': 90, 'TROMBONE': 88, 'FLUTE': 80, 'BRASS': 90, 'STRINGS': 70, 'KICK': 110, 'SNARE': 92, 'HH': 65, 'RIDE': 85, 'CRASH': 85, 'HITOM': 85, 'MIDTOM': 85, 'FLRTOM': 85}
+# Channels for the tracks not in CHANNELS (SAX, GUITAR2, ...), taken in the
+# order the tracks first play. Channel 9 (MIDI 10) is drums.
 SPARE_CHANNELS = (4,5,6,7,8,10,11,12,13,14,15)
 VOICINGS = {'BASS':('NOTE','CHORD'),'GUITAR':('STANDARD','TRIAD','NOTE'),
-            'PIANO':('CHORD','NOTE'),'ORGAN':('CHORD','NOTE')}
+            'PIANO':('CHORD','NOTE'),'ORGAN':('CHORD','NOTE'),
+            'SAX':('NOTE','CHORD'),'TRUMPET':('NOTE','CHORD'),'TROMBONE':('NOTE','CHORD'),
+            'FLUTE':('NOTE','CHORD'),'BRASS':('CHORD','NOTE'),'STRINGS':('CHORD','NOTE')}
 PITCH = dict(zip('C D E F G A B'.split(), [0,2,4,5,7,9,11]))
 CHORDS = {'':(0,4,7),'m':(0,3,7),'7':(0,4,7,10),'m7':(0,3,7,10),'maj7':(0,4,7,11),'sus2':(0,2,7),'sus4':(0,5,7),'dim':(0,3,6),'aug':(0,4,8),'pow':(0,7),
           'maj6':(0,4,7,9),'m6':(0,3,7,9),'add9':(0,4,7,14),'madd9':(0,3,7,14),
@@ -347,19 +401,21 @@ def parse_directive(line):
     """Return (key, track, raw value) for a settings line, else None."""
     m=re.fullmatch(r'(BPM|TIME|GRID|REPEAT|SWING|FLAM|GHOST)\s*:\s*(\S+)',line,re.I)
     if m: return m[1].upper(),None,m[2]
-    m=re.fullmatch(r'(PROGRAM|VELOCITY|STRUM|VOICING|MUTE)\.(\w+)\s*:\s*(\S+)',line,re.I)
+    m=re.fullmatch(r'(\w+)\.(PROGRAM|VELOCITY|STRUM|VOICING|MUTE)\s*:\s*(\S+)',line,re.I)
     if m:
-        kind,name=m[1].upper(),m[2].upper(); b=melodic(name)
+        name,kind=m[1].upper(),m[2].upper(); b=melodic(name)
         ok=(name in DRUMS or b if kind=='VELOCITY' else b=='GUITAR' if kind=='STRUM'
             else b in ('BASS','GUITAR') if kind=='MUTE' else b)
-        if not ok: raise ValueError(f'{kind}.{name}: unsupported track')
+        if not ok: raise ValueError(f'{name}.{kind}: unsupported track')
         return kind,name,m[3]
-    if re.match(r'(PROGRAM|VELOCITY|STRUM|VOICING|MUTE)\b',line,re.I): raise ValueError(f'Invalid directive: {line}')
+    m=re.match(r'(PROGRAM|VELOCITY|STRUM|VOICING|MUTE)\.(\w+)\s*:\s*(.*)',line,re.I)
+    if m: raise ValueError(f'{line}: the track comes first, write {m[2].upper()}.{m[1].upper()}: {m[3]}')
+    if re.match(r'(\w+\.)?(PROGRAM|VELOCITY|STRUM|VOICING|MUTE)\b',line,re.I): raise ValueError(f'Invalid directive: {line}')
     return None
 
 def apply(s,d):
     """Apply one directive to settings s. A leading + or - makes it relative."""
-    key,name,raw=d; rel=raw[0] in '+-'; label=f'{key}.{name}' if name else key
+    key,name,raw=d; rel=raw[0] in '+-'; label=f'{name}.{key}' if name else key
     if rel and key not in ('BPM','SWING','FLAM','GHOST','VELOCITY','STRUM','MUTE'):
         raise ValueError(f'{label}: relative values are only allowed for BPM, SWING, FLAM, GHOST, VELOCITY, STRUM and MUTE')
     def num(conv):
@@ -433,13 +489,14 @@ def parse_items(text):
 def parse(source):
     """Split a score into section definitions, the top-level script, and
     any track rows found outside a section."""
-    sections={}; script=[]; loose={}; current=None
+    sections={}; script=[]; loose={}; current=None; blocks={}
     for number,line in enumerate(source.splitlines(),1):
         line=line.strip()
         if not line or line.startswith('#'): continue
-        try: current=parse_line(line,sections,script,loose,current)
+        try: current=parse_line(line,sections,script,loose,current,blocks,number)
         except ValueError as e: raise ValueError(f'Line {number}: {e}') from None
     if current: raise ValueError(f'Section {current["name"]}: missing END SECTION')
+    if None in blocks: end_block(blocks[None],'')
     for sec in list(sections.values()):
         if 'rows' in sec: inherit(sections,sec)
     return sections,script,loose
@@ -475,11 +532,37 @@ def whole(bar):
     bar, filled out to the bar's length in render()."""
     return bar in (['.'],['-'])
 
-def parse_line(line,sections,script,loose,current):
+def end_block(b,where):
+    """Check that the block that just ended lists every track of the first
+    block (see add_row)."""
+    if b['n']>1:
+        missing=[name for name in b['first'] if name not in b['bars']]
+        if missing: raise ValueError(f'{where}block {b["n"]} (line {b["line"]}) has no {missing[0]} row (every block lists the same tracks)')
+
+def add_row(b,rows,name,bars,where,number):
+    """Systems: a section can be written as blocks of rows, like the systems
+    of a printed score. A track named again starts a new block, and each
+    block's rows append to the rows before. Every block lists the same
+    tracks, and within a block every row has the same number of bars."""
+    if name in b['bars']:
+        end_block(b,where)
+        b.update(n=b['n']+1,line=number,bars={})
+    if b['n']>1 and name not in b['first']:
+        raise ValueError(f'{where}{name} is not in block 1 (line {b["first_line"]}); every block lists the same tracks')
+    if b['bars']:
+        other,count=next(iter(b['bars'].items()))
+        if len(bars)!=count:
+            raise ValueError(f'{where}'+(f'block {b["n"]}: ' if b['n']>1 else '')+f'{name} has {plural(len(bars),"bar")} but {other} has {count}')
+    b['bars'][name]=len(bars)
+    if b['n']==1: b['first'].append(name)
+    rows.setdefault(name,[]).extend(bars)
+
+def parse_line(line,sections,script,loose,current,blocks,number):
     """Parse one non-blank, non-comment line; return the open section."""
     if re.fullmatch(r'END\s+SECTION',line,re.I):
         if current is None: raise ValueError('END SECTION without SECTION')
         if not current['rows'] and not current['extends']: raise ValueError(f'Section {current["name"]} has no tracks')
+        if current['name'] in blocks: end_block(blocks[current['name']],f'Section {current["name"]}: ')
         return None
     m=re.fullmatch(r'SECTION\s+(\w+)\s*(.*)',line,re.I)
     if m:
@@ -506,16 +589,19 @@ def parse_line(line,sections,script,loose,current):
     if not name: return current  # optional beat ruler
     if name not in DRUMS and not melodic(name): raise ValueError(f'Unknown track {name}')
     rows=current['rows'] if current else loose
-    if name in rows: raise ValueError(f'Duplicate track {name}' + (f' in section {current["name"]}' if current else ''))
     if not bars[-1].strip(): bars.pop()
-    rows[name]=[]
+    parsed=[]
     for b in bars:
         tokens=b.split()
         if tokens==['%']:
-            if not rows[name]: raise ValueError(f'{name}: % (repeat the bar before) cannot be the first bar')
-            tokens=list(rows[name][-1])
+            before=parsed or rows.get(name)
+            if not before: raise ValueError(f'{name}: % (repeat the bar before) cannot be the first bar')
+            tokens=list(before[-1])
         elif '%' in tokens: raise ValueError(f'{name}: % repeats a whole bar, so it must be alone between two |')
-        rows[name].append(tokens)
+        parsed.append(tokens)
+    key=current['name'] if current else None
+    b=blocks.setdefault(key,{'n':1,'line':number,'first_line':number,'first':[],'bars':{}})
+    add_row(b,rows,name,parsed,f'Section {current["name"]}: ' if current else '',number)
     return current
 
 def expand(sections,items,stack=(),inside=None):
@@ -623,7 +709,7 @@ def render(source,play=None,embed=False):
                 else:
                     used={tr['channel'] for tr in tracks.values()}
                     free=[c for c in SPARE_CHANNELS if c not in used]
-                    if not free: raise ValueError(f'{where}{name}: no MIDI channel left (at most {len(SPARE_CHANNELS)} numbered tracks)')
+                    if not free: raise ValueError(f'{where}{name}: no MIDI channel left (at most {len(SPARE_CHANNELS)} melodic tracks besides BASS, GUITAR, PIANO and ORGAN)')
                     ch=free[0]
                 tracks[name]={'events':[(0,-2,meta(3,name.encode()))],'program':None,'channel':ch}
             tr=tracks[name]; events=out(name); ch=tr['channel']
@@ -631,7 +717,7 @@ def render(source,play=None,embed=False):
                 program,voicing=setting(s,'PROGRAM',name),setting(s,'VOICING',name)
                 strum=setting(s,'STRUM',name) if kind=='GUITAR' else 0
                 if program!=tr['program']: events.append((offset,-1,bytes([0xc0|ch,program]))); tr['program']=program
-            octave=1 if kind=='BASS' else 4; active=[]; short=False
+            octave=OCTAVES.get(kind,4); active=[]; short=False
             last=[28] if kind=='BASS' else list(TUNING)  # what a muted hit (x) sounds
             def off(t):
                 for p in active: events.append((t,0,bytes([0x80|ch,p,0])))
@@ -683,7 +769,7 @@ def render(source,play=None,embed=False):
                     if octv is not None: octave=int(octv)
                     root=12*(octave+1)+PITCH[letter]+({'#':1,'b':-1,'':0}[acc])
                     if voicing=='NOTE':
-                        if suffix or slash: raise ValueError(f'{where}{name}: {token} is not a single note (VOICING.{name} is NOTE)')
+                        if suffix or slash: raise ValueError(f'{where}{name}: {token} is not a single note ({name}.VOICING is NOTE)')
                         intervals=(0,)
                     else:
                         if suffix not in CHORDS: raise ValueError(f'{where}Unknown chord {written(suffix)}; use e.g. E5, G#m, B, F#, Epow, Emaj7, Edom9, D/F#')
@@ -691,7 +777,7 @@ def render(source,play=None,embed=False):
                     pitches=guitar_voicing(root,suffix) if voicing=='STANDARD' else [root+x for x in intervals]
                     if slash:
                         # Slash chord: the bass note under the chord (D/F#, F4maj7/C2).
-                        if voicing=='STANDARD': raise ValueError(f'{where}{name}: {token} is a slash chord; STANDARD guitar shapes have none (use VOICING.{name}: TRIAD)')
+                        if voicing=='STANDARD': raise ValueError(f'{where}{name}: {token} is a slash chord; STANDARD guitar shapes have none (use {name}.VOICING: TRIAD)')
                         bm=re.fullmatch(r'([A-G])([#b]?)(-?\d+)?',bass)
                         if not bm: raise ValueError(f'{where}{name}: invalid bass note in {token} (expected e.g. D/F# or D4/F#2)')
                         bpc=PITCH[bm[1]]+({'#':1,'b':-1,'':0}[bm[2]])

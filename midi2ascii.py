@@ -29,7 +29,7 @@
 # - Strokes: notes on one track that start within 40 ms of each other (a
 #   strum; on drums, one drum's flam or drag) are moved to the start of their
 #   loudest note, which is taken to be on the beat. On GUITAR chord tracks the
-#   median gap between strings becomes STRUM.<TRACK>, and a stroke struck
+#   median gap between strings becomes <TRACK>.STRUM, and a stroke struck
 #   high string first is marked < (upstroke).
 # - GRID: for each run of bars with one meter and tempo, the coarsest of
 #   1/4, 1/8, 1/12, 1/16, 1/24, 1/32, 1/48 that divides the bar and puts at
@@ -68,13 +68,17 @@
 #   that shares at least half its rows with an earlier one is written as
 #   SECTION Sn EXTENDS Sm with only the rows that differ, and a comment lists
 #   the rows it keeps. Each SECTION is followed by the bars it covers.
-# - Melodic tracks are named by GM program family: 0-15 PIANO, 16-23 ORGAN,
-#   24-31 GUITAR, 32-39 BASS. Other programs (leads, strings, voices) become a
-#   PIANO track if they mostly play one note at a time, else ORGAN. The real
-#   program is always set with PROGRAM.<TRACK>. More of a kind are numbered
-#   (GUITAR2...), up to asciiband's 11 numbered tracks.
+# - Melodic tracks are named by GM program: 0-15 PIANO, 16-23 ORGAN, 24-31
+#   GUITAR, 32-39 BASS, 40-51 STRINGS (solo strings, ensembles, harp,
+#   timpani), 56 and 59 TRUMPET, 57 and 58 TROMBONE (with tuba), 60-63 BRASS
+#   (French horn, brass sections), 64-67 SAX, 72-79 FLUTE. Other programs
+#   (choirs, double reeds, leads, pads) become a PIANO track if they mostly
+#   play one note at a time, else ORGAN. The real program is always set with
+#   <TRACK>.PROGRAM. More of a kind are numbered (SAX2...). Every track but
+#   BASS, GUITAR, PIANO and ORGAN needs one of asciiband's 11 spare channels;
+#   notes on tracks past that are dropped and counted.
 # - Voicing: a track that plays one note at a time at least 80% of the time
-#   gets VOICING: NOTE (the lowest note of any chord on BASS, else the
+#   gets <TRACK>.VOICING: NOTE (the lowest note of any chord on BASS, else the
 #   highest). Other tracks play chords (TRIAD on guitar, so octaves hold).
 #   Each chord token names the notes sounding on that track at that step
 #   (new notes plus ones still held) as the best root and CHORDS suffix, with
@@ -87,7 +91,7 @@
 #   note time (named in the header). C major spells C# Eb F# Ab Bb.
 # - Durations: a note held into later steps writes -, a note shorter than
 #   half a step gets ' (staccato), and silence is a rest.
-# - Velocity: VELOCITY.<TRACK> is the track's median. A note 12 or more above
+# - Velocity: <TRACK>.VELOCITY is the track's median. A note 12 or more above
 #   it gets ! (drums: X at 14 or more above); a drum hit at 60% of it or less
 #   is a ghost note, g.
 # - Drums (channel 10): 35/36 KICK, 37/38/40 SNARE, 42 HH (x), 46 HH (o),
@@ -114,7 +118,7 @@ from collections import Counter, defaultdict
 from fractions import Fraction
 from pathlib import Path
 
-from asciiband import CHORDS, EMBED, plural, render as render_score, written
+from asciiband import CHANNELS, CHORDS, EMBED, OCTAVES, SPARE_CHANNELS, VOICINGS, plural, render as render_score, written
 
 DRUM_MAP = {35:'KICK',36:'KICK',37:'SNARE',38:'SNARE',40:'SNARE',42:'HH',46:'HH',
             49:'CRASH',52:'CRASH',55:'CRASH',57:'CRASH',51:'RIDE',53:'RIDE',59:'RIDE',
@@ -132,7 +136,7 @@ GM_DRUMS = {35:'Acoustic Bass Drum',36:'Bass Drum 1',37:'Side Stick',38:'Acousti
 DRIFT = 10     # ms a bar line may move when tempo wobble is smoothed
 PLAYED = 30    # ms: a played part's grid keeps 95% of its notes this close
 DRUM_ORDER = ('CRASH','RIDE','HH','HITOM','MIDTOM','FLRTOM','SNARE','KICK')
-KIND_ORDER = ('ORGAN','PIANO','GUITAR','BASS')
+KIND_ORDER = ('FLUTE','SAX','TRUMPET','TROMBONE','BRASS','STRINGS','ORGAN','PIANO','GUITAR','BASS')
 GRIDS = (Fraction(1,4),Fraction(1,8),Fraction(1,12),Fraction(1,16),Fraction(1,24),Fraction(1,32),Fraction(1,48))
 CONTROLLERS = {1:'mod wheel',7:'volume',10:'pan',11:'expression',64:'sustain pedal',
                91:'reverb',93:'chorus',121:'reset controllers',123:'all notes off'}
@@ -338,6 +342,12 @@ def kind_for(program,mono):
     if program<24: return 'ORGAN'
     if program<32: return 'GUITAR'
     if program<40: return 'BASS'
+    if program<52: return 'STRINGS'           # solo strings, ensembles, harp, timpani
+    if program in (56,59): return 'TRUMPET'   # trumpet, muted trumpet
+    if program in (57,58): return 'TROMBONE'  # trombone, tuba
+    if 60<=program<64: return 'BRASS'         # French horn, brass section, synth brass
+    if 64<=program<68: return 'SAX'
+    if 72<=program<80: return 'FLUTE'         # piccolo, flute, recorder, pipes
     return 'PIANO' if mono else 'ORGAN'
 
 GM_FAMILIES = ('Piano','Chromatic Percussion','Organ','Guitar','Bass','Strings','Ensemble',
@@ -570,9 +580,9 @@ class Score:
             mono=sum(1 for c in onsets.values() if c==1)>=0.8*len(onsets)
             kind=kind_for(program,mono)
             counts[kind]+=1
-            if counts[kind]>1 and sum(c-1 for c in counts.values())>11:
-                self.lost[f'notes on {label} (no channel left)']+=len(p['notes']); continue
             name=kind if counts[kind]==1 else f'{kind}{counts[kind]}'
+            if name not in CHANNELS and sum(t['name'] not in CHANNELS for t in self.tracks)>=len(SPARE_CHANNELS):
+                self.lost[f'notes on {label} (no channel left)']+=len(p['notes']); counts[kind]-=1; continue
             voicing='NOTE' if mono else ('TRIAD' if kind=='GUITAR' else 'CHORD')
             vel=round(statistics.median(n[3] for n in p['notes']))
             self.tracks.append({'name':name,'kind':kind,'voicing':voicing,'program':program,
@@ -639,7 +649,7 @@ class Score:
     def melodic_row(self,t,start,sound):
         out=[]; octave=None; prev=None   # prev: last token was a sounding note or chord
         up={self.q(tick) for tick in t['up']} if t['kind']=='GUITAR' and t['voicing']!='NOTE' else set()
-        init=1 if t['kind']=='BASS' else 4
+        init=OCTAVES[t['kind']]
         for i in range(self.total):
             if i in self.starts: octave=init; prev=None
             new=start[i]
@@ -845,12 +855,12 @@ class Score:
             for what,c in sorted(self.lost.items()): L.append(f'#   {c:6}  {what}')
         L+=['']+self.directives(default,None)+['']
         for t in self.tracks:
-            L.append(f'PROGRAM.{t["name"]}: {t["program"]}')
-            L.append(f'VELOCITY.{t["name"]}: {t["velocity"]}')
-            if t['voicing']!=('STANDARD' if t['kind']=='GUITAR' else {'BASS':'NOTE'}.get(t['kind'],'CHORD')):
-                L.append(f'VOICING.{t["name"]}: {t["voicing"]}')
-            if t['kind']=='GUITAR' and t['voicing']!='NOTE': L.append(f'STRUM.{t["name"]}: {min(t["strum"],100)}')
-        for dr in self.drums: L.append(f'VELOCITY.{dr["name"]}: {dr["velocity"]}')
+            L.append(f'{t["name"]}.PROGRAM: {t["program"]}')
+            L.append(f'{t["name"]}.VELOCITY: {t["velocity"]}')
+            if t['voicing']!=VOICINGS[t['kind']][0]:
+                L.append(f'{t["name"]}.VOICING: {t["voicing"]}')
+            if t['kind']=='GUITAR' and t['voicing']!='NOTE': L.append(f'{t["name"]}.STRUM: {min(t["strum"],100)}')
+        for dr in self.drums: L.append(f'{dr["name"]}.VELOCITY: {dr["velocity"]}')
         L.append('')
         for i,(sets,body) in enumerate(secs):
             a=first_at[i]; b=a+len(next(iter(body.values())))

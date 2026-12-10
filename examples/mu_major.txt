@@ -16,30 +16,29 @@
 # Tracks: PIANO   Rhodes comping
 #         GUITAR  clean guitar, staccato upper-structure triads on 2 and 4
 #         BASS    fingered bass, 16th-note shuffle
-#         ORGAN   brass section stabs (chorus)
-#         ORGAN2  alto sax lead
-#         ORGAN3  choir "aahs" (chorus backing vocals)
-# % repeats the bar before it, which keeps the drum rows short.
+#         BRASS   brass section stabs (chorus)
+#         SAX     alto sax lead
+#         ORGAN   choir "aahs" (chorus backing vocals)
+# % repeats the bar before it, which keeps the drum rows short. The 8-bar
+# sections are written as two systems (blocks) of 4 bars each: naming a
+# track again carries its row on from where it left off.
 
 BPM: 124
 GRID: 1/16
 SWING: 60
 
-PROGRAM.PIANO: 4
-VELOCITY.PIANO: 72
-PROGRAM.GUITAR: 27
-VOICING.GUITAR: TRIAD
-VELOCITY.GUITAR: 66
-STRUM.GUITAR: 3
-VELOCITY.BASS: 98
-PROGRAM.ORGAN: 61
-VELOCITY.ORGAN: 86
-PROGRAM.ORGAN2: 65
-VOICING.ORGAN2: NOTE
-VELOCITY.ORGAN2: 92
-PROGRAM.ORGAN3: 52
-VELOCITY.ORGAN3: 56
-VELOCITY.HH: 60
+PIANO.PROGRAM: 4
+PIANO.VELOCITY: 72
+GUITAR.PROGRAM: 27
+GUITAR.VOICING: TRIAD
+GUITAR.VELOCITY: 66
+GUITAR.STRUM: 3
+BASS.VELOCITY: 98
+BRASS.VELOCITY: 86
+SAX.VELOCITY: 92
+ORGAN.PROGRAM: 52
+ORGAN.VELOCITY: 56
+HH.VELOCITY: 60
 
 # ---------------------------------------------------------------------------
 SECTION INTRO
@@ -54,36 +53,60 @@ END SECTION
 
 # ---------------------------------------------------------------------------
 SECTION VERSE
-#        Gadd9                                            Gadd9                                            F add9 over G                                     F add9 over G                                     Cmaj9                                             E7#9                                             Am11                                             D7sus4 -> D13
-         | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  |
-PIANO    | G3add9 - - - - - . G3add9' . . G3add9 - - - - . | %                                               | F3add9/G - - - - - . F3add9/G' . . F3add9/G - - - - . | %                                         | C3maj9 - - - - - . C3maj9' . . C3maj9 - - - - . | E3dom7#9 - - - - - . E3dom7#9' . . E3dom7#9 - - - - . | A2m11 - - - - - . A2m11' . . A2m11 - - - - . | D3dom7sus4 - - - - - . D3dom7sus4' D3dom13 - - - - - - . |
-GUITAR   | .  .  .  .  D4' .  .  .  .  .  .  .  D4' .  .  .  | %                                               | .  .  .  .  F4' .  .  .  .  .  .  .  F4' .  .  .  | %                                               | .  .  .  .  E4m' . .  .  .  .  .  .  E4m' . .  .  | .  .  .  .  G4' .  .  .  .  .  .  .  G4' .  .  .  | %                                               | .  .  .  .  C4' .  .  .  .  .  .  .  B3m' .  .  .  |
-BASS     | G1 -  -  .  .  .  G2' .  D2 -  .  E2 .  .  F2 F#2 | G1 -  -  .  .  .  G2' .  D2 -  .  B1 .  C2 .  D2 | G1 -  -  .  .  .  G2' .  F2 -  .  C2 .  .  D2 .  | G1 -  -  .  .  .  G2' .  F2 -  .  D2 .  C2 .  B1 | C2 -  -  .  .  .  C3' .  G2 -  .  E2 .  .  B1 .  | E2 -  -  .  .  .  E1' .  B1 -  .  D2 .  .  E2 .  | A1 -  -  .  .  .  A2' .  E2 -  .  G2 .  .  A2 .  | D2 -  -  .  .  .  D3' .  A1 -  .  C2 .  .  F#1 . |
-ORGAN2   | .  .  .  .  .  .  B4 -  D5 -  -  .  E5 -  D5 .  | B4 -  -  -  A4 -  G4 -  .  .  .  .  .  .  .  .  | .  .  .  .  .  .  C5 -  D5 -  -  .  F5 -  E5 .  | D5 -  -  -  C5 -  A4 -  .  .  .  .  .  .  .  .  | .  .  E5 -  -  .  F#5 - G5 -  -  -  B5 -  -  .  | G5 -  -  .  F5 -  E5 .  D5 -  -  .  B4 -  -  .  | C5 -  -  -  -  -  -  .  .  .  E5 -  D5 -  C5 .  | A4 -  -  -  -  -  -  .  .  .  .  .  .  .  .  .  |
-HH       | X  .  x  x  X  .  x  x  X  .  x  x  X  .  x  x  | %                                               | %                                               | %                                               | %                                               | %                                               | %                                               | X  .  x  x  X  .  x  x  X  .  x  x  X  .  o  .  |
-SNARE    | .  .  .  g  X  .  .  g  .  g  .  .  X  .  .  g  | %                                               | %                                               | %                                               | %                                               | %                                               | %                                               | .  .  .  g  X  .  .  g  .  g  .  .  X  g  X  X  |
-KICK     | x  .  .  .  .  .  .  x  .  .  x  .  .  .  .  .  | %                                               | %                                               | %                                               | %                                               | %                                               | %                                               | %                                               |
+#        Gadd9                                             Gadd9                                             F add9 over G                                     F add9 over G
+         | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  |
+PIANO    | G3add9 - - - - - . G3add9' . . G3add9 - - - - . | %                                               | F3add9/G - - - - - . F3add9/G' . . F3add9/G - - - - . | %                                         |
+GUITAR   | .  .  .  .  D4' .  .  .  .  .  .  .  D4' .  .  .  | %                                               | .  .  .  .  F4' .  .  .  .  .  .  .  F4' .  .  .  | %                                               |
+BASS     | G1 -  -  .  .  .  G2' .  D2 -  .  E2 .  .  F2 F#2 | G1 -  -  .  .  .  G2' .  D2 -  .  B1 .  C2 .  D2 | G1 -  -  .  .  .  G2' .  F2 -  .  C2 .  .  D2 .  | G1 -  -  .  .  .  G2' .  F2 -  .  D2 .  C2 .  B1 |
+SAX      | .  .  .  .  .  .  B4 -  D5 -  -  .  E5 -  D5 .  | B4 -  -  -  A4 -  G4 -  .  .  .  .  .  .  .  .  | .  .  .  .  .  .  C5 -  D5 -  -  .  F5 -  E5 .  | D5 -  -  -  C5 -  A4 -  .  .  .  .  .  .  .  .  |
+HH       | X  .  x  x  X  .  x  x  X  .  x  x  X  .  x  x  | %                                               | %                                               | %                                               |
+SNARE    | .  .  .  g  X  .  .  g  .  g  .  .  X  .  .  g  | %                                               | %                                               | %                                               |
+KICK     | x  .  .  .  .  .  .  x  .  .  x  .  .  .  .  .  | %                                               | %                                               | %                                               |
+
+#        Cmaj9                                             E7#9                                              Am11                                              D7sus4 -> D13
+         | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  |
+PIANO    | C3maj9 - - - - - . C3maj9' . . C3maj9 - - - - . | E3dom7#9 - - - - - . E3dom7#9' . . E3dom7#9 - - - - . | A2m11 - - - - - . A2m11' . . A2m11 - - - - . | D3dom7sus4 - - - - - . D3dom7sus4' D3dom13 - - - - - - . |
+GUITAR   | .  .  .  .  E4m' . .  .  .  .  .  .  E4m' . .  .  | .  .  .  .  G4' .  .  .  .  .  .  .  G4' .  .  .  | %                                               | .  .  .  .  C4' .  .  .  .  .  .  .  B3m' .  .  .  |
+BASS     | C2 -  -  .  .  .  C3' .  G2 -  .  E2 .  .  B1 .  | E2 -  -  .  .  .  E1' .  B1 -  .  D2 .  .  E2 .  | A1 -  -  .  .  .  A2' .  E2 -  .  G2 .  .  A2 .  | D2 -  -  .  .  .  D3' .  A1 -  .  C2 .  .  F#1 . |
+SAX      | .  .  E5 -  -  .  F#5 - G5 -  -  -  B5 -  -  .  | G5 -  -  .  F5 -  E5 .  D5 -  -  .  B4 -  -  .  | C5 -  -  -  -  -  -  .  .  .  E5 -  D5 -  C5 .  | A4 -  -  -  -  -  -  .  .  .  .  .  .  .  .  .  |
+HH       | %                                               | %                                               | %                                               | X  .  x  x  X  .  x  x  X  .  x  x  X  .  o  .  |
+SNARE    | %                                               | %                                               | %                                               | .  .  .  g  X  .  .  g  .  g  .  .  X  g  X  X  |
+KICK     | %                                               | %                                               | %                                               | %                                               |
 END SECTION
 
 # The solo: the verse changes under a busier sax line, Rhodes pulled back.
 SECTION SOLO EXTENDS VERSE
-VELOCITY.PIANO: -8
-ORGAN2   | D5 E5 G5 A5 B5 -  A5 G5 E5 -  D5 .  B4 D5 .  .  | E5 -  -  -  -  -  D5 Bb4 B4 - -  .  .  .  .  .  | .  .  A4 C5 D5 F5 -  E5 D5 -  C5 .  A4 -  G4 .  | F4 -  G4 -  A4 -  C5 -  D5 -  F5 -  G5 -  -  .  | A5 -  G5 -  F#5 - E5 -  D5 -  B4 -  -  -  -  .  | .  .  G5 F5 E5 D5 C5 B4 G#4 - -  .  F4 -  E4 .  | .  .  A4 C5 E5 G5 B5 -  A5 -  G5 -  E5 -  D5 .  | C5 -  -  -  -  -  B4 -  -  -  -  .  .  .  .  .  |
+PIANO.VELOCITY: -8
+SAX      | D5 E5 G5 A5 B5 -  A5 G5 E5 -  D5 .  B4 D5 .  .  | E5 -  -  -  -  -  D5 Bb4 B4 - -  .  .  .  .  .  | .  .  A4 C5 D5 F5 -  E5 D5 -  C5 .  A4 -  G4 .  | F4 -  G4 -  A4 -  C5 -  D5 -  F5 -  G5 -  -  .  |
+
+SAX      | A5 -  G5 -  F#5 - E5 -  D5 -  B4 -  -  -  -  .  | .  .  G5 F5 E5 D5 C5 B4 G#4 - -  .  F4 -  E4 .  | .  .  A4 C5 E5 G5 B5 -  A5 -  G5 -  E5 -  D5 .  | C5 -  -  -  -  -  B4 -  -  -  -  .  .  .  .  .  |
 END SECTION
 
 # ---------------------------------------------------------------------------
 SECTION CHORUS
-#        Cmaj9                                            Bm7 -> E7#9                                      Am11                                             D13                                              Gmaj7 over B                                      Ebmaj7#11                                        Am11 -> D7sus4                                   Gadd9
-         | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  |
-PIANO    | C3maj9 - - - - - . C3maj9' . . C3maj9 - - - - . | B2m7 - - - - - . B2m7' E3dom7#9 - - - - - - . | A2m11 - - - - - . A2m11' . . A2m11 - - - - . | D3dom13 - - - - - . D3dom13' . . D3dom13 - - - - . | G3maj7/B - - - - - . G3maj7/B' . . G3maj7/B - - - - . | Eb3maj7#11 - - - - - . Eb3maj7#11' . . Eb3maj7#11 - - - - . | A2m11 - - - - - . A2m11' D3dom7sus4 - - - - - - . | G3add9 - - - - - . G3add9' . . G3add9 - - - - . |
-GUITAR   | .  .  .  .  E4m' . .  .  .  .  .  .  E4m' . .  .  | .  .  .  .  D4' .  .  .  .  .  .  .  G4' .  .  .  | .  .  .  .  G4' .  .  .  .  .  .  .  G4' .  .  .  | .  .  .  .  B3m' . .  .  .  .  .  .  B3m' . .  .  | .  .  .  .  D4' .  .  .  .  .  .  .  D4' .  .  .  | .  .  .  .  F4' .  .  .  .  .  .  .  F4' .  .  .  | .  .  .  .  G4' .  .  .  .  .  .  .  C4' .  .  .  | .  .  .  .  D4' .  .  .  .  .  .  .  D4' .  .  .  |
-ORGAN    | .  .  .  .  .  .  .  E4m!' . . .  .  E4m' . .  .  | .  .  .  .  .  .  .  D4!' .  .  .  .  G4' .  .  .  | .  .  .  .  .  .  .  G4!' .  .  .  .  G4' .  .  .  | .  .  .  .  .  .  .  B3m!' . . .  .  B3m' . .  .  | .  .  .  .  .  .  .  D4!' .  .  .  .  D4' .  .  .  | .  .  .  .  .  .  .  F4!' .  .  .  .  F4' .  .  .  | .  .  .  .  .  .  .  G4!' .  .  .  .  C4' .  .  .  | D4!' . .  .  .  .  .  .  .  .  .  .  .  .  .  .  |
-ORGAN3   | E4m - - - - - - - - - - - - - - .               | D4 - - - - - - - G4 - - - - - - .               | G4 - - - - - - - - - - - - - - .                | B3m - - - - - - - - - - - - - - .               | D4 - - - - - - - - - - - - - - .                | F4 - - - - - - - - - - - - - - .                | G4 - - - - - - - C4 - - - - - - .               | D4 - - - - - - - - - - - - - - .                |
-BASS     | C2 -  -  .  .  .  C3' .  G2 -  .  E2 .  .  B1 .  | B1 -  -  .  .  .  B2' .  E2 -  -  .  .  .  G#1 . | A1 -  -  .  .  .  A2' .  E2 -  .  G2 .  .  A2 .  | D2 -  -  .  .  .  D3' .  A1 -  .  F#1 . .  A1 .  | B1 -  -  .  .  .  B2' .  F#2 - .  D2 .  .  D2 .  | Eb2 - -  .  .  .  Eb3' . Bb1 - .  G1 .  .  G#1 . | A1 -  -  .  .  .  A2' .  D2 -  -  .  .  .  F#1 . | G1 -  -  .  .  .  G2' .  D2 -  .  E2 .  .  F2 F#2 |
-ORGAN2   | E5 -  -  -  D5 -  -  -  B4 -  -  -  -  -  -  .  | .  .  .  .  A4 -  B4 -  .  .  G5 -  -  -  -  .  | E5 -  -  -  D5 -  -  -  B4 -  -  -  -  -  -  .  | .  .  .  .  F#5 - E5 -  .  .  B5 -  -  -  -  .  | A5 -  -  -  F#5 - -  -  D5 -  -  -  -  -  -  .  | .  .  .  .  A5 -  G5 -  .  .  D5 -  -  -  -  .  | C5 -  -  -  B4 -  -  -  A4 -  -  -  G4 -  -  .  | A4 -  -  -  -  -  -  -  -  -  -  -  -  -  -  .  |
-HH       | X  .  x  x  X  .  x  x  X  .  x  x  X  .  o  .  | %                                               | %                                               | %                                               | %                                               | %                                               | %                                               | X  .  x  x  X  .  x  x  .  .  .  .  .  .  .  .  |
-SNARE    | .  .  .  g  X  .  .  g  .  g  .  .  X  .  .  g  | %                                               | %                                               | %                                               | %                                               | %                                               | %                                               | .  .  .  g  X  .  .  g  d  .  X  .  X  X  X  X  |
-KICK     | x  .  .  .  .  .  .  x  .  .  x  .  .  x  .  .  | %                                               | %                                               | %                                               | %                                               | %                                               | %                                               | x  .  .  .  .  .  .  x  .  .  .  .  .  .  .  x  |
+#        Cmaj9                                             Bm7 -> E7#9                                       Am11                                              D13
+         | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  |
+PIANO    | C3maj9 - - - - - . C3maj9' . . C3maj9 - - - - . | B2m7 - - - - - . B2m7' E3dom7#9 - - - - - - . | A2m11 - - - - - . A2m11' . . A2m11 - - - - . | D3dom13 - - - - - . D3dom13' . . D3dom13 - - - - . |
+GUITAR   | .  .  .  .  E4m' . .  .  .  .  .  .  E4m' . .  .  | .  .  .  .  D4' .  .  .  .  .  .  .  G4' .  .  .  | .  .  .  .  G4' .  .  .  .  .  .  .  G4' .  .  .  | .  .  .  .  B3m' . .  .  .  .  .  .  B3m' . .  .  |
+BRASS    | .  .  .  .  .  .  .  E4m!' . . .  .  E4m' . .  .  | .  .  .  .  .  .  .  D4!' .  .  .  .  G4' .  .  .  | .  .  .  .  .  .  .  G4!' .  .  .  .  G4' .  .  .  | .  .  .  .  .  .  .  B3m!' . . .  .  B3m' . .  .  |
+ORGAN    | E4m - - - - - - - - - - - - - - .               | D4 - - - - - - - G4 - - - - - - .               | G4 - - - - - - - - - - - - - - .                | B3m - - - - - - - - - - - - - - .               |
+BASS     | C2 -  -  .  .  .  C3' .  G2 -  .  E2 .  .  B1 .  | B1 -  -  .  .  .  B2' .  E2 -  -  .  .  .  G#1 . | A1 -  -  .  .  .  A2' .  E2 -  .  G2 .  .  A2 .  | D2 -  -  .  .  .  D3' .  A1 -  .  F#1 . .  A1 .  |
+SAX      | E5 -  -  -  D5 -  -  -  B4 -  -  -  -  -  -  .  | .  .  .  .  A4 -  B4 -  .  .  G5 -  -  -  -  .  | E5 -  -  -  D5 -  -  -  B4 -  -  -  -  -  -  .  | .  .  .  .  F#5 - E5 -  .  .  B5 -  -  -  -  .  |
+HH       | X  .  x  x  X  .  x  x  X  .  x  x  X  .  o  .  | %                                               | %                                               | %                                               |
+SNARE    | .  .  .  g  X  .  .  g  .  g  .  .  X  .  .  g  | %                                               | %                                               | %                                               |
+KICK     | x  .  .  .  .  .  .  x  .  .  x  .  .  x  .  .  | %                                               | %                                               | %                                               |
+
+#        Gmaj7 over B                                      Ebmaj7#11                                         Am11 -> D7sus4                                    Gadd9
+         | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  |
+PIANO    | G3maj7/B - - - - - . G3maj7/B' . . G3maj7/B - - - - . | Eb3maj7#11 - - - - - . Eb3maj7#11' . . Eb3maj7#11 - - - - . | A2m11 - - - - - . A2m11' D3dom7sus4 - - - - - - . | G3add9 - - - - - . G3add9' . . G3add9 - - - - . |
+GUITAR   | .  .  .  .  D4' .  .  .  .  .  .  .  D4' .  .  .  | .  .  .  .  F4' .  .  .  .  .  .  .  F4' .  .  .  | .  .  .  .  G4' .  .  .  .  .  .  .  C4' .  .  .  | .  .  .  .  D4' .  .  .  .  .  .  .  D4' .  .  .  |
+BRASS    | .  .  .  .  .  .  .  D4!' .  .  .  .  D4' .  .  .  | .  .  .  .  .  .  .  F4!' .  .  .  .  F4' .  .  .  | .  .  .  .  .  .  .  G4!' .  .  .  .  C4' .  .  .  | D4!' . .  .  .  .  .  .  .  .  .  .  .  .  .  .  |
+ORGAN    | D4 - - - - - - - - - - - - - - .                | F4 - - - - - - - - - - - - - - .                | G4 - - - - - - - C4 - - - - - - .               | D4 - - - - - - - - - - - - - - .                |
+BASS     | B1 -  -  .  .  .  B2' .  F#2 - .  D2 .  .  D2 .  | Eb2 - -  .  .  .  Eb3' . Bb1 - .  G1 .  .  G#1 . | A1 -  -  .  .  .  A2' .  D2 -  -  .  .  .  F#1 . | G1 -  -  .  .  .  G2' .  D2 -  .  E2 .  .  F2 F#2 |
+SAX      | A5 -  -  -  F#5 - -  -  D5 -  -  -  -  -  -  .  | .  .  .  .  A5 -  G5 -  .  .  D5 -  -  -  -  .  | C5 -  -  -  B4 -  -  -  A4 -  -  -  G4 -  -  .  | A4 -  -  -  -  -  -  -  -  -  -  -  -  -  -  .  |
+HH       | %                                               | %                                               | %                                               | X  .  x  x  X  .  x  x  .  .  .  .  .  .  .  .  |
+SNARE    | %                                               | %                                               | %                                               | .  .  .  g  X  .  .  g  d  .  X  .  X  X  X  X  |
+KICK     | %                                               | %                                               | %                                               | x  .  .  .  .  .  .  x  .  .  .  .  .  .  .  x  |
 END SECTION
 
 # ---------------------------------------------------------------------------
@@ -91,8 +114,8 @@ END SECTION
 SECTION END
          | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  |
 PIANO    | G3maj9 - - - - - - - - - - - - - - -            | -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  .  |
-ORGAN3   | B3m - - - - - - - - - - - - - - -               | -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  .  |
-ORGAN2   | A5 - - - - - - - - - - - - - - -                | -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  .  |
+ORGAN    | B3m - - - - - - - - - - - - - - -               | -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  .  |
+SAX      | A5 - - - - - - - - - - - - - - -                | -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  .  |
 BASS     | G1! - - - - - - - - - - - - - - -               | -  -  -  -  -  -  -  -  -  -  -  -  -  -  -  .  |
 KICK     | x  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  | . |
 END SECTION

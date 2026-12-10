@@ -4,28 +4,28 @@ BPM: 128
 SWING: 56
 
 # Rhythm guitar: crunchy, strummed loose
-PROGRAM.GUITAR: 29
-STRUM.GUITAR: 9
-VELOCITY.GUITAR: 74
-MUTE.GUITAR: 70
+GUITAR.PROGRAM: 29
+GUITAR.STRUM: 9
+GUITAR.VELOCITY: 74
+GUITAR.MUTE: 70
 
 # Second guitar: single-note fills
-PROGRAM.GUITAR2: 29
-VOICING.GUITAR2: NOTE
-VELOCITY.GUITAR2: 80
+GUITAR2.PROGRAM: 29
+GUITAR2.VOICING: NOTE
+GUITAR2.VELOCITY: 80
 
 # Picked bass, honky-tonk piano
-PROGRAM.BASS: 34
-PROGRAM.PIANO: 3
-VELOCITY.PIANO: 55
+BASS.PROGRAM: 34
+PIANO.PROGRAM: 3
+PIANO.VELOCITY: 55
 
 # Horns: ORGAN = tenor sax, ORGAN2 = trumpet, both single notes
-PROGRAM.ORGAN: 66
-VOICING.ORGAN: NOTE
-VELOCITY.ORGAN: 88
-PROGRAM.ORGAN2: 56
-VOICING.ORGAN2: NOTE
-VELOCITY.ORGAN2: 72
+ORGAN.PROGRAM: 66
+ORGAN.VOICING: NOTE
+ORGAN.VELOCITY: 88
+ORGAN2.PROGRAM: 56
+ORGAN2.VOICING: NOTE
+ORGAN2.VELOCITY: 72
 
 # The riff, guitar alone
 SECTION RIFF
@@ -67,7 +67,7 @@ END SECTION
 
 # Sax solo over the riff changes, G minor pentatonic with a blue note
 SECTION SOLO
-VELOCITY.ORGAN: +8
+ORGAN.VELOCITY: +8
 HH      | x x x x x x x x | x x x x x x x o | x x x x x x x x | x x x x x x x o | x x x x x x x x | x x x x x x x o | x x x x x x x x | x x x x x x x o |
 SNARE   | . . x . . . x . | . . x . . . x g | . . x . . . x . | . . x . . . x g | . . x . . . x . | . . x . . . x g | . . x . . . x . | . . x . x x X X |
 KICK    | x . . x x . . . | x . . x x . . . | x . . x x . . . | x . . x x . . . | x . . x x . . . | x . . x x . . . | x . . x x . . . | x . . x x . x . |

@@ -28,16 +28,16 @@
 BPM: 132
 GRID: 1/8
 
-PROGRAM.BASS: 34
-VELOCITY.BASS: 104
-PROGRAM.ORGAN: 16
-VELOCITY.ORGAN: 72
-PROGRAM.GUITAR: 29
-VOICING.GUITAR: TRIAD
-VELOCITY.GUITAR: 74
-STRUM.GUITAR: 8
-PROGRAM.ORGAN2: 16
-VELOCITY.ORGAN2: 44
+BASS.PROGRAM: 34
+BASS.VELOCITY: 104
+ORGAN.PROGRAM: 16
+ORGAN.VELOCITY: 72
+GUITAR.PROGRAM: 29
+GUITAR.VOICING: TRIAD
+GUITAR.VELOCITY: 74
+GUITAR.STRUM: 8
+ORGAN2.PROGRAM: 16
+ORGAN2.VELOCITY: 44
 
 # ---------------------------------------------------------------------------
 # Pedal bass, moving chords.
@@ -69,9 +69,9 @@ END SECTION
 # Organ and guitar in unison over a 16th-note floor.
 SECTION UNISON
 GRID: 1/16
-VOICING.ORGAN: NOTE
-VOICING.GUITAR: NOTE
-VELOCITY.ORGAN: +8
+ORGAN.VOICING: NOTE
+GUITAR.VOICING: NOTE
+ORGAN.VELOCITY: +8
 #        A                                                G                                                D                                                E
          | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  |
 ORGAN    | A4 -  .  C#5 E5 - .  A5 -  -  G#5 - E5 -  C#5 .  | B4 -  .  D5 G5 -  .  B5 -  -  A5 -  G5 -  D5 .  | F#5 - -  E5 D5 -  A4 -  F#4 - A4 -  D5 -  E5 -  | E5 -  -  -  G#5 - -  -  B5 -  -  -  A5 G#5 F#5 E5 |

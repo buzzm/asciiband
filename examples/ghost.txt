@@ -2,7 +2,7 @@
 #  Experiment with ghost snare and kick.
 
 # Fender Rhodes:
-PROGRAM.PIANO: 4
+PIANO.PROGRAM: 4
 
 TIME: 12/8
 GRID: 1/8
