@@ -1,0 +1,43 @@
+# DRUM FILL -- one bar of driving rock, one bar of fill.
+#
+# BEAT is in eighth notes (GRID 1/8). FILL switches to sixteenths (GRID
+# 1/16) to make room for the fancy stuff, beat by beat:
+#   1  the groove keeps going: hi-hat, ghost notes, and an open hat on the
+#      "a" that washes into...
+#   2  flams on 2 and its "a", ghosts between, a kick pushing into 3
+#   3  a sixteenth-note run down the toms: high, high, mid, mid
+#   4  floor tom, then a drag (two grace notes) and an accented snare with
+#      the kick on the last sixteenth
+# LAND is a single beat (TIME: 1/4) with a crash and kick: where the fill
+# lands. Leave it out of the PLAY line for exactly two bars.
+
+BPM: 120
+FLAM: 25
+HH.VELOCITY: 80
+
+SECTION BEAT
+         | 1  &  2  &  3  &  4  &  |
+HH       | X  x  X  x  X  x  X  x  |
+SNARE    | .  .  X  .  .  .  X  .  |
+KICK     | x  .  .  x  x  .  .  .  |
+END SECTION
+
+SECTION FILL
+GRID: 1/16
+         | 1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a  |
+HH       | x  .  x  o  .  .  .  .  .  .  .  .  .  .  .  .  |
+SNARE    | .  g  .  g  F  .  g  F  .  .  .  .  .  .  D  X  |
+HITOM    | .  .  .  .  .  .  .  .  X  x  .  .  .  .  .  .  |
+MIDTOM   | .  .  .  .  .  .  .  .  .  .  X  x  .  .  .  .  |
+FLRTOM   | .  .  .  .  .  .  .  .  .  .  .  .  X  x  .  .  |
+KICK     | x  .  .  .  .  .  .  x  x  .  .  .  x  .  .  x  |
+END SECTION
+
+SECTION LAND
+TIME: 1/4
+GRID: 1/4
+         | 1 |
+KICK     | x |
+END SECTION
+
+PLAY !BEAT, FILL, !LAND
